@@ -8,8 +8,8 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, createWatcher } from './watch-inbox.mjs';
-import { createHandler } from '../assets/templates/core/feedback-dev-server.mjs';
-import { createMemorySink } from '../assets/templates/core/memory-sink.mjs';
+import { createHandler } from '../assets/templates/platforms/receiver-node/feedback-dev-server.mjs';
+import { createMemorySink } from '../assets/templates/platforms/receiver-node/memory-sink.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'fb-watch-'));

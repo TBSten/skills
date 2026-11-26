@@ -8,7 +8,7 @@
 bash "${CLAUDE_SKILL_DIR}/scripts/copy-core.sh" <導入先の dev 専用ディレクトリ>
 ```
 
-`assets/templates/core/` を導入先にコピーし、`node --test` が通ることを確かめる（36 件 + 1 件 skip）。script は読解・書き換え・再実装せず、そのまま実行する。既存ファイルがあれば中断するので、上書きは `--force`。TypeScript の導入先は `assets/templates/core-ts/`（型付きの Sink と vitest の契約テスト 32 件）を手でコピーしてもよい。
+`assets/templates/platforms/receiver-node/` を導入先にコピーし、`node --test` が通ることを確かめる（36 件 + 1 件 skip）。script は読解・書き換え・再実装せず、そのまま実行する。既存ファイルがあれば中断するので、上書きは `--force`。TypeScript の導入先は `assets/templates/platforms/receiver-node-ts/`（型付きの Sink と vitest の契約テスト 32 件）を手でコピーしてもよい。
 
 ## 2. 中身
 

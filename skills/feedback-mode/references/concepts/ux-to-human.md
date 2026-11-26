@@ -1,6 +1,6 @@
 # agent → 人の体験: Review の印・popup・ボタン
 
-agent がレビュー・チェックで見つけた指摘を、表やチャットの箇条書きではなく**画面の上の印と popup** で見せ、人は 1 件ずつ**ボタンで答える**。どの画面（Web・アプリ・エディタ）でも同じ決まり。ファイルの形・cli・agent の手順は `references/review/review.md`、判断の記録の置き場と script は `references/review/decisions.md`。
+agent がレビュー・チェックで見つけた指摘を、表やチャットの箇条書きではなく**画面の上の印と popup** で見せ、人は 1 件ずつ**ボタンで答える**。どの画面（Web・アプリ・エディタ）でも同じ決まり。ファイルの形・cli・agent の手順は `references/workflows/review/review.md`、判断の記録の置き場と script は `references/workflows/review/decisions.md`。
 
 表や Markdown のレポートで渡すと読まれない・どこの話か分からない、が出発点。
 

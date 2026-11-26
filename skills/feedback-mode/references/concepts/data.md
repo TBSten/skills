@@ -1,6 +1,6 @@
 # 共通仕様: ディレクトリと保存データの形式
 
-どの adapter・どの Sink でも同じになる「置き場の並び」と「記録・メモ・履歴の形」。パス名は例で、導入先で読み替えてよい（読み替えたら loop 側の置き換え表 `references/loop/loop.md` §0 にも書く）。
+どの adapter・どの Sink でも同じになる「置き場の並び」と「記録・メモ・履歴の形」。パス名は例で、導入先で読み替えてよい（読み替えたら loop 側の置き換え表 `references/workflows/loop/loop.md` §0 にも書く）。
 
 ## 1. 用語
 
@@ -16,8 +16,8 @@
 | **オーケストレータ** | 人の窓口の会話。受付・分類・起動・archive・報告だけをする |
 | **履歴** | 受けた記録と対応結果の一覧 |
 | **メモ** | ページと箇所ごとに書き溜める継続メモ（optional。§5） |
-| **Review** | agent → 人の指摘。人は画面の印と popup で答える（`references/review/review.md`） |
-| **判断の記録** | 人の「直さない・このまま・後で・方針」を溜め、同じことを二度聞かない（`references/review/decisions.md`） |
+| **Review** | agent → 人の指摘。人は画面の印と popup で答える（`references/workflows/review/review.md`） |
+| **判断の記録** | 人の「直さない・このまま・後で・方針」を溜め、同じことを二度聞かない（`references/workflows/review/decisions.md`） |
 
 ## 2. ディレクトリ
 
@@ -68,11 +68,11 @@
 - 複数の要素を選んだ記録は、節の中を要素ごとに `### 1.`・`### 2.` と並べ、スクリーンショットの枠の番号とそろえる。
 - 組み立ての最後に、文の全体へ redact を 1 回掛ける（Bearer・JWT・`Cookie:`・`token=`・`password=`・`secret=`・`api_key=`・`sk-`・`ghp_`・`github_pat_`）。コピーと保存で同じ文にする。
 - 見出しは日本語固定。変えるなら loop の抜粋（`## フィードバックの文` を探す所）も変える。
-- 実装: `assets/templates/core/feedback-core.mjs` の `buildFeedbackMarkdown`。例: `assets/templates/data/feedback-file.example.md`。
+- 実装: `assets/templates/platforms/receiver-node/feedback-core.mjs` の `buildFeedbackMarkdown`。例: `assets/templates/concepts/data/feedback-file.example.md`。
 
 ### 3.4 frontmatter（schema 1）
 
-loop が全文を読まずに分類できるよう、記録の先頭に付ける。`buildFeedbackMarkdown` / `submitFeedback` に `meta` を渡したときだけ書く。定義: `assets/templates/data/feedback.schema.json` の `$defs.recordFrontmatter`、例: `assets/templates/data/feedback-file.schema1.example.md`。
+loop が全文を読まずに分類できるよう、記録の先頭に付ける。`buildFeedbackMarkdown` / `submitFeedback` に `meta` を渡したときだけ書く。定義: `assets/templates/concepts/data/feedback.schema.json` の `$defs.recordFrontmatter`、例: `assets/templates/concepts/data/feedback-file.schema1.example.md`。
 
 | キー | 中身 | 書く条件 |
 |---|---|---|
@@ -99,7 +99,7 @@ loop が全文を読まずに分類できるよう、記録の先頭に付ける
 
 ## 4. 送信 body（画面 → 受け口）
 
-画面が受け口に送るのは記録の文ではなく、組み立て前の材料（`FeedbackSubmission`）。定義は `assets/templates/data/feedback.schema.json`。
+画面が受け口に送るのは記録の文ではなく、組み立て前の材料（`FeedbackSubmission`）。定義は `assets/templates/concepts/data/feedback.schema.json`。
 
 ```
 { payload: { appName, pointer, kind, pageOpenedAt, comment, target{screen,path,element,selector,xpath,fragment,source,rect,click,state}, viewport, env, screen, view, logs[] },
@@ -126,7 +126,7 @@ loop が全文を読まずに分類できるよう、記録の先頭に付ける
 - 末尾の HTML コメントに画面の読み直し用の JSON。JSON の中の `<` `>` は Unicode エスケープ `\u003c` `\u003e` にする（`JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')`。`JSON.parse` で元に戻る）。中身の `-->` でコメントが閉じないようにするため。読み直せないファイルは上書きせず、保存を止めて知らせる。
 - パスはページの URL から作るので検査する: 言語は `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$`、各段は文字・数字・`._-` だけ、`..` は拒否。Sink 側でも `safeDocPath` で外に出さない。
 - `memo/_fields.json` は全ページ共有の field 名の一覧（例: 「読みやすさ」「優先度」）。ひな形から外しても値は消さない。壊れていたら既定に戻す。
-- 例: `assets/templates/data/memo-file.example.md`。
+- 例: `assets/templates/concepts/data/memo-file.example.md`。
 
 ## 6. 履歴（optional）
 

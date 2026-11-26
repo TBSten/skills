@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // review.mjs — Review（agent → 人の指摘）の置き場を読み書きする cli。node の標準だけで動く（Node 18 以上、依存なし）。
-// 形・流れ・ボタンの意味は references/review/review.md。この script を読解・書き換え・再実装せず、そのまま実行する。
+// 形・流れ・ボタンの意味は references/workflows/review/review.md。この script を読解・書き換え・再実装せず、そのまま実行する。
 //
 //   node review.mjs list [--status=open|resolved|all] [--action=<名前>] [--impact=あり|なし] [--json]
 //   node review.mjs show <id>

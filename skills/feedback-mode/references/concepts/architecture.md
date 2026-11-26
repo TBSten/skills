@@ -85,9 +85,9 @@ Sink { kind, capabilities{put,list,read,archive,doc}
 
 | 向き | 流れ | 振る舞い | 手順 |
 |---|---|---|---|
-| 人 → agent | フィードバックモード（アプリの上で部品を選んでコメント → Inbox） | `ux-to-ai.md` | `references/setup/setup.md`・`references/loop/loop.md` |
-| 人 → agent（agent が作った HTML） | 1 枚の HTML の項目にコメントし、まとめてコピーして会話に貼る | `ux-to-ai.md` §4 | `references/setup/web/single-html.md` |
-| agent → 人 | Review: agent の指摘を画面の印と popup で見せ、人はボタンで答える | `ux-to-human.md` | `references/review/review.md` |
-| 人の答え → 次の回 | 判断の記録: 「直さない・このまま・後で・方針」を溜め、次の回に照らす | `ux-to-human.md` §7 | `references/review/decisions.md` |
+| 人 → agent | フィードバックモード（アプリの上で部品を選んでコメント → Inbox） | `ux-to-ai.md` | `references/workflows/setup.md`・`references/workflows/loop/loop.md` |
+| 人 → agent（agent が作った HTML） | 1 枚の HTML の項目にコメントし、まとめてコピーして会話に貼る | `ux-to-ai.md` §4 | `references/frameworks/single-html.md` |
+| agent → 人 | Review: agent の指摘を画面の印と popup で見せ、人はボタンで答える | `ux-to-human.md` | `references/workflows/review/review.md` |
+| 人の答え → 次の回 | 判断の記録: 「直さない・このまま・後で・方針」を溜め、次の回に照らす | `ux-to-human.md` §7 | `references/workflows/review/decisions.md` |
 
 Review の「直してもらう」は指摘を記録に変える（向きが人 → agent に戻る）。記録を archive すると元の指摘も消える。

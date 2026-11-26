@@ -14,7 +14,7 @@
 //   --timeout <秒>         この秒数のあいだ新しい記録が無ければ `TIMEOUT` を出して終わる（終了コード 3）。loop の終了判定向け
 //   --json                 1 行を JSON にする（{"event":"new","id":…,"ref":…,"file":…}）
 // 出力: 1 件ごとに `NEW <id> <ref>`（stdout）。エラーは stderr。終了コード: 0 = 正常 / 1 = 失敗（--exec が失敗しても続け、最後に 1）/ 2 = 使い方の誤り / 3 = --timeout まで何も来なかった
-// 中身を読んだり、archive したりはしない（archive はオーケストレータだけ: references/loop/loop.md）。
+// 中身を読んだり、archive したりはしない（archive はオーケストレータだけ: references/workflows/loop/loop.md）。
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';

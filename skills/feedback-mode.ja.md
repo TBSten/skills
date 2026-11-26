@@ -20,14 +20,14 @@ gh skill install tbsten/skills feedback-mode
 選んだ部品を枠で囲んだスクリーンショット）を自動で付けて、**1 件 = 1 記録**としてフィードバック置き場（Inbox）に保存する。
 Claude Code は置き場を読み、記録を実装・調査・設計に振り分けてサブエージェントに任せ、対応済みの記録を archive して報告する。
 
-references は **共有したい内容のレイヤー** で分けた。どの環境でも同じ考え方（`references/concepts/`）、受け口側の参照実装（`references/platforms/`）、環境ごとの adapter（`references/setup/<分類>/`）を 1 枚に混ぜない。各層をつなぐ対応表が `references/catalog.md` である。起動時にタイミングを判定（`scripts/detect.sh`）し、その手順の入口だけを読む。
+references と assets/templates は **共有したい内容のレイヤー** で分けた。どの環境でも同じ考え方（`concepts/`）、フレームワークに依らないプラットフォームごとの構成（`platforms/`）、フレームワークごとの実装（`frameworks/`）を 1 枚に混ぜない。各層をつなぐ対応表が `references/catalog.md` である。起動時にタイミングを判定（`scripts/detect.sh`）し、その手順（`references/workflows/`）の入口だけを読む。
 
 | 判定 | 状況 | 読むもの |
 |---|---|---|
-| `setup` | 置き場も配線も無い | `references/setup/setup.md` と adapter のファイル **1 枚**（例: `setup/web/astro.md`） |
+| `setup` | 置き場も配線も無い | `references/workflows/setup.md` と、platform のファイル・フレームワークのファイル **1 枚ずつ**（例: `platforms/browser.md` と `frameworks/astro.md`） |
 | `partial` | 配線はあるが記録が無い | `setup.md` の一部の手順 → loop |
-| `loop` | 置き場がある | `references/loop/`（消化ループ）だけ |
-| `review` | `review/` だけがある | `references/review/`（agent の指摘を人に答えてもらう側）だけ |
+| `loop` | 置き場がある | `references/workflows/loop/`（消化ループ）だけ |
+| `review` | `review/` だけがある | `references/workflows/review/`（agent の指摘を人に答えてもらう側）だけ |
 
 考え方（構成と通信・人 → agent / agent → 人の体験・記録の形・方針・差し込み口）は `references/concepts/` にあり、手順の中で指されたところだけを読む。
 必要なところしか読まないので、関係のない指示がコンテキストに入らない。
@@ -52,7 +52,7 @@ references は **共有したい内容のレイヤー** で分けた。どの環
 
 ## 設計方針
 
-- **プラットフォームは adapter で差し替え**: 環境で変わるのは決まった差し込み口（入口・部品の選択・名前・操作を止める・文脈・ログ・スクショ・送り方・本番除外・Agent への案内）だけ。受け口・Sink・記録の形は共通なので、新しい環境は adapter のファイルを 1 枚埋めれば足せる
+- **プラットフォームとフレームワークで差し替え**: 環境で変わるのは決まった差し込み口（入口・部品の選択・名前・操作を止める・文脈・ログ・スクショ・送り方・本番除外・Agent への案内）だけ。受け口・Sink・記録の形は共通なので、新しいフレームワークは、platform のファイルがあればフレームワークのファイルを 1 枚埋めれば足せる
 - **Sink による抽象化**: 置き場を `Sink` インターフェース（`putAttachments` / `putEntry` / `list` / `read` / `archive`）にした。
   同梱の実装はローカルのファイル・メモリ（テスト用）・HTTP。Issue トラッカー・クラウドストレージは概要のみ
 - **debug ビルド限定**: 配線はビルド時に消す（DCE + 動的 import、`#if DEBUG`、debug source set、別 entrypoint など）。実行時の `enabled` は保険で、
@@ -65,15 +65,16 @@ references は **共有したい内容のレイヤー** で分けた。どの環
 | パス | 役割 |
 |---|---|
 | `SKILL.md` | 全体像・タイミングの判定・同梱テンプレートの一覧 |
-| `references/catalog.md` | adapter・optional のひな形・受け口と設定の渡し方・本番の検査の対応表 |
+| `references/catalog.md` | 環境ごとに読む platform とフレームワークのファイル・optional のひな形・受け口と設定の渡し方・本番の検査の対応表 |
 | `references/concepts/` | 抽象の層: `architecture.md`（部品と通信・Sink の契約・受け口の API）・`ux-to-ai.md`（人 → agent の振る舞い）・`ux-to-human.md`（agent → 人の Review の UI）・`data.md`（ディレクトリ・記録・メモ・履歴）・`policies.md`（debug 限定・既存のデバッグ基盤・ログ・保存方法）・`adapter.md`（差し込み口・作り方） |
-| `references/platforms/` | `receiver-node.md`（開発機の Node で動く受け口と Sink） |
-| `references/setup/` | `setup.md`（導入の手順・チェックリスト）、環境ごとの adapter: `web/`（dom・react・astro・single-html と Web の optional 機能の作り方）・`desktop/`（electron・tauri）・`mobile/`（common・android・kmp・ios） |
-| `references/loop/` | 消化ループ（運用ルール・分類・履歴・報告）・サブエージェントのプロンプト・全体チェック・落とし穴 |
-| `references/review/` | Review の形・cli・agent の手順、判断の記録の置き場と script |
-| `assets/templates/core/`・`core-ts/` | 共通のコア: Sink の契約・採番・redact・記録の組み立て・ファイル / メモリ / HTTP の Sink・HTTP の受け口・テスト |
-| `assets/templates/adapters/` | 環境ごとのひな形: `web/dom`・`web/astro`・`web/single-html`・`desktop/electron`・`mobile/compose`・`mobile/android`・`mobile/kmp`・`mobile/ios` |
-| `assets/templates/data/`・`review/` | 記録・メモ・Review の指摘・判断の JSON スキーマと例 |
+| `references/platforms/` | 中間の層: `receiver-node.md`（開発機の Node で動く受け口と Sink）・`browser.md`（DOM・WebView。`browser/` に Web の optional 機能の作り方）・`android.md`・`ios.md` |
+| `references/frameworks/` | 具体の層: `dom`・`react`・`astro`・`single-html`・`electron`・`tauri`・`compose`・`cmp`・`swiftui` |
+| `references/workflows/setup.md` | 導入の手順・チェックリスト |
+| `references/workflows/loop/` | 消化ループ（運用ルール・分類・履歴・報告）・サブエージェントのプロンプト・全体チェック・落とし穴 |
+| `references/workflows/review/` | Review の形・cli・agent の手順、判断の記録の置き場と script |
+| `assets/templates/concepts/` | 記録・メモ・Review の指摘・判断の JSON スキーマと例 |
+| `assets/templates/platforms/` | 受け口側のコア（`receiver-node/`・`receiver-node-ts/`: Sink の契約・採番・redact・記録の組み立て・ファイル / メモリ / HTTP の Sink・HTTP の受け口・テスト）と、Android・iOS の debug だけの設定 |
+| `assets/templates/frameworks/` | フレームワークごとのひな形: `dom`・`astro`・`single-html`・`electron`・`compose`・`cmp`・`swiftui` |
 | `scripts/` | `detect.sh`（タイミングの判定）・`copy-core.sh`（コアのコピーとテスト）・`check-no-feedback-in-prod.sh`（本番の成果物の検査）・`check-android-release.sh` / `check-ios-release.sh`（release の APK・`.app` の権限と設定も見る）・`watch-inbox.mjs`（Inbox を見張り、新しい記録ごとに知らせる・コマンドを実行する）・`single-html.mjs`（1 枚の HTML を作る・データを読み書きする。e2e も同じ場所）・`review.mjs`（Review の cli）・`decisions.py`（判断の記録） |
 
 ## 環境ごとの対応表
@@ -99,7 +100,7 @@ references は **共有したい内容のレイヤー** で分けた。どの環
 
 CMP の Desktop は、ウィンドウを人が操作するところまでは確かめていない（同じ画面を UI テストで動かして送った）。モバイルの実機（USB の Android・iOS）も未確認。
 
-機能の中身は `references/concepts/ux-to-ai.md`、各環境で何の版をどう確かめたかは各 adapter のファイルの冒頭。
+機能の中身は `references/concepts/ux-to-ai.md`、各環境で何の版をどう確かめたかは各 platform・フレームワークのファイルの冒頭。
 
 ## 成熟度と既知の制約
 
@@ -119,4 +120,4 @@ adapter は、ひな形をそのままコピーした最小アプリを実際に
 - iOS の SwiftUI（iOS 26.2 シミュレータ）
 
 USB の Android 実機と iOS 実機はまだ確かめていない。どれも本番の成果物を `check-no-feedback-in-prod.sh` で検査した。
-実際に動かしたものだけを載せている。各 adapter のファイルの冒頭に、何の版で何を確かめたかを書いてある。リリース前には必ず成果物を検査すること。
+実際に動かしたものだけを載せている。各 platform・フレームワークのファイルの冒頭に、何の版で何を確かめたかを書いてある。リリース前には必ず成果物を検査すること。

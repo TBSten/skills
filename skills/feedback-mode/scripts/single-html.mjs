@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// single-html.mjs — agent が作って人に渡す 1 枚の HTML（assets/templates/adapters/web/single-html/feedback-report.html）のデータを読み書きする cli。
+// single-html.mjs — agent が作って人に渡す 1 枚の HTML（assets/templates/frameworks/single-html/feedback-report.html）のデータを読み書きする cli。
 // node の標準だけで動く（Node 18 以上、依存なし）。この script を読解・書き換え・再実装せず、そのまま実行する。
-// 形と流れは references/setup/web/single-html.md。
+// 形と流れは references/frameworks/single-html.md。
 //
 //   node single-html.mjs new <out.html> [--data <data.json>] [--title <題>] [--kind <種類>]   ひな形から作る（既にあれば中断。--force で上書き）
 //   node single-html.mjs get <file.html>                                                      データの JSON を出す
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const TEMPLATE = path.join(HERE, '..', 'assets', 'templates', 'adapters', 'web', 'single-html', 'feedback-report.html');
+export const TEMPLATE = path.join(HERE, '..', 'assets', 'templates', 'frameworks', 'single-html', 'feedback-report.html');
 const OPEN = '<script type="application/json" id="report">';
 const CLOSE = '</script>';
 const BLOCK_TYPES = new Set(['p', 'list', 'table', 'callout', 'details']);

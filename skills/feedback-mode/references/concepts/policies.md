@@ -1,6 +1,6 @@
 # 方針: debug 限定・既存の基盤・ログ・保存方法
 
-どの環境でも同じ「導入するときに守る方針と、人に選んでもらうこと」。手順は `references/setup/setup.md`、環境ごとのやり方は adapter のファイルの「本番から外す」。
+どの環境でも同じ「導入するときに守る方針と、人に選んでもらうこと」。手順は `references/workflows/setup.md`、環境ごとのやり方は platform とフレームワークのファイルの「本番から外す」。
 
 ## 1. debug ビルドだけに入れる
 
@@ -14,7 +14,7 @@
 
 アプリにすでに debug menu・開発者設定画面・dev panel・開発ツールバー・隠しジェスチャ・feature flag の画面があれば、**新しい入口もガードも作らず**、その入口に「フィードバックモードへ」を 1 つ足し、その基盤の本番除外に乗る。
 
-- 探し方: `scripts/detect.sh` の「5.」と、grep（`debugMenu`・`DevMenu`・`DevSettings`・`dev panel`・`devtools`・`isDev`・`__DEV__`・`kDebugMode`・`BuildConfig.DEBUG`・`#if DEBUG`・`import.meta.env.DEV`・`shake`・`onLongPress`）。プラットフォームごとの例は adapter のファイル。
+- 探し方: `scripts/detect.sh` の「5.」と、grep（`debugMenu`・`DevMenu`・`DevSettings`・`dev panel`・`devtools`・`isDev`・`__DEV__`・`kDebugMode`・`BuildConfig.DEBUG`・`#if DEBUG`・`import.meta.env.DEV`・`shake`・`onLongPress`）。プラットフォームごとの例は platform のファイルの「既存の基盤を探す」。
 - 乗せる前に確かめる:
   1. その基盤が本当に本番から外れているか（成果物を grep。feature flag だけで隠している基盤はフラグ次第で本番に出る）。**外れていなければ、乗せずに人に指摘して確認する**。
   2. 足したコードが基盤の外に静的に参照されて残らないか。

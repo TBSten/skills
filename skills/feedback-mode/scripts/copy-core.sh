@@ -9,7 +9,7 @@
 set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="${SKILL_DIR}/assets/templates"
+SRC="${SKILL_DIR}/assets/templates/platforms/receiver-node"
 
 usage() { echo "usage: bash $0 <dest-dir> [--force]" >&2; exit 2; }
 [ $# -ge 1 ] && [ $# -le 2 ] || usage
@@ -17,14 +17,14 @@ DEST="$1"; FORCE=0
 if [ $# -eq 2 ]; then [ "$2" = "--force" ] && FORCE=1 || usage; fi
 
 command -v node >/dev/null 2>&1 || { echo "error: node が見つかりません。Node 18 以上を入れてください（Node が無い環境は references/concepts/data.md と references/concepts/architecture.md の規則を移植して同等のテストを書く）" >&2; exit 2; }
-[ -d "${SRC}/core" ] || { echo "error: テンプレートが見つかりません: ${SRC}/core（skill の配置が壊れています。再インストールしてください）" >&2; exit 2; }
+[ -d "${SRC}" ] || { echo "error: テンプレートが見つかりません: ${SRC}（skill の配置が壊れています。再インストールしてください）" >&2; exit 2; }
 
 files=()
-for f in "${SRC}"/core/*.mjs; do files+=("core/$(basename "$f")"); done
+for f in "${SRC}"/*.mjs; do files+=("$(basename "$f")"); done
 
 if [ "$FORCE" -eq 0 ]; then
   conflicts=()
-  for rel in "${files[@]}"; do [ -e "${DEST}/${rel}" ] && conflicts+=("${rel}"); done
+  for rel in "${files[@]}"; do [ -e "${DEST}/core/${rel}" ] && conflicts+=("core/${rel}"); done
   if [ ${#conflicts[@]} -gt 0 ]; then
     echo "error: コピー先に既存のファイルがあります: ${conflicts[*]} （上書きするなら --force。差分は diff で確認してください）" >&2
     exit 1
@@ -32,7 +32,7 @@ if [ "$FORCE" -eq 0 ]; then
 fi
 
 mkdir -p "${DEST}/core"
-for rel in "${files[@]}"; do cp "${SRC}/${rel}" "${DEST}/${rel}"; done
+for rel in "${files[@]}"; do cp "${SRC}/${rel}" "${DEST}/core/${rel}"; done
 
 # ディレクトリを渡す形（node --test core/）は新しい Node（v25 で確認）で「Cannot find module」になるので、ファイルを並べて渡す
 if ! out=$(cd "${DEST}" && node --test core/*.test.mjs 2>&1); then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check-ios-release.sh — iOS の Release の .app / .ipa に、フィードバックモード（assets/templates/adapters/mobile/ios/）の痕跡が無いことを確かめる。
+# check-ios-release.sh — iOS の Release の .app / .ipa に、フィードバックモード（assets/templates/frameworks/swiftui/）の痕跡が無いことを確かめる。
 # 使い方: bash check-ios-release.sh [--kmp] <Release の .app か .ipa> [追加の文字列（部品の名前など）...]
 #   --kmp: Compose Multiplatform の framework を含むアプリ。sharedUI の FeedbackHooks（no-op の fbTarget）は Release にも残る設計なので fbTarget を見ない
 #   例: xcodebuild -scheme MyApp -configuration Release -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
