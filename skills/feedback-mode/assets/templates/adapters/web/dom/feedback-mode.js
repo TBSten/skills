@@ -133,7 +133,7 @@ export function generalState(el) {
 
 // ---------------------------------------------------------------------------
 // ログ: このファイルはログを「作らない」。アプリのログ基盤から読んで添付するだけ（getRecentLogs）。
-//   ログの収集・形式・保存・ローテーション・圧縮・redact・本番での扱いは別タスク（references/setup/setup.md「ログ」）。
+//   ログの収集・形式・保存・ローテーション・圧縮・redact・本番での扱いは別タスク（references/concepts/policies.md §3）。
 //   暫定の実装が要るときだけ assets/templates/adapters/web/dom/log-buffer.example.js（console のフック。feedback とは別物）を使う。
 
 // ---------------------------------------------------------------------------

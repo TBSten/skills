@@ -31,7 +31,7 @@ async function install() {
   // const { default: html2canvas } = await import('html2canvas'); window.html2canvas = html2canvas; // スクショを撮るなら（devDependency）
   const endpoint = import.meta.env.VITE_FEEDBACK_ENDPOINT; // 例: http://127.0.0.1:7373/__feedback
   if (!endpoint) { delete window.__feedback; return console.warn('feedback: VITE_FEEDBACK_ENDPOINT が無いので無効'); }
-  // ログはアプリのログ基盤から読む（別タスク。references/setup/setup.md「ログ」）。基盤が無い間は省略（ログ節は空）か、暫定の log-buffer.example.js
+  // ログはアプリのログ基盤から読む（別タスク。references/concepts/policies.md §3）。基盤が無い間は省略（ログ節は空）か、暫定の log-buffer.example.js
   window.__feedback = installFeedbackMode({
     enabled: true,
     appName: document.title,

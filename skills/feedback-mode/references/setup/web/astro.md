@@ -3,7 +3,7 @@
 検証状況: Astro 7 + Starlight の実サイトで運用。最小の Astro 7 プロジェクトで「dev で toolbar から要素を選んで保存 → 置き場に schema 1 の記録・リンクは動かない・Esc で出る・幅 390px のタッチでシート（16px・44px）」「build の dist で検査が通り、統合を本番にも登録すると検査が落ちる」を確認。Astro 7 より前の toolbar API は未検証。
 ひな形: `assets/templates/adapters/web/astro/`（`feedback-integration.ts` 統合 = 受け口・`feedback-app.ts` toolbar アプリ = 画面側・`protocol.ts` 両側で共有する名前・`check-no-dev-tools-in-dist.sh` dist の検査）。コアは `copy-core.sh` で同じフォルダの `core/` に置く（統合が `./core/` を import する）。
 
-Dev Toolbar が「既存のデバッグ基盤」（`../setup.md` §3）になるので、入口・本番除外・画面とサーバの通り道を新しく作らない。
+Dev Toolbar が「既存のデバッグ基盤」（`references/concepts/policies.md` §2）になるので、入口・本番除外・画面とサーバの通り道を新しく作らない。
 
 ## 差し込み口
 

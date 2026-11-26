@@ -1,14 +1,14 @@
 # Review（agent → 人の指摘）: 指摘を画面の上に出し、人はボタンで答える
 
-フィードバック（人 → agent）の逆向き。agent がレビュー・チェックで見つけた指摘を**ファイルに書き**、人は画面（またはチャット）で 1 件ずつ読んで**ボタンで答える**。agent は答えを読んで、確かめて消す・差し戻す・Feedback として直す・判断として記録する。用語は `references/spec/data.md` §1。
+フィードバック（人 → agent）の逆向き。agent がレビュー・チェックで見つけた指摘を**ファイルに書き**、人は画面（またはチャット）で 1 件ずつ読んで**ボタンで答える**。agent は答えを読んで、確かめて消す・差し戻す・Feedback として直す・判断として記録する。用語は `references/concepts/data.md` §1。画面の印・popup・ボタンの意味（どの画面でも同じ決まり）は `references/concepts/ux-to-human.md`。ここはファイルの形・cli・agent の手順と、Web で UI を作ったときのことを書く。
 
-Astro + Starlight の docs サイトで、リリース前チェックの指摘 100 件超を表ではなく「本文の横の印と popup」で人に見せるために作った。表や Markdown のレポートで渡すと読まれない・どこの話か分からない、が出発点。
+Astro + Starlight の docs サイトで、リリース前チェックの指摘 100 件超を人に見せるために作った。
 
 ## 1. いつ使うか
 
 - agent の指摘が多い（10 件超）、または場所（ファイルと行）が大事なとき。表・チャットの箇条書きで渡す代わりにここへ登録する。
 - 人に「直す / 直さない / 後で」を決めてもらいたいとき。答えはファイルに残るので、次の回に同じことを聞かずに済む（`decisions.md`）。
-- UI（popup）が無くても使える。`scripts/review.mjs` だけで登録・一覧・解決・消去ができ、人の答えをチャットで受けたら agent が `resolve` で書く。UI の作り方は `ui.md`。
+- UI（popup）が無くても使える。`scripts/review.mjs` だけで登録・一覧・解決・消去ができ、人の答えをチャットで受けたら agent が `resolve` で書く。UI の決まりは `references/concepts/ux-to-human.md`、作り方は §7.1。
 
 ## 2. 流れ
 
@@ -126,6 +126,19 @@ $R actions [--json]
 ```
 
 UI の受け口（dev サーバー）は、この script を **import** して同じ関数（`createReviewStore`・`parseReview`・`applyStatus` など）で読み書きする。規則を二重に持たない。書き込みは `<名前>.md.lock` を排他で作ってから行うので、dev サーバーと cli が同時に書いても消し合わない。
+
+### 7.1 UI を作る（Web で作ったときのこと）
+
+コードの雛形は無い（運用した実装は Astro の Dev Toolbar アプリで、ページの部品に強く依存するため）。決まりは `references/concepts/ux-to-human.md`。
+
+- 受け口は `createReviewStore({ inbox, root, filePrefix })` の `load` / `resolve` / `reopen` / `remove` / `send` / `addAction` / `updateAction` / `removeAction` をそのまま呼ぶ。ファイルは開くたび・タブに戻るたびに読み直す（dev サーバーを立て直さない）。
+- 出しているかどうかはタブの中（`sessionStorage`）で覚える。
+- popup は `max-height` を決めて、本文だけ `overflow-y: auto`。
+- 一言の欄の Enter は `isComposing` を見て、IME の変換の確定で送らない（Safari は keydown の順が違う）。
+- 「開く」は Vite / Astro の dev サーバーの「エディタで開く」を使う。
+- 「直してもらう」は `send`（トーストの「戻す」は記録を archive して指摘を未解決に戻す）。「直さない」と足した選択肢は `resolve(id, noteOf(名前, 一言))`。押したあとの取り消しは `reopen`。
+- 使えない選択肢の名前は `labelProblem` で保存の前に知らせる。
+- 確かめ: `review.mjs check` が OK のファイルで印が全部出る。本番の成果物の検査（`scripts/check-no-feedback-in-prod.sh`）に Review の目印を足して回す。E2E の注意は `references/setup/web/optional/interaction.md` §13 と同じ。
 
 ## 8. agent の手順
 

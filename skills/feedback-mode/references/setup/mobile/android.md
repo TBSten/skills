@@ -43,7 +43,7 @@
 | `pick` | タップ位置を含む `fbTarget` のうち最も小さい矩形（`boundsInWindow`）。「親を選ぶ」で次に大きいものへ。どれにも入らなければ「画面全体」（`kind: page`）。Material3 の `Button` などは最小のタッチ領域（48dp）を含むので、赤枠が見た目より少し大きい |
 | `block` | `FeedbackRoot` の中で、アプリの上に全面の `pointerInput` を重ね、全部のポインタを consume する。下のアプリにも、祖先の drag（`BottomSheetScaffold` など同じウィンドウの中の drag）にも届かない。戻るは `BackHandler` でモードを出るだけ |
 | `collect` | `FeedbackHost` の `getScreen`・`getView`（モデルから）。Navigation Compose なら `NavController` を `FeedbackHost` の外で作り、`getScreen = { nav.currentDestination?.route ?: "" }`。`env`（OS・端末・版）・`viewport`（dp と density）・`rect`（dp）は自動 |
-| `logs` | `getRecentLogs = { … }`（Timber の Tree で溜めたバッファなど。`List<FeedbackLog>`、古い順）。作るのは別タスク（`../setup.md` §4） |
+| `logs` | `getRecentLogs = { … }`（Timber の Tree で溜めたバッファなど。`List<FeedbackLog>`、古い順）。作るのは別タスク（`references/concepts/policies.md` §3） |
 | `capture` | アプリの中身を `GraphicsLayer` に記録しておき、送るときに `toImageBitmap()`。モードの UI は記録の外なので写らない。software の bitmap に写してから赤枠と切り抜きを描く（`prepareShot`）。倍率は `min(density, 2)`。失敗は `shotError` |
 | `transport` | `httpTransport(BuildConfig.FEEDBACK_ENDPOINT, BuildConfig.FEEDBACK_TOKEN)`（`HttpURLConnection` で 1 件ごとに POST。鍵は空なら送らない） |
 | `pointer` | `FeedbackHost.kt` の `pointer` |

@@ -16,7 +16,7 @@ usage() { echo "usage: bash $0 <dest-dir> [--force]" >&2; exit 2; }
 DEST="$1"; FORCE=0
 if [ $# -eq 2 ]; then [ "$2" = "--force" ] && FORCE=1 || usage; fi
 
-command -v node >/dev/null 2>&1 || { echo "error: node が見つかりません。Node 18 以上を入れてください（Node が無い環境は references/spec/data.md と references/spec/transport.md の規則を移植して同等のテストを書く）" >&2; exit 2; }
+command -v node >/dev/null 2>&1 || { echo "error: node が見つかりません。Node 18 以上を入れてください（Node が無い環境は references/concepts/data.md と references/concepts/architecture.md の規則を移植して同等のテストを書く）" >&2; exit 2; }
 [ -d "${SRC}/core" ] || { echo "error: テンプレートが見つかりません: ${SRC}/core（skill の配置が壊れています。再インストールしてください）" >&2; exit 2; }
 
 files=()

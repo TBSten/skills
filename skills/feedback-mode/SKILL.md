@@ -32,7 +32,7 @@ agent ──（指摘）──▶ review/ ──▶ 人がボタンで答える 
 
 ## 1. タイミングを決める
 
-1. 人の明示が最優先: 「作って・入れたい・導入」→ **setup**、「対応して・ループ・処理して・見張って」→ **loop**（見張りは `references/loop/watch.md`）、両方 → setup のあと loop。「指摘を見せたい・人に答えてもらいたい」→ **review**、「判断を記録して」→ `references/review/decisions.md`、「agent が作る HTML にコメントできるように」→ `references/setup/web/single-html.md` だけ。「保存先を変えたい」→ `references/setup/setup.md` §5 だけ。
+1. 人の明示が最優先: 「作って・入れたい・導入」→ **setup**、「対応して・ループ・処理して・見張って」→ **loop**（見張りは `references/loop/watch.md`）、両方 → setup のあと loop。「指摘を見せたい・人に答えてもらいたい」→ **review**、「判断を記録して」→ `references/review/decisions.md`、「agent が作る HTML にコメントできるように」→ `references/setup/web/single-html.md` だけ。「保存先を変えたい」→ `references/concepts/policies.md` §4 と `references/catalog.md` §3 だけ。
 2. 明示が無ければ判定 script を実行する（読み取りだけ。末尾に `VERDICT=` を出す）。script は読解・書き換え・再実装せず、そのまま実行する。
 
 ```bash
@@ -53,20 +53,31 @@ bash "${CLAUDE_SKILL_DIR}/scripts/detect.sh" <対象リポジトリのルート>
 
 ## 2. references の並び
 
+references は**共有したい内容のレイヤー**で分かれている。1 枚に違うレイヤーを混ぜない。
+
+| レイヤー | 置き場 | 中身 | 読み方 |
+|---|---|---|---|
+| 抽象 | `concepts/` | どの環境でも同じ考え方: 構成と通信・人 → agent / agent → 人の体験・記録の形・方針・差し込み口 | 手順の中で指されたところだけ |
+| 受け口側 | `platforms/receiver-node.md` | 開発機の Node で動く受け口と Sink の参照実装 | 受け口を置くとき |
+| 環境ごと | `setup/<分類>/<環境>.md` | その環境での差し込み口の埋め方・本番から外す方法・注意 | 選んだ 1 枚だけ |
+| 道標 | `catalog.md` | どの環境に adapter・ひな形・受け口・検査があるか | adapter を選ぶとき |
+| 手順 | `setup/setup.md`・`loop/`・`review/` | タイミングごとの手順。上の層を指す | §1 で決めたもの |
+
 ```
 references/
-├ setup/      最初の導入で読む
-│  ├ setup.md       共通の手順・debug 限定・既存のデバッグ基盤・ログ・保存方法の選択・チェックリスト
-│  ├ adapter.md     差し込み口の一覧・adapter の一覧・新しい環境の adapter の作り方
-│  ├ web/           dom / react / astro / single-html（＋ optional/: interaction・locate・memo＝Web の optional 機能の作り方）
-│  ├ desktop/       electron / tauri
-│  └ mobile/        common（先に読む）/ android / kmp / ios
-├ loop/       ループ中に読む: loop.md（＋ subagent-prompt・full-check・lessons・watch: 記録が増えたらすぐ回す）
-├ review/     agent の指摘に人が答えるとき: review.md・ui.md・decisions.md
-└ spec/       共通仕様（setup・loop の中で指されたところだけ読む）
-   ├ features.md    満たすべき機能（必須 / optional）
-   ├ data.md        ディレクトリ・記録・メモ・履歴の形
-   └ transport.md   Sink の契約・Transport・受け口の API
+├ catalog.md        adapter・optional のひな形・受け口と設定の渡し方・本番の検査の対応表
+├ concepts/         抽象
+│  ├ architecture.md   部品・受け口の置き方の型・Sink の契約・結果の形・HTTP の API・守り
+│  ├ ux-to-ai.md       人 → agent: 必須 / optional の振る舞い・操作の決まり
+│  ├ ux-to-human.md    agent → 人: Review の印・一覧・popup・ボタン・判断の記録
+│  ├ data.md           ディレクトリ・記録・メモ・履歴の形
+│  ├ policies.md       debug 限定・既存のデバッグ基盤・ログ・保存方法の問い
+│  └ adapter.md        差し込み口・新しい環境の adapter の作り方
+├ platforms/
+│  └ receiver-node.md  受け口側（開発機の Node）
+├ setup/      最初の導入: setup.md（手順・チェックリスト）＋ 環境ごと web/（dom・react・astro・single-html・optional/）・desktop/（electron・tauri）・mobile/（common を先に・android・kmp・ios）
+├ loop/       ループ中: loop.md（＋ subagent-prompt・full-check・lessons・watch）
+└ review/     agent の指摘に人が答えるとき: review.md（形・cli・手順）・decisions.md（判断の記録の置き場と script）
 ```
 
 ## 3. 同梱のテンプレートと script
@@ -95,4 +106,4 @@ references/
 
 - 導入先のコードを書き換える、記録を archive する、外部（tracker・サーバ）へ送る前には、方針を人に示して承認を取る。archive はオーケストレータだけが行う。
 - script（`scripts/*.sh`・`scripts/review.mjs`・`scripts/decisions.py`）は読解・書き換え・再実装せず、そのまま実行する。失敗したら stderr の指示に従い、原因を分析して人に報告する。
-- 各 adapter の検証状況は、そのファイルの冒頭と `references/setup/adapter.md` §2。未検証の adapter を使うときは、そう人に伝え、本番の成果物の検査を必ず通す。
+- 各 adapter の検証状況は、そのファイルの冒頭と `references/catalog.md` §1。未検証の adapter を使うときは、そう人に伝え、本番の成果物の検査を必ず通す。

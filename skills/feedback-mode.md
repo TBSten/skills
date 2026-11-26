@@ -23,7 +23,7 @@ The app attaches context automatically (which part, the screen state, recent log
 selected part outlined) and stores **one record per feedback** in a feedback inbox. Claude Code then reads the inbox,
 splits the records into implement / investigate / design work for subagents, archives the handled ones, and reports.
 
-References are split **by timing**, and setup is split **by platform adapter**. On start the skill decides the timing (`scripts/detect.sh`) and reads only that entry:
+References are split **by the layer of what they share**. Ideas that hold on every platform (`references/concepts/`), the receiver-side reference implementation (`references/platforms/`), and per-environment adapters (`references/setup/<category>/`) never share a file. `references/catalog.md` is the map that links the layers. On start the skill decides the timing (`scripts/detect.sh`) and reads only that procedure's entry:
 
 | Verdict | Situation | What is read |
 |---|---|---|
@@ -32,7 +32,7 @@ References are split **by timing**, and setup is split **by platform adapter**. 
 | `loop` | an inbox exists | only `references/loop/` (triage loop) |
 | `review` | only `review/` exists | only `references/review/` (a human answers the agent's findings) |
 
-Shared specs live in `references/spec/` (required / optional features, directory and record formats, Sink and transport) and are read only where a step points to them.
+The ideas (components and communication, the human → agent and agent → human experience, record formats, policies, slots) live in `references/concepts/` and are read only where a step points to them.
 Only one side is read, so unrelated instructions never enter the context.
 
 It also covers the other direction (agent → human):
@@ -70,10 +70,12 @@ It also covers the other direction (agent → human):
 | Path | Role |
 |---|---|
 | `SKILL.md` | Overview, timing decision, list of bundled templates |
-| `references/setup/` | `setup.md` (common steps, debug-only wiring, existing debug infra, logging, checklist), `adapter.md` (slot list, adapter list, how to add one), and per-platform adapters: `web/` (dom, react, astro, single-html + Web optional features), `desktop/` (electron, tauri), `mobile/` (common, android, kmp, ios) |
+| `references/catalog.md` | Map of adapters, optional-feature templates, receivers and how settings are passed, production checks |
+| `references/concepts/` | Abstract layer: `architecture.md` (components and communication, Sink contract, receiver API), `ux-to-ai.md` (human → agent behavior), `ux-to-human.md` (agent → human Review UI), `data.md` (directories, records, memos, history), `policies.md` (debug-only, existing debug infra, logging, storage choices), `adapter.md` (slots, how to add one) |
+| `references/platforms/` | `receiver-node.md` (receiver and Sinks running on the dev machine's Node) |
+| `references/setup/` | `setup.md` (setup steps, checklist), and per-platform adapters: `web/` (dom, react, astro, single-html + Web optional features), `desktop/` (electron, tauri), `mobile/` (common, android, kmp, ios) |
 | `references/loop/` | Triage loop (rules, classification, history, reporting), subagent prompts, full check, lessons |
-| `references/review/` | Review format / flow / buttons / CLI, UI rules, decisions |
-| `references/spec/` | `features.md` (required / optional), `data.md` (directories, records, memos, history), `transport.md` (Sink contract, transports, receiver API) |
+| `references/review/` | Review format / CLI / agent steps, where decisions live and their script |
 | `assets/templates/core/` · `core-ts/` | Shared core: Sink contract, numbering, redact, record builder, file / memory / HTTP Sinks, HTTP receiver, tests |
 | `assets/templates/adapters/` | Per-platform templates: `web/dom`, `web/astro`, `web/single-html`, `desktop/electron`, `mobile/compose`, `mobile/android`, `mobile/kmp`, `mobile/ios` |
 | `assets/templates/data/` · `review/` | JSON Schema and examples of records, memos, review findings and decisions |
@@ -102,7 +104,7 @@ It also covers the other direction (agent → human):
 
 CMP Desktop was not operated by hand in a window (the same screen was driven by a UI test to send a record). Physical mobile devices (USB Android, iOS) are not verified.
 
-See `references/spec/features.md` for what each feature does, and the top of each adapter file for the versions and how each platform was verified.
+See `references/concepts/ux-to-ai.md` for what each feature does, and the top of each adapter file for the versions and how each platform was verified.
 
 ## Maturity and known limitations
 

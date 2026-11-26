@@ -1,6 +1,8 @@
 # 操作（Web）: popover・モードの外の入口・ページ全体・スマホ
 
-Web の adapter（dom・react・astro）で optional の機能（`references/spec/features.md` §2）を作るときの作り方。Astro 7 + Starlight の実サイトで動かして分かったことをまとめた。最小のコードは `assets/templates/adapters/web/astro/feedback-app.ts`（popover・シート・ページ全体・テーマ）。スクショ・複数選択・ドラッグ・下書き・テキスト選択はコードが無く、ここが作り方の正。
+Web の adapter（dom・react・astro）で optional の機能（`references/concepts/ux-to-ai.md` §2）を作るときの作り方。Astro 7 + Starlight の実サイトで動かして分かったことをまとめた。最小のコードは `assets/templates/adapters/web/astro/feedback-app.ts`（popover・シート・ページ全体・テーマ）。スクショ・複数選択・ドラッグ・下書き・テキスト選択はコードが無く、ここが作り方の正。
+
+操作の決まり（なぜそうするか）は `references/concepts/ux-to-ai.md` §3。ここは Web（DOM）での作り方。
 
 ## 1. モーダルより popover
 
@@ -22,7 +24,7 @@ Web の adapter（dom・react・astro）で optional の機能（`references/spe
 
 ## 3. 何も選ばずに送る: ページ全体・サイト全体
 
-要素を選ばない送信を、モードの案内の帯に「このページについて」「サイトについて」として置く。記録の `kind` は `page` / `site`（`references/spec/data.md` §3.4）。page はページのソースファイル（分かれば）を、site は開いていたページの URL を手がかりに書く。
+要素を選ばない送信を、モードの案内の帯に「このページについて」「サイトについて」として置く。記録の `kind` は `page` / `site`（`references/concepts/data.md` §3.4）。page はページのソースファイル（分かれば）を、site は開いていたページの URL を手がかりに書く。
 
 ## 4. スマホのブラウザ
 
@@ -40,7 +42,7 @@ iPhone・Pixel のエミュレーション（WebKit・Chromium）で確かめた
 ## 5. スクリーンショット
 
 - **ライブラリ**: DOM を絵にする `modern-screenshot` を devDependencies に入れ、toolbar アプリの中でだけ動的 import する（`const { domToCanvas } = await import('modern-screenshot')`）。Vite は動的 import の依存を初めて読んだ瞬間にページを再読み込みすることがあるので、`optimizeDeps.include` に先に入れておく。
-- **撮るのは送信の瞬間**。1 回に 6 秒ほどかかるので、送信ボタンを押している間は「撮影中」を出し、書いている間は撮らない。撮れなくても記録は送り、理由を節に書く（`references/spec/transport.md` §1 の規則 3）。
+- **撮るのは送信の瞬間**。1 回に 6 秒ほどかかるので、送信ボタンを押している間は「撮影中」を出し、書いている間は撮らない。撮れなくても記録は送り、理由を節に書く（`references/concepts/architecture.md` §3 の規則 3）。
 - **2 枚にする**: 画面全体（viewport。スクロール分は `transform: translate(-scrollX, -scrollY)` で合わせる）と、選んだ場所のまわりの切り抜き（余白 24px ほど。画像と viewport の比で画像の px にし、画像の中に収める。収まる部分が無ければ作らず、理由を書く）。画像の大きさを抑えるため、倍率は `min(devicePixelRatio, 2)`。
 - **赤い枠と番号**: 撮った canvas に、選んだ場所の枠（要素は 1 つ、テキストは行ごと。上限を決める）を赤で描く。複数の要素（§6）では、すべての枠の左上に番号を付け、記録の `### n.` と対応させる。
 - **自前の UI は写さない**: 複製のフィルタで、自前の UI の要素と Astro の toolbar を落とす。ダイアログを開いたままでも写らない。`display: none` の HTML 要素も飛ばす（配置は変わらず、速くなる。SVG の `<defs>` は `<use>` が参照するので飛ばさない）。

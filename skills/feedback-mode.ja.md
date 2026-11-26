@@ -20,7 +20,7 @@ gh skill install tbsten/skills feedback-mode
 選んだ部品を枠で囲んだスクリーンショット）を自動で付けて、**1 件 = 1 記録**としてフィードバック置き場（Inbox）に保存する。
 Claude Code は置き場を読み、記録を実装・調査・設計に振り分けてサブエージェントに任せ、対応済みの記録を archive して報告する。
 
-references は **タイミング別** に分け、setup はさらに **プラットフォームごとの adapter** に分けた。起動時にタイミングを判定（`scripts/detect.sh`）し、その入口だけを読む。
+references は **共有したい内容のレイヤー** で分けた。どの環境でも同じ考え方（`references/concepts/`）、受け口側の参照実装（`references/platforms/`）、環境ごとの adapter（`references/setup/<分類>/`）を 1 枚に混ぜない。各層をつなぐ対応表が `references/catalog.md` である。起動時にタイミングを判定（`scripts/detect.sh`）し、その手順の入口だけを読む。
 
 | 判定 | 状況 | 読むもの |
 |---|---|---|
@@ -29,7 +29,7 @@ references は **タイミング別** に分け、setup はさらに **プラッ
 | `loop` | 置き場がある | `references/loop/`（消化ループ）だけ |
 | `review` | `review/` だけがある | `references/review/`（agent の指摘を人に答えてもらう側）だけ |
 
-共通仕様（満たすべき機能の必須 / optional・ディレクトリと記録の形・Sink と通信）は `references/spec/` にあり、手順の中で指されたところだけを読む。
+考え方（構成と通信・人 → agent / agent → 人の体験・記録の形・方針・差し込み口）は `references/concepts/` にあり、手順の中で指されたところだけを読む。
 必要なところしか読まないので、関係のない指示がコンテキストに入らない。
 
 逆向き（agent → 人）の道具も持つ。
@@ -65,10 +65,12 @@ references は **タイミング別** に分け、setup はさらに **プラッ
 | パス | 役割 |
 |---|---|
 | `SKILL.md` | 全体像・タイミングの判定・同梱テンプレートの一覧 |
-| `references/setup/` | `setup.md`（共通の手順・debug 限定・既存のデバッグ基盤・ログ・チェックリスト）、`adapter.md`（差し込み口・adapter の一覧・作り方）、環境ごとの adapter: `web/`（dom・react・astro・single-html と Web の optional 機能の作り方）・`desktop/`（electron・tauri）・`mobile/`（common・android・kmp・ios） |
+| `references/catalog.md` | adapter・optional のひな形・受け口と設定の渡し方・本番の検査の対応表 |
+| `references/concepts/` | 抽象の層: `architecture.md`（部品と通信・Sink の契約・受け口の API）・`ux-to-ai.md`（人 → agent の振る舞い）・`ux-to-human.md`（agent → 人の Review の UI）・`data.md`（ディレクトリ・記録・メモ・履歴）・`policies.md`（debug 限定・既存のデバッグ基盤・ログ・保存方法）・`adapter.md`（差し込み口・作り方） |
+| `references/platforms/` | `receiver-node.md`（開発機の Node で動く受け口と Sink） |
+| `references/setup/` | `setup.md`（導入の手順・チェックリスト）、環境ごとの adapter: `web/`（dom・react・astro・single-html と Web の optional 機能の作り方）・`desktop/`（electron・tauri）・`mobile/`（common・android・kmp・ios） |
 | `references/loop/` | 消化ループ（運用ルール・分類・履歴・報告）・サブエージェントのプロンプト・全体チェック・落とし穴 |
-| `references/review/` | Review の形・流れ・ボタン・cli、UI の決まり、判断の記録 |
-| `references/spec/` | `features.md`（必須 / optional）・`data.md`（ディレクトリ・記録・メモ・履歴）・`transport.md`（Sink の契約・Transport・受け口の API） |
+| `references/review/` | Review の形・cli・agent の手順、判断の記録の置き場と script |
 | `assets/templates/core/`・`core-ts/` | 共通のコア: Sink の契約・採番・redact・記録の組み立て・ファイル / メモリ / HTTP の Sink・HTTP の受け口・テスト |
 | `assets/templates/adapters/` | 環境ごとのひな形: `web/dom`・`web/astro`・`web/single-html`・`desktop/electron`・`mobile/compose`・`mobile/android`・`mobile/kmp`・`mobile/ios` |
 | `assets/templates/data/`・`review/` | 記録・メモ・Review の指摘・判断の JSON スキーマと例 |
@@ -97,7 +99,7 @@ references は **タイミング別** に分け、setup はさらに **プラッ
 
 CMP の Desktop は、ウィンドウを人が操作するところまでは確かめていない（同じ画面を UI テストで動かして送った）。モバイルの実機（USB の Android・iOS）も未確認。
 
-機能の中身は `references/spec/features.md`、各環境で何の版をどう確かめたかは各 adapter のファイルの冒頭。
+機能の中身は `references/concepts/ux-to-ai.md`、各環境で何の版をどう確かめたかは各 adapter のファイルの冒頭。
 
 ## 成熟度と既知の制約
 

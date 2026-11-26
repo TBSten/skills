@@ -1,6 +1,6 @@
 # 場所を一意に指す（Web）
 
-選んだ要素・テキストを、読む Agent が**ソースの 1 か所**と**今のページ上の 1 か所**に迷わずたどれるようにする手がかりの作り方（`references/spec/features.md` O6）。部品の名前（`data-fb` の道筋）だけでは足りないとき、とくに docs サイトのように「どの段落か」「ソースの何行目か」が効くページで使う。
+選んだ要素・テキストを、読む Agent が**ソースの 1 か所**と**今のページ上の 1 か所**に迷わずたどれるようにする手がかりの作り方（`references/concepts/ux-to-ai.md` O6）。部品の名前（`data-fb` の道筋）だけでは足りないとき、とくに docs サイトのように「どの段落か」「ソースの何行目か」が効くページで使う。
 
 検証状況: Astro 7 + Starlight の実サイトで運用。最小形はひな形 `assets/templates/adapters/web/astro/feedback-app.ts` の `xpathOf` / `selectorOf`。ほかのフレームワークは未検証。
 
@@ -50,7 +50,7 @@ Markdown / MDX から作るページ（docs サイト・ブログ）では、**d
 
 ## 6. 古さ（`dirty` / `stale`）
 
-ソースの行を書くなら、受け口（ソースと git が見える側）が保存のときに次を足すと、loop が「すでに直っていないか」を先に確かめられる（記録の形は `references/spec/data.md` §3.4）。
+ソースの行を書くなら、受け口（ソースと git が見える側）が保存のときに次を足すと、loop が「すでに直っていないか」を先に確かめられる（記録の形は `references/concepts/data.md` §3.4）。
 
 - `dirty`: `git status --porcelain -- <ソース>` が空でなければ true。行番号は commit ではなく作業ツリーのもの。git が使えなければ書かない。
 - `stale`: ソースの mtime が、画面を開いた時刻（ブラウザの `performance.timeOrigin` を `pageOpenedAt` で送る）より新しければ true。分からなければ書かない。**立つ条件は狭い**（`references/loop/lessons.md`「stale が立つ条件は狭い」）。

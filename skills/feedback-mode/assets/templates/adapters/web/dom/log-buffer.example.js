@@ -2,7 +2,7 @@
  * log-buffer.example.js — 暫定のログ置き場（console・error・click を溜めるだけ）。
  *
  * **これは feedback mode の一部ではない**。アプリにログ基盤が無く、とりあえず feedback に添付するログが要るときの暫定。
- * 本来のログ（収集・形式・保存・ローテーション・圧縮・redact・本番での扱い）は別タスク・別 plan で作る（references/setup/setup.md「ログ」）。
+ * 本来のログ（収集・形式・保存・ローテーション・圧縮・redact・本番での扱い）は別タスク・別 plan で作る（references/concepts/policies.md §3）。
  * 使うなら feedback-mode.js とは別に、開発ビルドの入口で:
  *   const logs = installLogBuffer();
  *   installFeedbackMode({ …, getRecentLogs: logs.entries, logEvent: logs.push });

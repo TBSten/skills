@@ -1,6 +1,6 @@
 # メモ（Memo）: ページと箇所ごとに書き溜める継続メモ
 
-フィードバックとメモの違いと保存の形は `references/spec/data.md` §5。loop での読み方は `references/loop/loop.md` §2.4。例: `assets/templates/data/memo-file.example.md`。
+フィードバックとメモの違いと保存の形は `references/concepts/data.md` §5。loop での読み方は `references/loop/loop.md` §2.4。例: `assets/templates/data/memo-file.example.md`。
 
 検証状況: Astro 7 + Starlight の実サイトで、Dev Toolbar の 2 つ目のアプリとして運用。ひな形のコードは無い（作り方だけ）。Web 以外は未検証。フィードバックモードと同じ dev 限定・同じ Sink・同じ場所の手がかり（`locate.md`）の上に作る。
 
@@ -12,7 +12,7 @@
 
 ## 2. 保存の形
 
-- 置き場: Inbox の中の `memo/<言語>/<ページのパス>.md`（トップは `index.md`）。Sink の `writeDoc` / `readDoc`（上書きする文書。`references/spec/transport.md` §1）で読み書きする。記録の採番・`list` には混ざらない。
+- 置き場: Inbox の中の `memo/<言語>/<ページのパス>.md`（トップは `index.md`）。Sink の `writeDoc` / `readDoc`（上書きする文書。`references/concepts/architecture.md` §3）で読み書きする。記録の採番・`list` には混ざらない。
 - パスはページの URL から作るので、**検査が要る**: 言語は `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$`、各段は文字・数字・`._-` だけ、`..` は拒否。Sink の側でも `safeDocPath` とシンボリックリンクの確認で置き場の外に出さない（二重に守る）。
 - 書き込みは tmp に書いて rename（読み手に書きかけが見えない）。受け口では書き込みを 1 本ずつ直列にする（保存が追い越し合わない）。
 - 中身: 見える部分は Agent 向け（frontmatter・`## ページのメモ`・`## 箇所のメモ` と各箇所の場所の手がかり）、末尾の HTML コメントに画面の読み直し用の JSON。**読み直しは JSON から**行う（見える部分を手で直しても画面には効かない、と割り切る）。JSON の `<` `>` は JSON の Unicode エスケープ `\u003c` `\u003e` にして（`JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')`。`JSON.parse` で元の文字に戻る）、中身の `-->` がコメントを閉じられないようにする。読み直せないファイル（壊れた・形が違う）は、**上書きしないよう保存を止めて**知らせる。

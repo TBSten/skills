@@ -40,7 +40,7 @@ for d in .claude/skills/feedback-loop .claude/skills/feedback-mode "$HOME/.claud
 done
 [ $loopskill -eq 0 ] && echo "  （見つからない）"
 
-echo "== 5. 既存のデバッグ基盤（情報。判定は変えない。references/setup/setup.md §3 で使う）"
+echo "== 5. 既存のデバッグ基盤（情報。判定は変えない。references/concepts/policies.md §2 で使う）"
 dbg=$(grep -rIlE -e 'DebugMenu|debugMenu|debug menu|DevMenu|DevSettings|dev ?panel|DebugDrawer|Hyperion|FLEX|devtools|shakeToDebug|onShake' "${EXCL[@]}" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' --include='*.vue' --include='*.dart' --include='*.swift' --include='*.kt' --include='*.java' --include='*.rs' . 2>/dev/null | head -8)
 [ -n "$dbg" ] && echo "$dbg" | sed 's/^/  /' || echo "  （見つからない）"
 echo "  ビルド種別の判定（__DEV__ / kDebugMode / BuildConfig.DEBUG / #if DEBUG / import.meta.env.DEV / isPackaged）を使うファイル数:"
@@ -49,7 +49,7 @@ for p in '__DEV__' 'kDebugMode' 'BuildConfig\.DEBUG' '#if DEBUG' 'import\.meta\.
   [ "$n" -gt 0 ] && echo "    $p: $n"
 done
 
-echo "== 6. 既存のログ基盤（情報。判定は変えない。references/setup/setup.md §4 で使う）"
+echo "== 6. 既存のログ基盤（情報。判定は変えない。references/concepts/policies.md §3 で使う）"
 lg=$(grep -rIlE -e 'electron-log|winston|pino|loglevel|Timber|CocoaLumberjack|OSLog|os_log|Sentry\.|addBreadcrumb|LogBuffer|ring ?buffer|Logger\.root|createLogger|new Logger|logger\.(info|warn|error|debug)\(|\blog\.(info|warn|error|debug)\(' "${EXCL[@]}" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' --include='*.dart' --include='*.swift' --include='*.kt' --include='*.java' --include='*.rs' . 2>/dev/null | head -8)
 [ -n "$lg" ] && echo "$lg" | sed 's/^/  /' || echo "  （見つからない）"
 

@@ -48,7 +48,7 @@
 
 ## この環境の注意
 
-- `.alert`・`.confirmationDialog` は選べない（features.md R3 の「ダイアログの中も選べる」の例外）。タブバー・ナビゲーションバーも名前を付けられないので、そこをタップすると下にある部品が選ばれることがある。
+- `.alert`・`.confirmationDialog` は選べない（`references/concepts/ux-to-ai.md` R3 の「ダイアログの中も選べる」の例外）。タブバー・ナビゲーションバーも名前を付けられないので、そこをタップすると下にある部品が選ばれることがある。
 - ATS: シミュレータから `http://127.0.0.1:7374` と `http://localhost:7374` へは、ATS の例外なしで送れた。実機から開発機の LAN の IP に送るときに例外（`NSAllowsLocalNetworking` など）が要るかは未検証。要るなら Info.plist の `#ifdef FEEDBACK_MODE` の中に置く。
 - 入力中にキーボードが出ると、アプリ側の SwiftUI も「キーボードを避ける」配置に動く。送る前にキーボードを閉じて 0.5 秒待ち、選んだ部品の矩形を registry から引き直してから撮る（引き直さないと赤枠がずれた）。
 - Debug ビルドの実体は `<App>.debug.dylib`（Xcode 26 の既定）。Debug の `.app` を grep するときは dylib も見る。

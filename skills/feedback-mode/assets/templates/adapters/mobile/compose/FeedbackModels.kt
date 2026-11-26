@@ -2,7 +2,7 @@ package com.example.feedback
 
 import androidx.compose.ui.graphics.ImageBitmap
 
-// 差し込み口（references/setup/adapter.md §1）を引数で受ける。プラットフォームの API はここに入れない
+// 差し込み口（references/concepts/adapter.md §1）を引数で受ける。プラットフォームの API はここに入れない
 class FeedbackConfig(
     val appName: String,
     val transport: FeedbackTransport,

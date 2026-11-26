@@ -4,7 +4,7 @@
  * 参照実装では「画面 → IPC → main がファイルを書く」だったところを、Electron の main が無い環境（Web・モバイルの dev）向けに
  * 「画面 → HTTP POST → このサーバが Sink に書く」へ置き換えたもの。文の組み立て・redact・採番は参照実装と同じ規則（core/）。
  * 置き場（Sink）は差し替えられる: 既定は file-sink（参照実装と同じ。FEEDBACK_REPO_ROOT / FEEDBACK_DIR / FEEDBACK_ATTACH_DIR）。
- * createHandler({ sink }) に別の Sink（references/spec/transport.md §1 の契約どおりに作ったもの）を渡せば、画面側は変えずに置き場だけ変わる。
+ * createHandler({ sink }) に別の Sink（references/concepts/architecture.md §3 の契約どおりに作ったもの）を渡せば、画面側は変えずに置き場だけ変わる。
  *
  *   FEEDBACK_REPO_ROOT=/path/to/repo FEEDBACK_DIR=feedback FEEDBACK_ATTACH_DIR=.local/tmp/feedback node feedback-dev-server.mjs
  *
@@ -27,7 +27,7 @@ const MAX_BODY = 30 * 1024 * 1024; // 参照実装の IPC は 500,000 字まで�
 const asDate = (v) => { const d = typeof v === 'string' ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d : undefined; }; // クライアントの時刻（採番の日付・添付の名前。無ければ受け口の時刻）
 const ORIGIN_OK = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
-// 記録は schema 1（frontmatter 付き。references/spec/data.md §3.4）。旧形にしたいときだけ FEEDBACK_SCHEMA=0
+// 記録は schema 1（frontmatter 付き。references/concepts/data.md §3.4）。旧形にしたいときだけ FEEDBACK_SCHEMA=0
 const schemaMeta = process.env.FEEDBACK_SCHEMA === '0' ? undefined : {};
 export function createHandler({ sink = createFileSink({ repoRoot: path.resolve(process.env.FEEDBACK_REPO_ROOT ?? process.cwd()), dir: process.env.FEEDBACK_DIR ?? 'feedback', attachDir: process.env.FEEDBACK_ATTACH_DIR ?? '.local/tmp/feedback' }), token = process.env.FEEDBACK_TOKEN ?? null } = {}) {
   return async function handle(req, res) {

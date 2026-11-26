@@ -9,10 +9,10 @@
 | **Inbox**（フィードバック置き場） | 未対応の記録が溜まる場所。1 件 = 1 記録（Markdown）+ 添付 |
 | **Archive**（対応済み置き場） | 対応が終わった記録の移し先。状態は「Inbox と Archive のどちらにあるか」だけ |
 | **添付置き場** | スクリーンショットなど。記録には参照（パス・URL）だけを書く |
-| **Sink** | Inbox・Archive・添付置き場を差し替える層（`transport.md`） |
+| **Sink** | Inbox・Archive・添付置き場を差し替える層（`architecture.md` §3） |
 | **受け口** | Sink を持ち、送られた内容から記録を組み立てて保存する側 |
 | **Transport** | 画面 → 受け口の送り方（IPC / HTTP / toolbar のメッセージ…） |
-| **adapter** | 環境ごとに差し替える画面側の部分（`references/setup/adapter.md`） |
+| **adapter** | 環境ごとに差し替える画面側の部分（`references/concepts/adapter.md`） |
 | **オーケストレータ** | 人の窓口の会話。受付・分類・起動・archive・報告だけをする |
 | **履歴** | 受けた記録と対応結果の一覧 |
 | **メモ** | ページと箇所ごとに書き溜める継続メモ（optional。§5） |
@@ -108,7 +108,7 @@ loop が全文を読まずに分類できるよう、記録の先頭に付ける
   shotError }
 ```
 
-- 受け口が `submitFeedback` で「添付を保存 → 文を組み立て → redact → 記録を保存」する。画面が JS で文を組み立てられる環境は、画面の中で `submitFeedback` を呼んで HTTP の Sink に送ってもよい（`transport.md`）。
+- 受け口が `submitFeedback` で「添付を保存 → 文を組み立て → redact → 記録を保存」する。画面が JS で文を組み立てられる環境は、画面の中で `submitFeedback` を呼んで HTTP の Sink に送ってもよい（`architecture.md` §2）。
 - 場所の手がかり（`selector`・`xpath`）は、保存の前に引き直して同じ要素に戻ったものだけを入れる（違う場所を指す手がかりは、無いより悪い）。
 
 ## 5. メモ（optional）

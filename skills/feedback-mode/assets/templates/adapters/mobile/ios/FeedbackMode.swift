@@ -1,6 +1,6 @@
 // FeedbackMode.swift — SwiftUI 用フィードバックモード本体（Debug だけ）。
 // 入る → 部品をタップ → コメント → 送る（開発機の受け口 core/feedback-dev-server.mjs に JSON を POST）。
-// 送信 body の形: references/spec/data.md §4 / assets/templates/data/feedback.schema.json。
+// 送信 body の形: references/concepts/data.md §4 / assets/templates/data/feedback.schema.json。
 // ファイル全体が #if DEBUG。Release では FbTarget.swift の modifier が self を返すだけになる。
 #if DEBUG
 import SwiftUI

@@ -288,7 +288,7 @@ export default defineToolbarApp({
 				if (Math.hypot(e.clientX - d.x, e.clientY - d.y) >= TAP_SLOP_PX || e.timeStamp - d.t >= TAP_MAX_MS) return // スクロール・長押し
 				pickAt(e.clientX, e.clientY)
 			}, opts)
-			// キーはページに渡さない（サイトのショートカットやキーボードで動く部品を止める。references/spec/features.md R3、interaction.md §9）。
+			// キーはページに渡さない（サイトのショートカットやキーボードで動く部品を止める。references/concepts/ux-to-ai.md R3、interaction.md §9）。
 			// window の capture で stopImmediatePropagation だけをする。preventDefault はしないので、コピー・ページ内検索・スクロール・Tab は残る。
 			// Enter / Space でリンクやボタンが動くのは、それが click になり、上の click の横取りで止まるため。
 			// 自前の UI（textarea・ボタン）のキーもここで止める。host の bubble で止めるのでは、document の capture にある

@@ -24,7 +24,7 @@
 | Desktop・Web（同じ Mac） | `http://127.0.0.1:7373/__feedback` | そのまま | KMP の Desktop・wasmJs で送れた。Web は Origin が localhost 系なら CORS に答える |
 | Android 実機（USB） | `adb reverse tcp:7373 tcp:7373` のあと `http://localhost:7373/__feedback` | そのまま（127.0.0.1 のまま） | エミュレータに `adb reverse` を掛けて `localhost` で送れた。USB の実機は未検証 |
 | 実機（同じ LAN） | `http://<開発機の LAN の IP>:7373/__feedback` | 作業中だけ LAN に出す（下） | エミュレータから開発機の LAN の IP へ、トークン付きで送れた。トークン無しは 401。iOS 実機は未検証 |
-| 共有シート・Issue・Slack | 無い | — | 未検証。Sink を差し替える（`references/spec/transport.md` §2） |
+| 共有シート・Issue・Slack | 無い | — | 未検証。Sink を差し替える（`references/platforms/receiver-node.md` §2） |
 
 ### 作業中だけ受け口を LAN に出す（実機）
 

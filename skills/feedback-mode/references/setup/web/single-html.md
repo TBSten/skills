@@ -6,7 +6,7 @@
 
 | | アプリ（ほかの adapter） | 1 枚の HTML（ここ） |
 |---|---|---|
-| 置き場 | ファイル・HTTP | 無い。ブラウザの `localStorage` に溜め、クリップボードで渡す（`references/spec/data.md` §3.2 の「会話に貼る」） |
+| 置き場 | ファイル・HTTP | 無い。ブラウザの `localStorage` に溜め、クリップボードで渡す（`references/concepts/data.md` §3.2 の「会話に貼る」） |
 | 宛先 | 部品・ソースの行 | **HTML の中の JSON の場所**（`sections[id=roles].blocks[1].items[0]`）。agent が直すのは JSON だけ |
 | 本番から外す | 要る | 要らない（HTML そのものが人に渡す成果物。送り先は人のクリップボードだけ） |
 
