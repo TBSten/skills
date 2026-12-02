@@ -1,0 +1,128 @@
+# kotlin-style
+
+[日本語](./kotlin-style.ja.md)
+
+A Claude Code skill that reviews Kotlin / Compose code against TBSten's Kotlin style.
+A bundled Python script finds the violations a machine can decide, and the AI reads the style guide for the ones that need types or intent.
+
+## Installation
+
+```sh
+gh skill install tbsten/skills kotlin-style
+```
+
+Requirements: `python3` (3.9 or later, standard library only), and `git` to review a diff
+
+## Usage
+
+```text
+Review the Kotlin in this PR against TBSten's style
+```
+
+```text
+Check how the Kotlin under ui/home/ is written
+```
+
+Without a target, it reviews the uncommitted changes, or the diff against the base branch. When it reviews a diff, it only points at the lines that were added or changed.
+
+## What it does
+
+1. Decides the target (files, directories, or a diff)
+2. Runs `scripts/check_style.py` to collect the violations a machine can decide and the candidates that need a check, and receives the rules that apply to the target code
+3. Confirms the candidates by looking at types and call targets, and reads the code against the rules it received
+4. Reports a table per file: line, rule ID, finding, and how to fix it
+
+It only changes code when the user asks for it.
+
+## The style
+
+The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/rules/), one file per rule. `python3 scripts/check_style.py --list-rules` prints the list. The main rules are:
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `no-unsafe-cast` | Do not use `as`; use `as? ?: throw <dedicated exception>` | script |
+| `no-not-null-assertion` | Do not use `!!` | script |
+| `no-std-precondition` | Do not use the standard `check` / `require` / `error`. A `require` the project defines inside a scope is fine | script |
+| `no-newline-concat` | Write multi-line strings with `trimIndent()` or `buildString` | script |
+| `no-star-import` | Do not use star imports | script |
+| `final-newline` | End every file with a newline | script |
+| `const-pascal-case` | Name `const val` in PascalCase (`MaxRetryCount`) | script |
+| `file-long` / `file-too-long` | Consider splitting at 300 lines, split at 500 | script |
+| `no-else-on-sealed-when` | No `else` in a `when` over a sealed type or enum | script (candidate) |
+| `launched-effect-without-suspend` | Do not use `LaunchedEffect` when nothing in it suspends | script (candidate) |
+| `named-arguments` | Use named arguments by default; when in doubt, name them | review |
+| `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
+| `state-as-sealed-interface` | Represent state with a `sealed interface`, not a combination of nulls and `Boolean`s | review |
+| `one-argument-per-line` | With 2 or more arguments / parameters, put one per line | script |
+| `prefer-function-reference` | A lambda that only passes its value on becomes a function reference (`map(::toEntity)`) | script |
+| `less-than-only` | Use only `<` and `<=`, ordered as on a number line | script |
+| `positive-condition` | Avoid negated conditions (`!x`); write them in positive form | script |
+| `no-crashing-collection-api` | Avoid APIs that can crash such as `first()`; use `find { }?.let { }` | script |
+| `duration-literal` | Write time as a Duration literal (`2.seconds`) | script |
+| `no-pair-triple` | Do not pass several values as `Pair` / `Triple` | script |
+| `no-explicit-invoke` | Call a UseCase as `useCase(arg = x)`, without `.invoke()` | script (candidate) |
+| `when-for-closed-types` | Branch on an enum / sealed type with `when`, not `if` | script (candidate) |
+| `and-only-condition` | Shape compound conditions so they read with `&&` | script (candidate) |
+| `take-if-only-for-null` | Use `takeIf` only in place of `if (cond) x else null` | script (candidate) |
+| `extract-private-functions` | Move long steps into `private fun`s; split `onCreate` into `setupXxx()` | script (candidate) |
+| `usecase-fun-interface` | A one-method UseCase is a `fun interface`; its mock is a SAM value | script (candidate) |
+| `operator-plus-minus` | Extensions that can be plus / minus are `operator fun`s | review |
+| `empty-lambda-reason` | Give an empty lambda a comment that says why it does nothing (`no-op` alone is not enough) | script |
+| `no-callback-default` | Do not give callbacks a default value. Callers state "do nothing" explicitly | script |
+| `no-println` | Do not leave `println`; log through the app's own logger interface | script |
+| `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
+| `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
+| `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
+| `preview-scope` | Write previews as `= PreviewScope { }` and do not wrap the theme again inside | script |
+| `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
+| `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
+| `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
+| `ja-ascii-space` | Put a half-width space between Japanese and ASCII letters / digits in comments and strings | script |
+| `android-config-object` | Move settings that change every few years (`minSdk`, `targetSdk`, ...) into an `AndroidConfig`-like object | script |
+| `unused-after-change` | After removing or changing a call or reference, check for declarations it left unused (with `--diff`) | script (candidate) |
+| `all-warnings-as-errors` | Strongly recommend `allWarningsAsErrors = true` in the build | script |
+| `extension-file-name` | Name extension files `XxxExt.kt`, never `Extension` | script |
+| `no-redundant-suffix` | No redundant suffixes such as `XxxValue` or `XxxIfNeeded` | script (candidate) |
+| `consistent-terms` | Use one word per meaning, and do not reuse a word for two unrelated things | review |
+| `conditional-transform-if` | Name conditional transform extensions after the standard function plus `If` (`mapIf`) | review |
+| `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
+
+It also covers expression bodies, early returns, and dedicated exceptions and KDoc for libraries.
+
+"script (candidate)" marks rules that cannot be decided without types or call targets. The script reports them as candidates, and the AI confirms them before reporting.
+For example, an `else` is only a violation when the subject of the `when` is a sealed type or an enum.
+
+## How it saves context
+
+The reviewing AI does not read every rule. The script looks at the target code and outputs the bodies of only the rules that apply.
+
+| `detect` of the rule | What the AI gets |
+|---|---|
+| `script` (a machine decides the violation) | No body. The script's finding message is enough |
+| `candidate` (a candidate to confirm) | The body, with how to confirm it, only when a candidate was found |
+| `review` (the AI reads and decides) | The body, only when its tags match the target code |
+
+There are four tags, and the script decides them from the target code.
+
+- `general`: always on
+- `compose`: the code imports Compose or has `@Composable`
+- `test`: the file is in a test directory, or imports kotest / JUnit
+- `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
+
+The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
+For example, for the Compose screen used in the evals (2 files), only 22 of the 55 rules are passed on.
+
+## Bundled files
+
+| File | Role |
+|---|---|
+| `SKILL.md` | The review steps |
+| `references/rules/<rule ID>.md` | One rule, with its tags, detection method and summary in the frontmatter |
+| `scripts/check_style.py` | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
+| `scripts/test_check_style.py` | Tests for the script (`python3 -m unittest`) |
+
+## Known limitations
+
+- The script reads code with regular expressions and does not know types. Rules that need types are reported as candidates for the AI to confirm
+- `launched-effect-without-suspend` decides by the names of well-known suspend functions. A `LaunchedEffect` that only calls the project's own suspend functions is also reported as a candidate
+- When the project's CLAUDE.md or `.claude/rules/` disagree with the guide, the project's conventions win

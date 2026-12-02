@@ -204,6 +204,19 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 <td>KMP + Compose プロジェクト向けスナップショットテスト基盤</td>
 </tr>
 <tr>
+<td></td>
+<td><a href="./skills/kotlin-style.ja.md">kotlin-style</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills kotlin-style
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>てべすてん流 Kotlin スタイル (as・!!・require 禁止、名前付き引数など) でコードをレビュー</td>
+</tr>
+<tr>
 <td>🟣 Kotlin ライブラリ/ツール開発</td>
 <td><a href="./skills/kotlin-compiler-plugin.ja.md">kotlin-compiler-plugin</a></td>
 <td>
