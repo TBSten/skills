@@ -28,15 +28,15 @@ Without a target, it reviews the uncommitted changes, or the diff against the ba
 ## What it does
 
 1. Decides the target (files, directories, or a diff)
-2. Runs `scripts/check_style.py` to collect the violations a machine can decide and the candidates that need a check
-3. Confirms the candidates by looking at types and call targets, and reads the code for the rules the script does not cover
+2. Runs `scripts/check_style.py` to collect the violations a machine can decide and the candidates that need a check, and receives the rules that apply to the target code
+3. Confirms the candidates by looking at types and call targets, and reads the code against the rules it received
 4. Reports a table per file: line, rule ID, finding, and how to fix it
 
 It only changes code when the user asks for it.
 
 ## The style
 
-The guide is [`kotlin-style/references/style.md`](./kotlin-style/references/style.md). The main rules are:
+The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/rules/), one file per rule. `python3 scripts/check_style.py --list-rules` prints the list. The main rules are:
 
 | Rule ID | What it says | Detected by |
 |---|---|---|
@@ -59,13 +59,33 @@ It also covers expression bodies, early returns, comments that only say why, min
 "script (candidate)" marks rules that cannot be decided without types or call targets. The script reports them as candidates, and the AI confirms them before reporting.
 For example, an `else` is only a violation when the subject of the `when` is a sealed type or an enum.
 
+## How it saves context
+
+The reviewing AI does not read every rule. The script looks at the target code and outputs the bodies of only the rules that apply.
+
+| `detect` of the rule | What the AI gets |
+|---|---|
+| `script` (a machine decides the violation) | No body. The script's finding message is enough |
+| `candidate` (a candidate to confirm) | The body, with how to confirm it, only when a candidate was found |
+| `review` (the AI reads and decides) | The body, only when its tags match the target code |
+
+There are four tags, and the script decides them from the target code.
+
+- `general`: always on
+- `compose`: the code imports Compose or has `@Composable`
+- `test`: the file is in a test directory, or imports kotest / JUnit
+- `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
+
+The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
+For example, for the Compose screen used in the evals (2 files), only 14 of the 24 rules are passed on.
+
 ## Bundled files
 
 | File | Role |
 |---|---|
 | `SKILL.md` | The review steps |
-| `references/style.md` | The style guide (rule ID, scope, how it is detected, examples) |
-| `scripts/check_style.py` | Finds the machine-decidable violations and the candidates (supports `--json` and `--diff BASE`) |
+| `references/rules/<rule ID>.md` | One rule, with its tags, detection method and summary in the frontmatter |
+| `scripts/check_style.py` | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
 | `scripts/test_check_style.py` | Tests for the script (`python3 -m unittest`) |
 
 ## Known limitations

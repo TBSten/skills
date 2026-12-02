@@ -28,15 +28,15 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 ## 何をするか
 
 1. 対象 (ファイル・ディレクトリ・差分) を決める
-2. `scripts/check_style.py` を実行し、機械で決まる違反と、確かめが要る候補を集める
-3. 候補を型や呼び先を見て確定し、script で見ないルールはコードを読んで判断する
+2. `scripts/check_style.py` を実行し、機械で決まる違反と確かめが要る候補を集め、対象のコードに効くルールの本文を受け取る
+3. 候補を型や呼び先を見て確定し、受け取ったルールでコードを読んで判断する
 4. ファイルごとに「行・ルール ID・指摘・直し方」の表で報告する
 
 直すのは、ユーザーが求めたときだけである。
 
 ## スタイルの中身
 
-基準は [`kotlin-style/references/style.md`](./kotlin-style/references/style.md) にある。主なルールは次のとおり。
+基準は [`kotlin-style/references/rules/`](./kotlin-style/references/rules/) に 1 ファイル 1 ルールで置いてある。`python3 scripts/check_style.py --list-rules` で一覧を出せる。主なルールは次のとおり。
 
 | ルール ID | 内容 | 検出 |
 |---|---|---|
@@ -59,13 +59,33 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
 たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
 
+## コンテキストを節約する仕組み
+
+レビューする AI は、ルールを全部は読まない。script が対象のコードを見て、効くルールだけを選んで本文を出す。
+
+| ルールの `detect` | AI に渡すもの |
+|---|---|
+| `script` (違反が機械で決まる) | 本文は渡さない。script の指摘メッセージだけで足りる |
+| `candidate` (候補を確かめる) | 候補が出たときだけ、確かめ方を書いた本文を渡す |
+| `review` (AI が読んで判断する) | タグが対象のコードに合うときだけ本文を渡す |
+
+タグは次の 4 つで、script が対象のコードから判定する。
+
+- `general`: いつも付く
+- `compose`: Compose の import か `@Composable` がある
+- `test`: テストのディレクトリにある、または kotest / JUnit を import している
+- `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
+
+違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
+たとえば評価用の Compose 画面 (2 ファイル) では、24 ルールのうち 14 ルールの本文だけが渡る。
+
 ## 同梱ファイル
 
 | ファイル | 役割 |
 |---|---|
 | `SKILL.md` | レビューの手順 |
-| `references/style.md` | スタイルの基準 (ルール ID・対象・検出方法・例) |
-| `scripts/check_style.py` | 機械で決まる違反と候補を検出する (`--json`・`--diff BASE` に対応) |
+| `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・検出方法・要約を持つ |
+| `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
 | `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
 
 ## 既知の制約

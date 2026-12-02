@@ -100,6 +100,59 @@ class CheckStyleTest(unittest.TestCase):
             self.assertIn("A.kt:2:", out)
             self.assertNotIn("A.kt:1:", out)
 
+    def test_rules_have_valid_frontmatter_and_cover_script_ids(self):
+        rules = check_style.load_rules()
+        ids = {i for r in rules for i in (r["id"], *r["aliases"])}
+        for r in rules:
+            self.assertTrue(set(r["tags"]) <= {"general", "compose", "test", "library"}, r["path"])
+            self.assertIn(r["detect"], {"script", "candidate", "review"}, r["path"])
+            self.assertTrue(r["summary"], r["path"])
+            self.assertEqual(os.path.basename(r["path"]), r["id"] + ".md")
+        script_ids = {rule for rule, _, _ in check_style.RULES_ON_CODE} | {
+            "no-std-precondition", "no-newline-concat", "file-long", "file-too-long", "final-newline",
+            "no-else-on-sealed-when", "launched-effect-without-suspend",
+        }
+        self.assertEqual(script_ids - ids, set())
+
+    def test_tags_and_rules_to_read(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "lib", "src", "test", "kotlin"))
+            open(os.path.join(root, "settings.gradle.kts"), "w").close()
+            with open(os.path.join(root, "lib", "build.gradle.kts"), "w") as f:
+                f.write("kotlin { explicitApi() }\n")
+            ui = os.path.join(root, "lib", "Ui.kt")
+            with open(ui, "w") as f:
+                f.write("import androidx.compose.runtime.Composable\nLaunchedEffect(Unit) {\n    log()\n}\n")
+            test = os.path.join(root, "lib", "src", "test", "kotlin", "ASpec.kt")
+            with open(test, "w") as f:
+                f.write("class ASpec\n")
+            self.assertEqual(check_style.detect_tags([ui], False), ["general", "compose", "library"])
+            self.assertEqual(check_style.detect_tags([test], False), ["general", "test", "library"])
+
+            findings = check_style.check_file(ui, ui)
+            read = {os.path.basename(p) for p in check_style.rules_to_read(
+                check_style.load_rules(), ["general", "compose"], findings)}
+            self.assertIn("launched-effect-without-suspend.md", read)  # candidate that fired
+            self.assertIn("named-arguments.md", read)  # review rule for general
+            self.assertNotIn("no-else-on-sealed-when.md", read)  # candidate that did not fire
+            self.assertNotIn("no-unsafe-cast.md", read)  # script rule: the message is enough
+            self.assertNotIn("kotest-free-spec.md", read)  # test tag not present
+            self.assertNotIn("kdoc-public.md", read)  # library tag not present
+
+    def test_show_rules_prints_bodies_without_frontmatter(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".kt", delete=False) as f:
+            f.write("val a = 1\n")
+        try:
+            out = subprocess.run(
+                [sys.executable, os.path.join(os.path.dirname(__file__), "check_style.py"), "--show-rules", f.name],
+                capture_output=True, text=True, check=True,
+            ).stdout
+        finally:
+            os.unlink(f.name)
+        self.assertIn("# named-arguments", out)
+        self.assertNotIn("detect: review", out)
+        self.assertNotIn("READ ", out)
+
     def test_usage_error(self):
         proc = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "check_style.py")],
                               capture_output=True, text=True)

@@ -5,14 +5,24 @@ Finds the style violations that a regex can decide on its own (`!!`, `as`, stand
 preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, missing final newline, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
-judgement is left to the reviewer; see references/style.md.
+judgement is left to the reviewer.
+
+It also tells the reviewer which rule files to read, so only the rules that apply are loaded:
+each rule lives in references/rules/<id>.md with `tags` (general / compose / test / library)
+and `detect` (script / candidate / review) in its frontmatter. The output lists ("read") the
+review rules whose tags match the target code, plus the candidate rules that fired.
+Rules detected by the script alone are not listed: their message is enough.
 
 Usage:
-    check_style.py [--json] PATH...
-    check_style.py [--json] --diff BASE [--repo DIR]
+    check_style.py [--json | --show-rules] [--library] PATH...
+    check_style.py [--json | --show-rules] [--library] --diff BASE [--repo DIR]
+    check_style.py --list-rules
 
 PATH may be a file or a directory (searched for *.kt / *.kts).
 --diff reports only findings on lines added since BASE (git diff BASE).
+--library adds the library tag even when no build file with explicitApi() is found.
+--show-rules prints the bodies of those rules instead of their paths (one call, no extra reads).
+--list-rules prints every rule (id, tags, detect, summary) and exits.
 Exit code: 0 when the check ran (with or without findings), 2 on usage errors.
 """
 from __future__ import annotations
@@ -25,6 +35,7 @@ import subprocess
 import sys
 from dataclasses import asdict, dataclass
 
+RULES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "rules")
 KOTLIN_SUFFIXES = (".kt", ".kts")
 SKIP_DIRS = {"build", ".gradle", ".git", ".idea", "generated", "node_modules"}
 FILE_LINES_WARN = 300
@@ -345,6 +356,98 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
     return findings
 
 
+def load_rules() -> list[dict]:
+    """Read the frontmatter of every references/rules/*.md."""
+    rules = []
+    for name in sorted(os.listdir(RULES_DIR)):
+        if not name.endswith(".md"):
+            continue
+        path = os.path.normpath(os.path.join(RULES_DIR, name))
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        if not m:
+            raise ValueError(f"{path}: missing frontmatter")
+        meta: dict = {"path": path}
+        for line in m.group(1).splitlines():
+            key, _, value = line.partition(":")
+            value = value.strip()
+            if value.startswith("[") and value.endswith("]"):
+                meta[key.strip()] = [v.strip() for v in value[1:-1].split(",") if v.strip()]
+            else:
+                meta[key.strip()] = value
+        meta.setdefault("aliases", [])
+        rules.append(meta)
+    return rules
+
+
+TEST_PATH = re.compile(r"(^|/)(test|tests|testFixtures|integrationTest|[A-Za-z]+Test)/")
+
+
+def detect_tags(paths: list[str], force_library: bool) -> list[str]:
+    tags = {"general"}
+    if force_library:
+        tags.add("library")
+    checked_dirs: dict[str, bool] = {}
+    for path in paths:
+        norm = path.replace(os.sep, "/")
+        try:
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if "androidx.compose" in text or "@Composable" in text:
+            tags.add("compose")
+        if TEST_PATH.search(norm) or "io.kotest" in text or "org.junit" in text:
+            tags.add("test")
+        if "library" not in tags and _has_explicit_api(os.path.dirname(os.path.abspath(path)), checked_dirs):
+            tags.add("library")
+    order = ["general", "compose", "test", "library"]
+    return [t for t in order if t in tags]
+
+
+def _has_explicit_api(directory: str, cache: dict[str, bool]) -> bool:
+    """True when the nearest build file above `directory` (or the root build file) enables explicitApi()."""
+    visited = []
+    found = False
+    d = directory
+    while True:
+        if d in cache:
+            found = cache[d]
+            break
+        visited.append(d)
+        for build in ("build.gradle.kts", "build.gradle"):
+            p = os.path.join(d, build)
+            if os.path.isfile(p):
+                try:
+                    with open(p, encoding="utf-8") as f:
+                        if "explicitApi" in f.read():
+                            found = True
+                except OSError:
+                    pass
+        if found or os.path.isdir(os.path.join(d, ".git")) or os.path.isfile(os.path.join(d, "settings.gradle.kts")):
+            break
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    for v in visited:
+        cache[v] = found
+    return found
+
+
+def rules_to_read(rules: list[dict], tags: list[str], findings: list[Finding]) -> list[str]:
+    fired = {f.rule for f in findings}
+    read = []
+    for r in rules:
+        ids = {r["id"], *r["aliases"]}
+        if r["detect"] == "review" and set(r["tags"]) & set(tags):
+            read.append(r["path"])
+        elif r["detect"] == "candidate" and ids & fired:
+            read.append(r["path"])
+    return read
+
+
 def iter_kotlin_files(paths: list[str]):
     for p in paths:
         if os.path.isfile(p):
@@ -387,7 +490,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--diff", metavar="BASE", help="only report lines added since BASE")
     parser.add_argument("--repo", default=".", help="git repository for --diff (default: .)")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--library", action="store_true", help="treat the target as library code")
+    parser.add_argument("--show-rules", action="store_true",
+                        help="after the findings, print the body of every rule in `read` (text mode)")
+    parser.add_argument("--list-rules", action="store_true", help="print every rule and exit")
     args = parser.parse_args(argv)
+
+    rules = load_rules()
+    if args.list_rules:
+        for r in rules:
+            print(f"{r['id']}\t[{', '.join(r['tags'])}]\t{r['detect']}\t{r['summary']}")
+        return 0
 
     if bool(args.paths) == bool(args.diff):
         print(
@@ -399,6 +512,7 @@ def main(argv: list[str]) -> int:
 
     findings: list[Finding] = []
     files = 0
+    checked: list[str] = []
     if args.diff:
         try:
             changed = added_lines(args.diff, args.repo)
@@ -417,6 +531,7 @@ def main(argv: list[str]) -> int:
             if not os.path.isfile(full):
                 continue
             files += 1
+            checked.append(full)
             for f in check_file(full, rel):
                 if f.rule.startswith("file-") or f.rule == "final-newline" or f.line in lines:
                     findings.append(f)
@@ -424,17 +539,30 @@ def main(argv: list[str]) -> int:
         try:
             for path in iter_kotlin_files(args.paths):
                 files += 1
+                checked.append(path)
                 findings.extend(check_file(path, path))
         except FileNotFoundError as e:
             print(f"ERROR path not found: {e}. Pass existing files or directories.", file=sys.stderr)
             return 2
 
+    tags = detect_tags(checked, args.library)
+    read = rules_to_read(rules, tags, findings)
     if args.json:
-        print(json.dumps({"files": files, "findings": [asdict(f) for f in findings]}, ensure_ascii=False, indent=2))
+        print(json.dumps(
+            {"files": files, "tags": tags, "read": read, "findings": [asdict(f) for f in findings]},
+            ensure_ascii=False, indent=2,
+        ))
     else:
         for f in findings:
             print(f"{f.path}:{f.line}: {f.severity} [{f.rule}] {f.message}" + (f"\n    {f.snippet}" if f.snippet else ""))
-        print(f"OK kotlin-style-check: files={files} findings={len(findings)}")
+        for path in read:
+            if args.show_rules:
+                with open(path, encoding="utf-8") as f:
+                    body = re.sub(r"^---\n.*?\n---\n\n?", "", f.read(), count=1, flags=re.S)
+                print(f"\n<!-- {os.path.relpath(path, os.path.join(RULES_DIR, '..', '..'))} -->\n{body.rstrip()}")
+            else:
+                print(f"READ {path}")
+        print(f"OK kotlin-style-check: files={files} findings={len(findings)} tags={','.join(tags)} read={len(read)}")
     return 0
 
 
