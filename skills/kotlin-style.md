@@ -79,6 +79,12 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
 | `ja-ascii-space` | Put a half-width space between Japanese and ASCII letters / digits in comments and strings | script |
 | `android-config-object` | Move settings that change every few years (`minSdk`, `targetSdk`, ...) into an `AndroidConfig`-like object | script |
+| `unused-after-change` | After removing or changing a call or reference, check for declarations it left unused (with `--diff`) | script (candidate) |
+| `all-warnings-as-errors` | Strongly recommend `allWarningsAsErrors = true` in the build | script |
+| `extension-file-name` | Name extension files `XxxExt.kt`, never `Extension` | script |
+| `no-redundant-suffix` | No redundant suffixes such as `XxxValue` or `XxxIfNeeded` | script (candidate) |
+| `consistent-terms` | Use one word per meaning, and do not reuse a word for two unrelated things | review |
+| `conditional-transform-if` | Name conditional transform extensions after the standard function plus `If` (`mapIf`) | review |
 | `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
 It also covers expression bodies, early returns, and dedicated exceptions and KDoc for libraries.
@@ -104,7 +110,7 @@ There are four tags, and the script decides them from the target code.
 - `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
 
 The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
-For example, for the Compose screen used in the evals (2 files), only 20 of the 49 rules are passed on.
+For example, for the Compose screen used in the evals (2 files), only 22 of the 55 rules are passed on.
 
 ## Bundled files
 

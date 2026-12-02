@@ -306,6 +306,56 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "android-config-object"), [2, 5])
 
+    def test_no_redundant_suffix(self):
+        src = (
+            "class PriceValue(val v: Int)\n"              # 1
+            "fun getOrCreateCacheIfNeeded() = 1\n"        # 2
+            "val rawValue = 1\n"                          # ok
+            "operator fun getValue() = 1\n"               # ok
+        )
+        self.assertEqual(self.only(src, "no-redundant-suffix"), [1, 2])
+
+    def test_extension_file_name(self):
+        def run(name, body):
+            d = tempfile.mkdtemp()
+            p = os.path.join(d, name)
+            with open(p, "w") as f:
+                f.write(body)
+            return [f.rule for f in check_style.check_file(p, name) if f.rule == "extension-file-name"]
+        ext_only = "fun String.foo(): Int = 1\nval Int.bar: Int get() = 1\n"
+        self.assertEqual(run("StringExtensions.kt", ext_only), ["extension-file-name"])
+        self.assertEqual(run("StringUtil.kt", ext_only), ["extension-file-name"])
+        self.assertEqual(run("StringExt.kt", ext_only), [])
+        self.assertEqual(run("FooExtension.kt", "class FooExtension\n"), [])
+
+    def test_unused_after_change(self):
+        d = tempfile.mkdtemp()
+        def git(*a):
+            subprocess.run(["git", "-C", d, *a], check=True, capture_output=True)
+        git("init", "-q", "-b", "main")
+        p = os.path.join(d, "A.kt")
+        with open(p, "w") as f:
+            f.write("fun helper(): Int = 1\nfun keep(): Int = 2\nfun main() {\n    helper()\n    keep()\n}\n")
+        git("add", "-A")
+        git("-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "init")
+        with open(p, "w") as f:
+            f.write("fun helper(): Int = 1\nfun keep(): Int = 2\nfun main() {\n    keep()\n}\n")
+        found = [(f.rule, f.line) for f in check_style.unused_after_change("HEAD", d)]
+        self.assertEqual(found, [("unused-after-change", 1)])
+
+    def test_all_warnings_as_errors(self):
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".git"))
+        with open(os.path.join(d, "settings.gradle.kts"), "w") as f:
+            f.write("")
+        src = os.path.join(d, "A.kt")
+        with open(src, "w") as f:
+            f.write("val a = 1\n")
+        self.assertEqual([f.rule for f in check_style.warnings_as_errors_findings([src])], ["all-warnings-as-errors"])
+        with open(os.path.join(d, "build.gradle.kts"), "w") as f:
+            f.write("kotlin { compilerOptions { allWarningsAsErrors = true } }\n")
+        self.assertEqual(check_style.warnings_as_errors_findings([src]), [])
+
     def test_usage_error(self):
         proc = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "check_style.py")],
                               capture_output=True, text=True)

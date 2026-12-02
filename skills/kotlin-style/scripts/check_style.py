@@ -231,6 +231,14 @@ RULES_ON_CODE = [
         "one object in its own file (e.g. AndroidConfig.MinSdk). Do not write the number here.",
     ),
     (
+        "no-redundant-suffix",
+        re.compile(
+            r"(?<![\w.])(?:class|object|interface|typealias)\s+[A-Z]\w*Value\b"
+            r"|(?<![\w.])fun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?\w+IfNeeded\s*\("
+        ),
+        "A redundant suffix (`...Value` type, `...IfNeeded` function). Drop it, or nest the name (`DeepLink.Destination`).",
+    ),
+    (
         "no-println",
         re.compile(r"(?<![\w.])(println|print)\s*\(|\bSystem\.(out|err)\.|\.printStackTrace\s*\(\s*\)"),
         "Do not leave println / print / printStackTrace. Log through the app's own logger interface "
@@ -255,7 +263,7 @@ RULES_ON_CODE = [
 ]
 
 # Line rules whose matches need a look at the call target before they count.
-CANDIDATE_LINE_RULES = {"no-explicit-invoke", "let-null-check", "minimal-visibility"}
+CANDIDATE_LINE_RULES = {"no-explicit-invoke", "let-null-check", "minimal-visibility", "no-redundant-suffix"}
 
 PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
@@ -331,6 +339,7 @@ def check_file(path: str, display: str) -> list[Finding]:
                 )
             )
     findings.extend(block_checks(code_lines, raw_lines, display))
+    findings.extend(extension_file_name(code_lines, path, display))
     # A statement-form `?.let` becomes an `if`, so a function-reference hint on that line would contradict it,
     # and the let / run error already covers the candidate on its line.
     default_lines = {f.line for f in findings if f.rule == "no-callback-default"}
@@ -363,6 +372,33 @@ def check_file(path: str, display: str) -> list[Finding]:
             Finding("file-long", display, 1, f"{total} lines (> {FILE_LINES_WARN}). Consider splitting.", "")
         )
     return findings
+
+
+TOP_LEVEL_DECL = re.compile(
+    r"^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|inline|suspend|operator|infix|tailrec|const|data|sealed|"
+    r"abstract|open|enum|value|annotation|fun|expect|actual)\s+)*(fun|val|var|class|object|interface|typealias)\b(.*)"
+)
+EXTENSION_DECL = re.compile(r"^\s*(?:<[^>]*>\s*)?[\w.<>?, *]+\.\w+\s*[(:=]|^\s*(?:<[^>]*>\s*)?\([^)]*\)\.\w+")
+
+
+def extension_file_name(code_lines: list[str], path: str, display: str) -> list[Finding]:
+    """Files that only declare extensions are named XxxExt.kt (not XxxExtension(s).kt / XxxUtil(s).kt)."""
+    name = os.path.basename(path)
+    if not name.endswith(".kt") or name.endswith("Ext.kt"):
+        return []
+    kinds = []
+    for line in code_lines:
+        m = TOP_LEVEL_DECL.match(line)
+        if m:
+            kinds.append(m.group(1) in ("fun", "val", "var") and bool(EXTENSION_DECL.match(m.group(2))))
+    if not kinds or not all(kinds):
+        return []
+    if re.search(r"(Extensions?|Exts)\.kt$", name):
+        return [Finding("extension-file-name", display, 1, f"Name extension files `XxxExt.kt`, not `{name}`.", "")]
+    if re.search(r"(Utils?|Helpers?)\.kt$", name):
+        return [Finding("extension-file-name", display, 1,
+                        "This file only declares extensions. Name it `XxxExt.kt`.", "", "check")]
+    return []
 
 
 WHEN_WITH_SUBJECT = re.compile(r"(?<![\w.])when\s*\(")
@@ -791,6 +827,68 @@ def _has_explicit_api(directory: str, cache: dict[str, bool]) -> bool:
     return found
 
 
+WARNINGS_AS_ERRORS = re.compile(r"allWarningsAsErrors\s*(?:=\s*true|\.set\(\s*true\s*\))")
+
+
+def _gradle_root(directory: str) -> str | None:
+    """The outermost Gradle project up to the git root (included builds count as part of it)."""
+    root = None
+    d = directory
+    while True:
+        if any(os.path.isfile(os.path.join(d, s)) for s in ("settings.gradle.kts", "settings.gradle", "build.gradle.kts")):
+            root = d
+        if os.path.isdir(os.path.join(d, ".git")):
+            return root
+        parent = os.path.dirname(d)
+        if parent == d:
+            return root
+        d = parent
+
+
+def _is_build_logic(path: str) -> bool:
+    lowered = path.replace(os.sep, "/").lower()
+    return any(k in lowered for k in ("/build-logic", "/buildlogic", "/buildsrc", "/convention"))
+
+
+def warnings_as_errors_findings(paths: list[str]) -> list[Finding]:
+    """One finding per Gradle project whose build never sets allWarningsAsErrors = true."""
+    roots = {r for r in (_gradle_root(os.path.dirname(os.path.abspath(p))) for p in paths) if r}
+    findings: list[Finding] = []
+    for root in sorted(roots):
+        found = False
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and (d != "src" or _is_build_logic(dirpath))]
+            for name in filenames:
+                if not (name.endswith(".gradle.kts") or name.endswith(".gradle")
+                        or (name.endswith((".kt", ".kts")) and _is_build_logic(dirpath))):
+                    continue
+                try:
+                    with open(os.path.join(dirpath, name), encoding="utf-8") as f:
+                        if WARNINGS_AS_ERRORS.search(f.read()):
+                            found = True
+                            break
+                except (OSError, UnicodeDecodeError):
+                    pass
+            if found:
+                break
+        if not found:
+            build = next(
+                (os.path.join(root, b) for b in ("build.gradle.kts", "build.gradle", "settings.gradle.kts") if os.path.isfile(os.path.join(root, b))),
+                root,
+            )
+            findings.append(
+                Finding(
+                    "all-warnings-as-errors",
+                    build,
+                    1,
+                    "No build file sets kotlin { compilerOptions { allWarningsAsErrors = true } }. "
+                    "Set it (in a convention plugin or every Kotlin module) so warnings cannot pile up.",
+                    "",
+                )
+            )
+    return findings
+
+
 def rules_to_read(rules: list[dict], tags: list[str], findings: list[Finding]) -> list[str]:
     fired = {f.rule for f in findings}
     read = []
@@ -837,6 +935,70 @@ def added_lines(base: str, repo: str) -> dict[str, set[int]]:
                 start, count = int(m.group(1)), int(m.group(2) or "1")
                 result[current].update(range(start, start + count))
     return result
+
+
+KOTLIN_KEYWORDS = {
+    "fun", "val", "var", "class", "object", "interface", "return", "if", "else", "when", "for", "while", "do",
+    "try", "catch", "finally", "throw", "true", "false", "null", "this", "super", "is", "in", "as", "import",
+    "package", "private", "internal", "public", "protected", "override", "suspend", "data", "sealed", "enum",
+    "const", "inline", "operator", "it", "Unit", "String", "Int", "Long", "Boolean", "Float", "Double", "Any",
+    "List", "Map", "Set", "listOf", "mapOf", "setOf", "let", "also", "apply", "run", "with", "map", "filter",
+}
+IDENT = re.compile(r"(?<![\w$])([A-Za-z_]\w{2,})")
+
+
+def removed_identifiers(base: str, repo: str) -> set[str]:
+    """Names used on lines the diff removed or changed, minus names whose declaration was removed."""
+    cmd = ["git", "-C", repo, "diff", "--no-color", "-U0", base, "--", "*.kt", "*.kts"]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip())
+    removed = [line[1:] for line in proc.stdout.splitlines() if line.startswith("-") and not line.startswith("---")]
+    names: set[str] = set()
+    for line in removed:
+        code = "".join(sanitize(line + "\n")).strip()
+        if IMPORT_ALIAS.match(code) or code.startswith("package "):
+            continue
+        names.update(n for n in IDENT.findall(code) if n not in KOTLIN_KEYWORDS)
+    return names
+
+
+def unused_after_change(base: str, repo: str) -> list[Finding]:
+    """Declarations in the repo that nothing references any more after the diff removed a use."""
+    findings: list[Finding] = []
+    for name in sorted(removed_identifiers(base, repo))[:500]:
+        proc = subprocess.run(
+            ["git", "-C", repo, "grep", "-n", "-w", "--full-name", name, "--", "*.kt", "*.kts"],
+            capture_output=True, text=True,
+        )
+        hits = [h for h in proc.stdout.splitlines() if h.count(":") >= 2]
+        decl = re.compile(
+            rf"(?<![\w.])(fun|val|var|class|object|interface|typealias)\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?{re.escape(name)}\b"
+        )
+        declarations, uses = [], 0
+        for h in hits:
+            path, lineno, text = h.split(":", 2)
+            code = "".join(sanitize(text + "\n"))
+            if not re.search(rf"(?<![\w$]){re.escape(name)}(?![\w$])", code) or IMPORT_ALIAS.match(code):
+                continue
+            if decl.search(code):
+                declarations.append((path, int(lineno), text.strip()))
+            else:
+                uses += 1
+        if uses == 0:
+            for path, lineno, text in declarations:
+                findings.append(
+                    Finding(
+                        "unused-after-change",
+                        path,
+                        lineno,
+                        f"`{name}` was used on a line this change removed or changed, and nothing references it "
+                        "now. Delete it if it is unused (check overrides, public API, reflection and DI first).",
+                        text,
+                        "check",
+                    )
+                )
+    return findings
 
 
 def main(argv: list[str]) -> int:
@@ -890,6 +1052,7 @@ def main(argv: list[str]) -> int:
             for f in check_file(full, rel):
                 if f.rule.startswith("file-") or f.rule == "final-newline" or f.line in lines:
                     findings.append(f)
+        findings.extend(unused_after_change(args.diff, args.repo))
     else:
         try:
             for path in iter_kotlin_files(args.paths):
@@ -900,6 +1063,7 @@ def main(argv: list[str]) -> int:
             print(f"ERROR path not found: {e}. Pass existing files or directories.", file=sys.stderr)
             return 2
 
+    findings.extend(warnings_as_errors_findings(checked))
     tags = detect_tags(checked, args.library)
     read = rules_to_read(rules, tags, findings)
     if args.json:

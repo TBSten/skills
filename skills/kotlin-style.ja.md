@@ -79,6 +79,12 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `kdoc-writing` | KDoc はメソッドごとに書く。すぐ嘘になる説明を避け、リネームで直し、図は `txt` ブロックに書く | レビュー |
 | `ja-ascii-space` | コメントと文字列で、日本語と英数字の間に半角スペースを入れる | script |
 | `android-config-object` | `minSdk`・`targetSdk` など数年で変わりうる設定は `AndroidConfig` のような object に切り出す | script |
+| `unused-after-change` | 呼び出しや参照を消した・変えたら、それで未使用になった宣言が無いかを確かめる (`--diff` のとき) | script (候補) |
+| `all-warnings-as-errors` | ビルド設定で `allWarningsAsErrors = true` を強く推奨する | script |
+| `extension-file-name` | 拡張関数のファイル名は `XxxExt.kt` にそろえ、`Extension` は使わない | script |
+| `no-redundant-suffix` | `XxxValue`・`XxxIfNeeded` のような冗長な接尾辞を付けない | script (候補) |
+| `consistent-terms` | 同じ意味の語は 1 つにまとめ、無関係な 2 か所で同じ語を使い回さない | レビュー |
+| `conditional-transform-if` | 条件付きで変換する拡張は `mapIf` のように標準関数名に `If` を付ける | レビュー |
 | `kotest-free-spec` | テストは kotest の FreeSpec。テスト名は日本語で何を保証するか | レビュー |
 
 ほかに、式本体・早期 return・ライブラリの専用例外と KDoc などがある。
@@ -104,7 +110,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、49 ルールのうち 20 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、55 ルールのうち 22 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 
