@@ -1,0 +1,61 @@
+name: agent-plugins-publish
+
+# main の skill を Agent Plugins 1.0 形式 (plugin ごとにルートの plugin.json + skills/) に組み立て、
+# agent-plugins ブランチに置く。生成物を main にコミットしないのは、仕様上 skill の実体を plugin ごとに
+# コピーする必要があり、main に置くと skill の変更が二重の差分になるため。
+# PR では組み立てと検証だけを行い、push しない。
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - ".claude-plugin/**"
+      - "scripts/marketplace/**"
+      - "scripts/agent-plugins/**"
+      - ".github/workflows/agent-plugins-publish.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - ".claude-plugin/**"
+      - "scripts/marketplace/**"
+      - "scripts/agent-plugins/**"
+      - ".github/workflows/agent-plugins-publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-plugins-publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # version は skill 群に触れたコミット数から決めるので全履歴が要る
+          fetch-depth: 0
+
+      - name: Build
+        run: scripts/agent-plugins/build.sh "$RUNNER_TEMP/agent-plugins"
+
+      - name: Validate plugin.json against the Agent Plugins 1.0 schema
+        run: |
+          npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false \
+            -s scripts/agent-plugins/plugin.schema.json \
+            -d "$RUNNER_TEMP/agent-plugins/plugins/*/plugin.json"
+
+      - name: Publish to the agent-plugins branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: ${{ runner.temp }}/agent-plugins
+        run: |
+          git init -q -b agent-plugins
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build Agent Plugins from ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:agent-plugins

@@ -68,6 +68,14 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - UI に出る表示名は `displayName` で、`TBSten <英語グループ名>` (例: `TBSten Task Management`) にする。`generate.sh` が `tbsten-` / `TBSten ` で始まらないものを弾く
 - CI `.github/workflows/marketplace-check.yml` が `generate.sh --check` と `claude plugin validate . --strict` で再生成漏れ・スキーマ違反を検出する
 
+## Agent Plugins (Codex / Copilot など向け)
+
+- 同じ plugin 分けを [Agent Plugins 1.0](https://agent-plugins.org/specification) 形式でも配る。置き場所は `agent-plugins` ブランチ (`plugins/<plugin>/plugin.json` + `plugins/<plugin>/skills/<skill>/`、Codex / Copilot CLI 用の `.claude-plugin/marketplace.json` は marketplace 名 `tbsten-agent-plugins`)
+- 仕様では skill は plugin ルート直下の `skills/` からしか見つからず、ルート外を指す symlink も拒否される。そのため plugin ごとに skill をコピーする必要があり、main にはコミットしない
+- 組み立ては `scripts/agent-plugins/build.sh <out-dir>` (入力は `.claude-plugin/marketplace.json`。version は plugin ごとに `1.0.<skill 群に触れたコミット数>`)。CI `.github/workflows/agent-plugins-publish.yml` が PR では組み立てと schema 検証だけ、main への push では `agent-plugins` ブランチに force push する。ブランチは手で編集しない
+- plugin.json は閉じたスキーマ (`$schema` `name` `version` `description` `author` `homepage` `repository` `license` `keywords` `extensions` のみ)。`displayName` などは入れられない。schema のコピーは `scripts/agent-plugins/plugin.schema.json`
+- skill の追加・group 変更で特別な作業は要らない (`generate.sh` を回せば次の main push で反映される)
+
 ## AI 責務最小化
 
 - 各 skill / rule / prompt は、実行時に AI が判断する範囲を最小限にする。決定的な作業 (scaffold・コピー・置換・コマンド列・検証) は script に寄せる
