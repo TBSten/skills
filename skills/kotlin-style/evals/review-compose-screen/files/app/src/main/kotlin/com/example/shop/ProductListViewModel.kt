@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 data class Product(val id: String, val name: String, val price: Int)
 
 data class ProductListUiState(
-    val products: List<Product> = emptyList(),
+    val isLoading: Boolean = true,
+    val products: List<Product>? = null,
+    val errorMessage: String? = null,
     val selectedId: String? = null,
 )
 
@@ -38,12 +40,15 @@ class ProductListViewModel(
 
     private fun refresh() {
         val cached = repository.cache() as List<Product>
-        _uiState.value = _uiState.value.copy(products = cached)
+        _uiState.value = _uiState.value.copy(
+            isLoading = false,
+            products = cached,
+        )
     }
 
     fun selectedProduct(): Product {
         val id = _uiState.value.selectedId!!
-        return _uiState.value.products.first { it.id == id }
+        return _uiState.value.products.orEmpty().first { it.id == id }
     }
 }
 

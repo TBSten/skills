@@ -23,7 +23,7 @@ fun ProductListScreen(
         analytics.logScreenView("product_list")
     }
     LazyVerticalGrid(columns = GridCells.Fixed(columnsFor(widthDp))) {
-        items(uiState.products) { product ->
+        items(uiState.products.orEmpty()) { product ->
             ProductCard(product, true, null) {
                 dispatch(ProductListAction.OnItemClick(product.id))
             }

@@ -52,6 +52,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `launched-effect-without-suspend` | Do not use `LaunchedEffect` when nothing in it suspends | script (candidate) |
 | `named-arguments` | Use named arguments by default; when in doubt, name them | review |
 | `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
+| `state-as-sealed-interface` | Represent state with a `sealed interface`, not a combination of nulls and `Boolean`s | review |
 | `one-argument-per-line` | With 2 or more arguments / parameters, put one per line | script |
 | `prefer-function-reference` | A lambda that only passes its value on becomes a function reference (`map(::toEntity)`) | script |
 | `less-than-only` | Use only `<` and `<=`, ordered as on a number line | script |
@@ -66,9 +67,21 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `extract-private-functions` | Move long steps into `private fun`s; split `onCreate` into `setupXxx()` | script (candidate) |
 | `usecase-fun-interface` | A one-method UseCase is a `fun interface`; its mock is a SAM value | script (candidate) |
 | `operator-plus-minus` | Extensions that can be plus / minus are `operator fun`s | review |
+| `empty-lambda-reason` | Give an empty lambda a comment that says why it does nothing (`no-op` alone is not enough) | script |
+| `no-callback-default` | Do not give callbacks a default value. Callers state "do nothing" explicitly | script |
+| `no-println` | Do not leave `println`; log through the app's own logger interface | script |
+| `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
+| `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
+| `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
+| `preview-scope` | Write previews as `= PreviewScope { }` and do not wrap the theme again inside | script |
+| `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
+| `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
+| `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
+| `ja-ascii-space` | Put a half-width space between Japanese and ASCII letters / digits in comments and strings | script |
+| `android-config-object` | Move settings that change every few years (`minSdk`, `targetSdk`, ...) into an `AndroidConfig`-like object | script |
 | `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
-It also covers expression bodies, early returns, comments that only say why, minimal visibility, and dedicated exceptions and KDoc for libraries.
+It also covers expression bodies, early returns, and dedicated exceptions and KDoc for libraries.
 
 "script (candidate)" marks rules that cannot be decided without types or call targets. The script reports them as candidates, and the AI confirms them before reporting.
 For example, an `else` is only a violation when the subject of the `when` is a sealed type or an enum.
@@ -91,7 +104,7 @@ There are four tags, and the script decides them from the target code.
 - `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
 
 The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
-For example, for the Compose screen used in the evals (2 files), only 15 of the 38 rules are passed on.
+For example, for the Compose screen used in the evals (2 files), only 20 of the 49 rules are passed on.
 
 ## Bundled files
 

@@ -52,6 +52,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `launched-effect-without-suspend` | suspend しないなら `LaunchedEffect` を使わない | script (候補) |
 | `named-arguments` | 名前付き引数を基本にする。迷ったら付ける | レビュー |
 | `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | レビュー |
+| `state-as-sealed-interface` | null と `Boolean` の組み合わせで状態を表さず、`sealed interface` にする | レビュー |
 | `one-argument-per-line` | 引数・パラメータが 2 つ以上なら 1 行に 1 つずつ書く | script |
 | `prefer-function-reference` | 値を渡すだけのラムダは関数参照 (`map(::toEntity)`) にする | script |
 | `less-than-only` | 比較演算子は `<` と `<=` だけを使い、数直線の順に並べる | script |
@@ -66,9 +67,21 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `extract-private-functions` | 長い処理は `private fun` に切り出す。`onCreate` は `setupXxx()` に分ける | script (候補) |
 | `usecase-fun-interface` | 1 メソッドの UseCase は `fun interface`、Mock は SAM で書く | script (候補) |
 | `operator-plus-minus` | plus / minus にできる拡張は `operator fun` にする | レビュー |
+| `empty-lambda-reason` | 空のラムダには何もしない理由をコメントで書く (`no-op` だけは不可) | script |
+| `no-callback-default` | コールバックにデフォルト値を付けない。何もしないときは呼び出し側で明示する | script |
+| `no-println` | `println` を残さず、アプリ用の logger interface でログする | script |
+| `let-null-check` | null チェックは基本 `if` で書き、`?.let { } ?: run { }` を使わない | script (候補) |
+| `minimal-visibility` | 可視性は本当に必要な分だけに絞る。特に constructor を疑う | script (候補) |
+| `common-composable-params` | 共通 Composable に使われない引数を出さず、レイアウトだけを共通化する | レビュー |
+| `preview-scope` | Preview は `= PreviewScope { }` で包み、中でテーマをもう一度包まない | script |
+| `theme-semantic-grouping` | Theme は定数の寄せ集めにせず、設計上意味のあるまとまりでまとめる | レビュー |
+| `comment-why-only` | コメントには「なぜそうしたか」を書く (回避策・早期 return・普通と違う API・初期化順・何もしない分岐) | レビュー |
+| `kdoc-writing` | KDoc はメソッドごとに書く。すぐ嘘になる説明を避け、リネームで直し、図は `txt` ブロックに書く | レビュー |
+| `ja-ascii-space` | コメントと文字列で、日本語と英数字の間に半角スペースを入れる | script |
+| `android-config-object` | `minSdk`・`targetSdk` など数年で変わりうる設定は `AndroidConfig` のような object に切り出す | script |
 | `kotest-free-spec` | テストは kotest の FreeSpec。テスト名は日本語で何を保証するか | レビュー |
 
-ほかに、式本体・早期 return・コメントは理由だけ・最小の可視性・ライブラリの専用例外と KDoc などがある。
+ほかに、式本体・早期 return・ライブラリの専用例外と KDoc などがある。
 
 「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
 たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
@@ -91,7 +104,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、38 ルールのうち 15 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、49 ルールのうち 20 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 

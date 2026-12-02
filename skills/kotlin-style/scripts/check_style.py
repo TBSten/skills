@@ -215,6 +215,39 @@ RULES_ON_CODE = [
         "(e.g. LocalDateRange) or an Action.",
     ),
     (
+        "no-callback-default",
+        re.compile(r"(?<![\w.])\w+\s*:\s*(?:@\w+\s+)*\(?\((?:[^()]|\([^()]*\))*\)\s*->\s*[\w.<>?, ]+?\)?\??\s*=\s*(\{|null\b)"),
+        "Do not give a callback a default value. Make callers pass it, and write `{ /* why nothing happens */ }` "
+        "where nothing should happen.",
+    ),
+    (
+        "android-config-object",
+        re.compile(
+            r"(?<![\w.])(minSdk|targetSdk|compileSdk|minSdkVersion|targetSdkVersion|compileSdkVersion)\s*[=(]\s*\d"
+            r"|(?<![\w.])buildToolsVersion\s*[=(]\s*\""
+            r"|(?<![\w.])jvmToolchain\s*\(\s*\d|\bJavaVersion\.VERSION_\d|\bJvmTarget\.JVM_\d"
+        ),
+        "Settings that change every few years (minSdk, targetSdk, compileSdk, JVM version, ...) belong in "
+        "one object in its own file (e.g. AndroidConfig.MinSdk). Do not write the number here.",
+    ),
+    (
+        "no-println",
+        re.compile(r"(?<![\w.])(println|print)\s*\(|\bSystem\.(out|err)\.|\.printStackTrace\s*\(\s*\)"),
+        "Do not leave println / print / printStackTrace. Log through the app's own logger interface "
+        "so the implementation can be swapped.",
+    ),
+    (
+        "let-null-check",
+        re.compile(r"^\s*[\w.]+\?\.let\s*\{"),
+        "A `?.let { }` used as a statement for a null check. Write `if (x != null) { ... }` instead.",
+    ),
+    (
+        "minimal-visibility",
+        re.compile(r"(?<![\w.])(public|internal)\s+constructor\b"),
+        "A public / internal constructor. Confirm callers outside the class really need it; "
+        "otherwise make it private and expose a factory or nothing.",
+    ),
+    (
         "no-star-import",
         re.compile(r"^\s*import\s+[\w.`]+\.\*\s*$"),
         "Star imports are not allowed. Import each name.",
@@ -222,11 +255,16 @@ RULES_ON_CODE = [
 ]
 
 # Line rules whose matches need a look at the call target before they count.
-CANDIDATE_LINE_RULES = {"no-explicit-invoke"}
+CANDIDATE_LINE_RULES = {"no-explicit-invoke", "let-null-check", "minimal-visibility"}
 
 PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
 IMPORT_ALIAS = re.compile(r"^\s*import\s")
+JA = "\u3041-\u3096\u30a1-\u30fa\u30fc\u3005\u4e00-\u9fff"
+JA_ASCII_ADJACENT = re.compile(rf"[{JA}](?=[A-Za-z0-9])|[A-Za-z0-9](?=[{JA}])")
+CONFIG_DECL = re.compile(r"^\s*(?:(?:public|internal|private)\s+)?(?:const\s+)?val\s+[A-Z]")
+MAIN_FUN = re.compile(r"(?<![\w.])fun\s+main\s*\(")
+LET_ELSE_RUN = re.compile(r"\?\.let\s*(\{|\()")
 
 
 def check_file(path: str, display: str) -> list[Finding]:
@@ -239,6 +277,7 @@ def check_file(path: str, display: str) -> list[Finding]:
     raw_lines = source.split("\n")
     code_lines = sanitize(source)
     in_test = bool(TEST_PATH.search(path.replace(os.sep, "/")))
+    has_main = bool(MAIN_FUN.search("\n".join(code_lines)))
     findings: list[Finding] = []
     for idx, code in enumerate(code_lines):
         raw = raw_lines[idx] if idx < len(raw_lines) else ""
@@ -248,8 +287,12 @@ def check_file(path: str, display: str) -> list[Finding]:
                 continue
             if rule == "no-crashing-collection-api" and in_test:
                 continue
+            if rule == "android-config-object" and CONFIG_DECL.match(code):
+                continue
             if pattern.search(code):
                 severity = "check" if rule in CANDIDATE_LINE_RULES else "error"
+                if rule == "no-println" and has_main:
+                    severity = "check"
                 findings.append(Finding(rule, display, lineno, message, raw.strip(), severity))
         if PRECONDITION.search(code):
             findings.append(
@@ -260,6 +303,20 @@ def check_file(path: str, display: str) -> list[Finding]:
                     "Standard check / require / error decide the failure behaviour for you. "
                     "Throw a dedicated exception (or return early). A require defined by the project "
                     "inside a scope (e.g. ActionScope.require) is fine: confirm what this call resolves to.",
+                    raw.strip(),
+                )
+            )
+        # Only text in comments and strings: those columns are blanked out in the sanitized line.
+        if any(
+            m.start() < len(code) and code[m.start()] == " " and m.start() + 1 < len(code) and code[m.start() + 1] == " "
+            for m in JA_ASCII_ADJACENT.finditer(raw)
+        ):
+            findings.append(
+                Finding(
+                    "ja-ascii-space",
+                    display,
+                    lineno,
+                    "Put a half-width space between Japanese and ASCII letters / digits (e.g. `Kotlin の`, `3 件`).",
                     raw.strip(),
                 )
             )
@@ -274,6 +331,18 @@ def check_file(path: str, display: str) -> list[Finding]:
                 )
             )
     findings.extend(block_checks(code_lines, raw_lines, display))
+    # A statement-form `?.let` becomes an `if`, so a function-reference hint on that line would contradict it,
+    # and the let / run error already covers the candidate on its line.
+    default_lines = {f.line for f in findings if f.rule == "no-callback-default"}
+    findings = [f for f in findings if not (f.rule == "empty-lambda-reason" and f.line in default_lines)]
+    let_lines = {f.line for f in findings if f.rule == "let-null-check"}
+    let_run_lines = {f.line for f in findings if f.rule == "let-null-check" and f.severity == "error"}
+    findings = [
+        f
+        for f in findings
+        if not (f.rule == "prefer-function-reference" and f.line in let_lines)
+        and not (f.rule == "let-null-check" and f.severity == "check" and f.line in let_run_lines)
+    ]
     if source and not source.endswith("\n"):
         findings.append(
             Finding(
@@ -315,6 +384,19 @@ FUN_DECL = re.compile(r"(?<![\w.])fun\s+(?:<[^>]*>\s*)?[\w.<>?, ]*?\w+\s*\(")
 USECASE_NOT_FUN_INTERFACE = re.compile(r"(?<![\w])(?<!fun )interface\s+\w*UseCase\b")
 USECASE_MOCK_CLASS = re.compile(r"(?<![\w])(?:class|object)\s+(?:\w+\s*)?:\s*\w*UseCase\b")
 OR_OPERATOR = re.compile(r"\|\|")
+PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|DynamicColors)?(?!\w)")
+PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
+PREVIEW_SCOPE_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*PreviewScope\s*\{")
+THEME_CALL = re.compile(r"(?<![\w.])\w*Theme\s*(?:\([^()]*\)\s*)?\{")
+EMPTY_BLOCK = re.compile(r"\{\s*\}")
+NOT_A_LAMBDA_BLOCK = re.compile(
+    r"(?<![\w.])(fun|class|object|interface|init|constructor|if|else|when|try|catch|finally|while|for|do|get|set)(?!\w)"
+)
+COMMENT_BODY = re.compile(r"//(.*)|/\*(.*?)\*/", re.S)
+NOOP_COMMENT = re.compile(
+    r"^\s*(no[- ]?op|noop|nothing|do nothing|does nothing|empty|todo|何もしない|なにもしない|空)\s*[.。]?\s*$",
+    re.I,
+)
 NOT_A_CALL = {"if", "when", "for", "while", "catch", "return", "throw", "in", "is", "as", "val", "var", "else"}
 
 
@@ -550,6 +632,82 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
+    for m in LET_ELSE_RUN.finditer(text):
+        open_idx = m.end() - 1
+        end = _match_brace(text, open_idx) if text[open_idx] == "{" else _match_paren(text, open_idx)
+        if end < 0:
+            continue
+        if re.match(r"\s*\?:\s*run\s*\{", text[end + 1 :]):
+            lineno = line_of(m.start())
+            findings.append(
+                Finding(
+                    "let-null-check",
+                    display,
+                    lineno,
+                    "`?.let { } ?: run { }` used as if / else. It is hard to read, and run also runs when let "
+                    "returns null. Write if (x != null) { ... } else { ... }.",
+                    snippet(lineno),
+                )
+            )
+    for m in PREVIEW_ANNOTATION.finditer(text):
+        fn = PREVIEW_FUN.search(text, m.end())
+        if fn is None or re.search(r"(?<![\w.])class(?!\w)", text[m.end() : fn.start()]):
+            continue
+        close = _match_paren(text, fn.end() - 1)
+        if close < 0:
+            continue
+        body = PREVIEW_SCOPE_BODY.match(text, close + 1)
+        lineno = line_of(fn.start())
+        if body is None:
+            findings.append(
+                Finding(
+                    "preview-scope",
+                    display,
+                    lineno,
+                    "Write a preview as `= PreviewScope { ... }` so preview-only setup can be added in one place.",
+                    snippet(lineno),
+                )
+            )
+            continue
+        end = _match_brace(text, body.end() - 1)
+        theme = THEME_CALL.search(text, body.end(), end if end > 0 else len(text))
+        if theme is not None:
+            theme_line = line_of(theme.start())
+            findings.append(
+                Finding(
+                    "preview-scope",
+                    display,
+                    theme_line,
+                    "Do not wrap the content in the app theme again inside PreviewScope; PreviewScope applies it.",
+                    snippet(theme_line),
+                )
+            )
+    raw_text = "\n".join(raw_lines)
+    for m in EMPTY_BLOCK.finditer(text):
+        before = text[: m.start()].rstrip()
+        if not before:
+            continue
+        last = before[-1]
+        if last in "=(,":
+            is_lambda = True
+        elif last.isalnum() or last in "_)":
+            line_head = before[before.rfind("\n") + 1 :]
+            is_lambda = not NOT_A_LAMBDA_BLOCK.search(line_head)
+        else:
+            is_lambda = False
+        if not is_lambda:
+            continue
+        comments = [
+            (a or b or "") for a, b in COMMENT_BODY.findall(raw_text[m.start() + 1 : m.end() - 1])
+        ]
+        lineno = line_of(m.start())
+        if not comments:
+            message = "Empty lambda without a comment. Write why it does nothing, e.g. { /* The current spec does nothing on this event */ }."
+        elif all(NOOP_COMMENT.match(c) for c in comments):
+            message = "The comment in this empty lambda only says it does nothing. Write why it does nothing."
+        else:
+            continue
+        findings.append(Finding("empty-lambda-reason", display, lineno, message, snippet(lineno)))
     return findings
 
 

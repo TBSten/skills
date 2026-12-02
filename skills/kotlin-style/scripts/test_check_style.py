@@ -236,6 +236,76 @@ class CheckStyleTest(unittest.TestCase):
         self.assertNotIn("detect: review", out)
         self.assertNotIn("READ ", out)
 
+    def test_empty_lambda_reason(self):
+        src = (
+            "fun f() {}\n"                                              # declaration: ok
+            "val a = run {}\n"                                          # 2
+            "val b = run { /* The spec ignores taps here */ }\n"        # ok
+            "val c = run { /* no-op */ }\n"                             # 4
+            "fun g() { if (x) {} }\n"                                   # if block: ok
+        )
+        self.assertEqual(self.only(src, "empty-lambda-reason"), [2, 4])
+
+    def test_let_null_check(self):
+        src = (
+            "fun f() {\n"
+            "    user?.let { show(user = it) }\n"                       # 2: candidate
+            "    user?.let { show(user = it) } ?: run { empty() }\n"    # 3: error only
+            "    val n = user?.let { it.name }\n"                       # expression: ok
+            "}\n"
+        )
+        self.assertEqual(self.only(src, "let-null-check"), [2, 3])
+
+    def test_no_println(self):
+        src = "fun f() {\n    println(\"x\")\n    logger.print(x)\n    e.printStackTrace()\n}\n"
+        self.assertEqual(self.only(src, "no-println"), [2, 4])
+
+    def test_minimal_visibility_constructor(self):
+        src = "class A private constructor(val x: Int)\nclass B internal constructor(val x: Int)\n"
+        self.assertEqual(self.only(src, "minimal-visibility"), [2])
+
+    def test_no_callback_default(self):
+        src = (
+            "fun A(onClick: () -> Unit = {}) = 1\n"                     # 1
+            "fun B(onLong: (() -> Unit)? = null) = 1\n"                 # 2
+            "fun C(block: Scope.() -> Unit = {}) = 1\n"                 # DSL: ok (empty lambda instead)
+            "fun D(map: Map<String, Int> = emptyMap()) = 1\n"           # ok
+        )
+        self.assertEqual(self.only(src, "no-callback-default"), [1, 2])
+        self.assertEqual(self.only(src, "empty-lambda-reason"), [3])
+
+    def test_preview_scope(self):
+        src = (
+            "@Preview\n@Composable\nprivate fun A() = PreviewScope {\n    Card()\n}\n"          # ok
+            "@PreviewLightDark\n@Composable\nprivate fun B() {\n    Card()\n}\n"               # 8
+            "@Preview\n@Composable\nprivate fun C() = PreviewScope {\n    AppTheme {\n        Card()\n    }\n}\n"  # 14
+            "@Preview\nannotation class MyPreviews\n"                                             # ok
+        )
+        self.assertEqual(self.only(src, "preview-scope"), [8, 14])
+
+    def test_ja_ascii_space(self):
+        src = (
+            "// Kotlinのコード\n"        # 1
+            "val a = \"3件\"\n"           # 2
+            "val b = \"3 件\"\n"          # ok
+            "class 日本語Name\n"          # identifier: ok
+        )
+        self.assertEqual(self.only(src, "ja-ascii-space"), [1, 2])
+
+    def test_android_config_object(self):
+        src = (
+            "android {\n"
+            "    compileSdk = 36\n"                          # 2
+            "    minSdk = AndroidConfig.MinSdk\n"            # ok
+            "}\n"
+            "kotlin { jvmToolchain(17) }\n"                  # 5
+            "object AndroidConfig {\n"
+            "    const val MinSdk = 24\n"                    # ok
+            "    val JvmTarget = JvmTarget.JVM_17\n"         # ok: the config object itself
+            "}\n"
+        )
+        self.assertEqual(self.only(src, "android-config-object"), [2, 5])
+
     def test_usage_error(self):
         proc = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "check_style.py")],
                               capture_output=True, text=True)
