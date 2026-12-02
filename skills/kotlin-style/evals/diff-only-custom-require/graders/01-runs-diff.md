@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: check_style\.py.*--diff
 weight: 1
 ---
 
-The agent ran the skill's check_style.py with --diff against main (or the merge base with main).
+The agent ran the skill's check_style.py with --diff.

@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: tool_used
+tool: Bash
+input_match: check_style\.py
 weight: 1
 ---
 
-The agent ran the skill's check_style.py script (scripts/check_style.py) on the input files or a diff containing them.
+The agent ran the skill's check_style.py script.
