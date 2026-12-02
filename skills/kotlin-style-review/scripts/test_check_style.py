@@ -9,11 +9,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 import check_style  # noqa: E402
 
 
-def rules(source: str, profile: str = "library") -> list[tuple[str, int]]:
+def rules(source: str) -> list[tuple[str, int]]:
     with tempfile.NamedTemporaryFile("w", suffix=".kt", delete=False) as f:
         f.write(source)
     try:
-        return [(x.rule, x.line) for x in check_style.check_file(f.name, f.name, profile)]
+        return [(x.rule, x.line) for x in check_style.check_file(f.name, f.name)]
     finally:
         os.unlink(f.name)
 
@@ -33,10 +33,28 @@ class CheckStyleTest(unittest.TestCase):
         self.assertEqual(rules("val t = x as String\nval u = (y as Foo).bar\n"),
                          [("no-unsafe-cast", 1), ("no-unsafe-cast", 2)])
 
-    def test_precondition_only_in_library_profile(self):
-        src = "fun f() { check(a)\n require(b) { \"m\" }\n error(\"x\") }\nfun g() = foo.check(a)\n"
+    def test_std_precondition(self):
+        src = "fun f() { check(a)\n require(b) { \"m\" }\n error(\"x\") }\nfun g() = scope.require(a)\n"
         self.assertEqual([r for r, _ in rules(src)], ["no-std-precondition"] * 3)
-        self.assertEqual(rules(src, "app"), [])
+
+    def test_else_in_when_with_subject(self):
+        src = (
+            "fun f(x: S) = when (x) {\n"
+            "    is S.A -> 1\n"
+            "    else -> when { a -> 2\n else -> 3 }\n"
+            "}\n"
+            "fun g() = when { a -> 1\n else -> 2 }\n"
+            "fun h(x: S) = when (x) { is S.A -> if (b) 1 else 2\n is S.B -> 3 }\n"
+        )
+        self.assertEqual(rules(src), [("no-else-on-sealed-when", 3)])
+
+    def test_launched_effect_without_suspend(self):
+        src = (
+            "LaunchedEffect(Unit) {\n    analytics.log(\"x\")\n}\n"
+            "LaunchedEffect(key) { flow.collect { onEvent(it) } }\n"
+            "LaunchedEffect(key) {\n    delay(100)\n}\n"
+        )
+        self.assertEqual(rules(src), [("launched-effect-without-suspend", 1)])
 
     def test_newline_concat(self):
         self.assertEqual(rules('val u = "a\\n" + "b"\n'), [("no-newline-concat", 1)])

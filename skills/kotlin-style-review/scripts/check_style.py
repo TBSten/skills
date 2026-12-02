@@ -2,12 +2,14 @@
 """Mechanical checks for the kotlin-style-review skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, file length). Everything that needs
+preconditions, `"\\n" +` concatenation, star imports, file length), plus candidates
+marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
+a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer; see references/style.md.
 
 Usage:
-    check_style.py [--json] [--profile library|app] PATH...
-    check_style.py [--json] [--profile library|app] --diff BASE [--repo DIR]
+    check_style.py [--json] PATH...
+    check_style.py [--json] --diff BASE [--repo DIR]
 
 PATH may be a file or a directory (searched for *.kt / *.kts).
 --diff reports only findings on lines added since BASE (git diff BASE).
@@ -36,6 +38,8 @@ class Finding:
     line: int
     message: str
     snippet: str
+    # "error": a violation as found. "check": a candidate the reviewer confirms (e.g. needs the type).
+    severity: str = "error"
 
 
 def sanitize(source: str) -> list[str]:
@@ -159,7 +163,7 @@ NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
 IMPORT_ALIAS = re.compile(r"^\s*import\s")
 
 
-def check_file(path: str, display: str, profile: str) -> list[Finding]:
+def check_file(path: str, display: str) -> list[Finding]:
     try:
         with open(path, encoding="utf-8") as f:
             source = f.read()
@@ -177,14 +181,15 @@ def check_file(path: str, display: str, profile: str) -> list[Finding]:
                 continue
             if pattern.search(code):
                 findings.append(Finding(rule, display, lineno, message, raw.strip()))
-        if profile == "library" and PRECONDITION.search(code):
+        if PRECONDITION.search(code):
             findings.append(
                 Finding(
                     "no-std-precondition",
                     display,
                     lineno,
-                    "check / require / error throw a nameless IllegalState/ArgumentException. "
-                    "Define a dedicated exception.",
+                    "Standard check / require / error decide the failure behaviour for you. "
+                    "Throw a dedicated exception (or return early). A require defined by the project "
+                    "inside a scope (e.g. ActionScope.require) is fine: confirm what this call resolves to.",
                     raw.strip(),
                 )
             )
@@ -198,6 +203,7 @@ def check_file(path: str, display: str, profile: str) -> list[Finding]:
                     raw.strip(),
                 )
             )
+    findings.extend(block_checks(code_lines, raw_lines, display))
     total = len(raw_lines) - (1 if raw_lines and raw_lines[-1] == "" else 0)
     if total > FILE_LINES_MAX:
         findings.append(
@@ -207,6 +213,120 @@ def check_file(path: str, display: str, profile: str) -> list[Finding]:
         findings.append(
             Finding("file-long", display, 1, f"{total} lines (> {FILE_LINES_WARN}). Consider splitting.", "")
         )
+    return findings
+
+
+WHEN_WITH_SUBJECT = re.compile(r"(?<![\w.])when\s*\(")
+ELSE_BRANCH = re.compile(r"(?<![\w.])else\s*->")
+LAUNCHED_EFFECT = re.compile(r"(?<![\w.])LaunchedEffect\s*\(")
+# Calls that are suspend (or start suspending work) and commonly appear in a LaunchedEffect.
+KNOWN_SUSPEND = re.compile(
+    r"(?<![\w])(delay|withContext|withTimeout\w*|collect\w*|emit|await\w*|send|receive|snapshotFlow|"
+    r"first\w*|single\w*|toList|join\w*|animate\w*|scrollTo\w*|animateScrollTo\w*|snapTo|stop|suspendCancellableCoroutine|"
+    r"coroutineScope|supervisorScope|yield|show\w*|launch|async)\s*[({]"
+)
+
+
+def _match_brace(text: str, open_idx: int) -> int:
+    depth = 0
+    for j in range(open_idx, len(text)):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return j
+    return -1
+
+
+def _match_paren(text: str, open_idx: int) -> int:
+    depth = 0
+    for j in range(open_idx, len(text)):
+        if text[j] == "(":
+            depth += 1
+        elif text[j] == ")":
+            depth -= 1
+            if depth == 0:
+                return j
+    return -1
+
+
+def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> list[Finding]:
+    """Checks that need a whole block: candidates the reviewer confirms."""
+    text = "\n".join(code_lines)
+    starts = [0]
+    for line in code_lines:
+        starts.append(starts[-1] + len(line) + 1)
+
+    def line_of(offset: int) -> int:
+        lo, hi = 0, len(starts) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if starts[mid] <= offset:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo + 1
+
+    def snippet(lineno: int) -> str:
+        return raw_lines[lineno - 1].strip() if lineno - 1 < len(raw_lines) else ""
+
+    findings: list[Finding] = []
+    for m in WHEN_WITH_SUBJECT.finditer(text):
+        close = _match_paren(text, m.end() - 1)
+        if close < 0:
+            continue
+        brace = text.find("{", close)
+        if brace < 0 or text[close + 1 : brace].strip():
+            continue
+        end = _match_brace(text, brace)
+        if end < 0:
+            continue
+        body = text[brace + 1 : end]
+        # Only else branches at this when's own nesting level.
+        depth = 0
+        for k, ch in enumerate(body):
+            if ch in "{([":
+                depth += 1
+            elif ch in "})]":
+                depth -= 1
+            elif depth == 0 and ELSE_BRANCH.match(body, k):
+                lineno = line_of(brace + 1 + k)
+                findings.append(
+                    Finding(
+                        "no-else-on-sealed-when",
+                        display,
+                        lineno,
+                        "`else` in a `when` with a subject. If the subject is a sealed type or enum, list "
+                        "every case so a new one becomes a compile error.",
+                        snippet(lineno),
+                        "check",
+                    )
+                )
+                break
+    for m in LAUNCHED_EFFECT.finditer(text):
+        close = _match_paren(text, m.end() - 1)
+        if close < 0:
+            continue
+        brace = text.find("{", close)
+        if brace < 0 or text[close + 1 : brace].strip():
+            continue
+        end = _match_brace(text, brace)
+        if end < 0:
+            continue
+        if not KNOWN_SUSPEND.search(text[brace + 1 : end]):
+            lineno = line_of(m.start())
+            findings.append(
+                Finding(
+                    "launched-effect-without-suspend",
+                    display,
+                    lineno,
+                    "No suspend call found in this LaunchedEffect. If nothing in it suspends, use "
+                    "SideEffect / DisposableEffect or call it directly. Confirm the calls are not suspend.",
+                    snippet(lineno),
+                    "check",
+                )
+            )
     return findings
 
 
@@ -251,7 +371,6 @@ def main(argv: list[str]) -> int:
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--diff", metavar="BASE", help="only report lines added since BASE")
     parser.add_argument("--repo", default=".", help="git repository for --diff (default: .)")
-    parser.add_argument("--profile", choices=["library", "app"], default="library")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -283,14 +402,14 @@ def main(argv: list[str]) -> int:
             if not os.path.isfile(full):
                 continue
             files += 1
-            for f in check_file(full, rel, args.profile):
+            for f in check_file(full, rel):
                 if f.rule.startswith("file-") or f.line in lines:
                     findings.append(f)
     else:
         try:
             for path in iter_kotlin_files(args.paths):
                 files += 1
-                findings.extend(check_file(path, path, args.profile))
+                findings.extend(check_file(path, path))
         except FileNotFoundError as e:
             print(f"ERROR path not found: {e}. Pass existing files or directories.", file=sys.stderr)
             return 2
@@ -299,8 +418,8 @@ def main(argv: list[str]) -> int:
         print(json.dumps({"files": files, "findings": [asdict(f) for f in findings]}, ensure_ascii=False, indent=2))
     else:
         for f in findings:
-            print(f"{f.path}:{f.line}: [{f.rule}] {f.message}" + (f"\n    {f.snippet}" if f.snippet else ""))
-        print(f"OK kotlin-style-check: files={files} findings={len(findings)} profile={args.profile}")
+            print(f"{f.path}:{f.line}: {f.severity} [{f.rule}] {f.message}" + (f"\n    {f.snippet}" if f.snippet else ""))
+        print(f"OK kotlin-style-check: files={files} findings={len(findings)}")
     return 0
 
 
