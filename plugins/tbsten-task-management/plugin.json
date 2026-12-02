@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tbsten-task-management",
+  "version": "1.0.51",
+  "description": "Local Markdown ticket system, a status board for tracking tasks, and project management advice with PM document templates.",
+  "author": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "homepage": "https://github.com/TBSten/skills",
+  "repository": "https://github.com/TBSten/skills",
+  "keywords": [
+    "tbsten",
+    "productivity"
+  ]
+}

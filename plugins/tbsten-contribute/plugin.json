@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tbsten-contribute",
+  "version": "1.0.48",
+  "description": "Skills for contributing new skills / rules / prompts to TBSten/skills via pull requests.",
+  "author": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "homepage": "https://github.com/TBSten/skills",
+  "repository": "https://github.com/TBSten/skills",
+  "keywords": [
+    "tbsten",
+    "development"
+  ]
+}
