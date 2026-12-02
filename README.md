@@ -8,11 +8,11 @@
 
 ## 🧩 Install as Plugins
 
-This repository is also a Claude Code plugin marketplace (`tbsten-skills`). Skills are bundled into one plugin per group; installing a plugin installs every non-archived skill in that group. Skills are invoked as `<plugin>:<skill>`.
+This repository is also a Claude Code plugin marketplace (`tbsten-skills`). Skills are bundled into one plugin per group; installing a plugin installs every non-archived skill in that group. Skills are invoked as `<plugin>:<skill>` (e.g. `/tbsten-kotlin-android-app:kotlin-style`). Plugins installed under the old names without `tbsten-` move to the new names after you run `/plugin marketplace update tbsten-skills`.
 
 ```sh
 /plugin marketplace add TBSten/skills
-/plugin install kotlin-library-dev@tbsten-skills
+/plugin install tbsten-kotlin-library-dev@tbsten-skills
 ```
 
 On Claude Code 2.1.275 or later, the single line in the table below adds the marketplace and installs in one step. Rules and prompts are not part of the plugins; use them as described in their sections.
@@ -25,88 +25,88 @@ On Claude Code 2.1.275 or later, the single line in the table below adds the mar
 </tr>
 <tr>
 <td>🔴 Task Management</td>
-<td><code>task-management</code></td>
+<td><code>tbsten-task-management</code></td>
 <td>
 
 ```sh
-/plugin install task-management --marketplace TBSten/skills
+/plugin install tbsten-task-management --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>🟢 Kotlin / Android App Development</td>
-<td><code>kotlin-android-app</code></td>
+<td><code>tbsten-kotlin-android-app</code></td>
 <td>
 
 ```sh
-/plugin install kotlin-android-app --marketplace TBSten/skills
+/plugin install tbsten-kotlin-android-app --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>🟣 Kotlin Library / Tool Development</td>
-<td><code>kotlin-library-dev</code></td>
+<td><code>tbsten-kotlin-library-dev</code></td>
 <td>
 
 ```sh
-/plugin install kotlin-library-dev --marketplace TBSten/skills
+/plugin install tbsten-kotlin-library-dev --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>🔵 Web Frontend</td>
-<td><code>web-frontend</code></td>
+<td><code>tbsten-web-frontend</code></td>
 <td>
 
 ```sh
-/plugin install web-frontend --marketplace TBSten/skills
+/plugin install tbsten-web-frontend --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>⚫️ Git / GitHub</td>
-<td><code>git-github</code></td>
+<td><code>tbsten-git-github</code></td>
 <td>
 
 ```sh
-/plugin install git-github --marketplace TBSten/skills
+/plugin install tbsten-git-github --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>🟡 Testing / Verification</td>
-<td><code>testing-verification</code></td>
+<td><code>tbsten-testing-verification</code></td>
 <td>
 
 ```sh
-/plugin install testing-verification --marketplace TBSten/skills
+/plugin install tbsten-testing-verification --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>🟠 Agent / Skill Development</td>
-<td><code>agent-skill-dev</code></td>
+<td><code>tbsten-agent-skill-dev</code></td>
 <td>
 
 ```sh
-/plugin install agent-skill-dev --marketplace TBSten/skills
+/plugin install tbsten-agent-skill-dev --marketplace TBSten/skills
 ```
 
 </td>
 </tr>
 <tr>
 <td>🤝 Contribute skills</td>
-<td><code>contribute</code></td>
+<td><code>tbsten-contribute</code></td>
 <td>
 
 ```sh
-/plugin install contribute --marketplace TBSten/skills
+/plugin install tbsten-contribute --marketplace TBSten/skills
 ```
 
 </td>
