@@ -1,6 +1,6 @@
-# kotlin-style-review
+# kotlin-style
 
-[English](./kotlin-style-review.md)
+[English](./kotlin-style.md)
 
 てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする Claude Code スキル。
 機械で決まる違反は同梱の Python script が検出し、型や意図の判断が要るものは AI がスタイルの基準を読んで指摘する。
@@ -8,7 +8,7 @@
 ## インストール
 
 ```sh
-gh skill install tbsten/skills kotlin-style-review
+gh skill install tbsten/skills kotlin-style
 ```
 
 前提: `python3` (3.9 以上。標準ライブラリのみ使用)、差分をレビューするときは `git`
@@ -36,7 +36,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 
 ## スタイルの中身
 
-基準は [`kotlin-style-review/references/style.md`](./kotlin-style-review/references/style.md) にある。主なルールは次のとおり。
+基準は [`kotlin-style/references/style.md`](./kotlin-style/references/style.md) にある。主なルールは次のとおり。
 
 | ルール ID | 内容 | 検出 |
 |---|---|---|

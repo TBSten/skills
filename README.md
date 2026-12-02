@@ -205,11 +205,11 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/kotlin-style-review.md">kotlin-style-review</a></td>
+<td><a href="./skills/kotlin-style.md">kotlin-style</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills kotlin-style-review
+gh skill install tbsten/skills kotlin-style
 ```
 
 </td>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanical checks for the kotlin-style-review skill.
+"""Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
 preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, file length), plus candidates

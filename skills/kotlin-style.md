@@ -1,6 +1,6 @@
-# kotlin-style-review
+# kotlin-style
 
-[日本語](./kotlin-style-review.ja.md)
+[日本語](./kotlin-style.ja.md)
 
 A Claude Code skill that reviews Kotlin / Compose code against TBSten's Kotlin style.
 A bundled Python script finds the violations a machine can decide, and the AI reads the style guide for the ones that need types or intent.
@@ -8,7 +8,7 @@ A bundled Python script finds the violations a machine can decide, and the AI re
 ## Installation
 
 ```sh
-gh skill install tbsten/skills kotlin-style-review
+gh skill install tbsten/skills kotlin-style
 ```
 
 Requirements: `python3` (3.9 or later, standard library only), and `git` to review a diff
@@ -36,7 +36,7 @@ It only changes code when the user asks for it.
 
 ## The style
 
-The guide is [`kotlin-style-review/references/style.md`](./kotlin-style-review/references/style.md). The main rules are:
+The guide is [`kotlin-style/references/style.md`](./kotlin-style/references/style.md). The main rules are:
 
 | Rule ID | What it says | Detected by |
 |---|---|---|

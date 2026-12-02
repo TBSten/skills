@@ -1,5 +1,5 @@
 ---
-name: kotlin-style-review
+name: kotlin-style
 description: >
   てべすてん流の Kotlin スタイル (as と !! を使わない、標準の require / check / error を使わない、
   sealed の when に else を書かない、名前付き引数を基本にする、sealed より関数で dispatch する、
@@ -14,7 +14,7 @@ metadata:
   group: Kotlin / Android アプリ開発
 ---
 
-# kotlin-style-review
+# kotlin-style
 
 てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする。基準は `${CLAUDE_SKILL_DIR}/references/style.md` で、各ルールの見出しがルール ID になっている。
 
