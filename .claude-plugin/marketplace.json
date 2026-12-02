@@ -11,6 +11,7 @@
   "plugins": [
     {
       "name": "task-management",
+      "displayName": "TBSten Task Management",
       "description": "Local Markdown ticket system, a status board for tracking tasks, and project management advice with PM document templates.",
       "source": "./",
       "strict": false,
@@ -27,6 +28,7 @@
     },
     {
       "name": "kotlin-android-app",
+      "displayName": "TBSten Kotlin / Android App Development",
       "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing).",
       "source": "./",
       "strict": false,
@@ -44,6 +46,7 @@
     },
     {
       "name": "kotlin-library-dev",
+      "displayName": "TBSten Kotlin Library / Tool Development",
       "description": "Kotlin library and tooling development (Compiler Plugin, KSP, Maven Central publish, IntelliJ plugin).",
       "source": "./",
       "strict": false,
@@ -62,6 +65,7 @@
     },
     {
       "name": "web-frontend",
+      "displayName": "TBSten Web Frontend",
       "description": "Web frontend scaffolding (React + Vite + Supabase).",
       "source": "./",
       "strict": false,
@@ -76,6 +80,7 @@
     },
     {
       "name": "git-github",
+      "displayName": "TBSten Git / GitHub",
       "description": "GitHub PR workflows (PR fix loop, exploratory PR / nightly verification, visual explanations).",
       "source": "./",
       "strict": false,
@@ -93,6 +98,7 @@
     },
     {
       "name": "testing-verification",
+      "displayName": "TBSten Testing / Verification",
       "description": "Verification method scoring and in-app feedback mode loops.",
       "source": "./",
       "strict": false,
@@ -108,6 +114,7 @@
     },
     {
       "name": "contribute",
+      "displayName": "TBSten Contribute",
       "description": "Skills for contributing new skills / rules / prompts to TBSten/skills via pull requests.",
       "source": "./",
       "strict": false,
