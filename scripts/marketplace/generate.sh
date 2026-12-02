@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code plugin marketplace の定義 .claude-plugin/marketplace.json を生成する。
 # 入力 (SSoT):
-#   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応 (plugin ID の name と UI 表示名の displayName)
+#   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応 (plugin ID の name、UI 表示名の displayName、旧 ID の renamedFrom)
 #   - skills/<name>/SKILL.md frontmatter : metadata.group / metadata.status
 # skill の追加・削除・group / status 変更をしたら必ず実行して、生成結果をコミットする。
 #
@@ -107,6 +107,13 @@ missing="$(jq -r --argjson c "$config_json" '
     "全グループを 1 つずつ plugin に割り当てる設計" \
     "scripts/marketplace/plugins.json の plugins に { group, name, displayName, category, description } を追加する"
 
+# name は ID で、/<plugin>:<skill> の接頭辞になる。他の marketplace の plugin と区別できるよう tbsten- を付ける
+bad_name="$(jq -r '.plugins[] | select(.name | startswith("tbsten-") | not) | .name' <<<"$config_json")"
+[ -z "$bad_name" ] ||
+  die "name が 'tbsten-' で始まらない plugin がある: $(echo "$bad_name" | paste -sd, -)" \
+    "name は /<plugin>:<skill> の接頭辞になる。TBSten の skill だと分かるように揃える" \
+    "scripts/marketplace/plugins.json の name を tbsten-<名前> にする。既存 plugin の改名なら旧 name を renamedFrom に足す"
+
 # displayName は /plugin の UI に出る名前。無いと name (kebab-case) を整形した名前になり、誰の plugin か分からない
 no_display="$(jq -r '.plugins[] | select((.displayName // "") | startswith("TBSten ") | not) | .name' <<<"$config_json")"
 [ -z "$no_display" ] ||
@@ -120,6 +127,8 @@ generated="$(jq -n --argjson c "$config_json" --argjson s "$skills_json" '
     name: $c.marketplace.name,
     owner: $c.marketplace.owner,
     metadata: { description: $c.marketplace.description },
+    # 旧 ID → 現 ID。インストール済みの旧 ID を Claude Code が新 ID に移行する (追記のみ。消すと旧 ID の人が壊れる)
+    renames: ([ $c.plugins[] | (.renamedFrom // [])[] as $old | {key: $old, value: .name} ] | from_entries),
     plugins: [
       $c.plugins[] as $p
       | ($s | map(select(.status != "Archived" and .group == ($p.group // ""))) | map("./skills/" + .name) | sort) as $skills

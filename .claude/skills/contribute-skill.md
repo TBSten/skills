@@ -248,7 +248,7 @@ scripts/marketplace/generate.sh
 
 - `OK marketplace: plugins=N skills=M` が出れば成功。生成された `.claude-plugin/marketplace.json` の差分をコミットに含める
 - skill はグループと同名の plugin に自動で入る (グループ ↔ plugin の対応は `scripts/marketplace/plugins.json`)。`Archived` の skill はどの plugin にも入らない
-- 新しいグループを作った場合は「plugin が定義されていないグループがある」で失敗する。`scripts/marketplace/plugins.json` の `plugins` に `{ "group", "name" (kebab-case), "displayName" ("TBSten <英語グループ名>"), "category", "description" }` を 1 件追加してから再実行し、README の「🧩 Plugin としてインストール」表にも行を足す
+- 新しいグループを作った場合は「plugin が定義されていないグループがある」で失敗する。`scripts/marketplace/plugins.json` の `plugins` に `{ "group", "name" ("tbsten-<kebab-case>"), "displayName" ("TBSten <英語グループ名>"), "category", "description" }` を 1 件追加してから再実行し、README の「🧩 Plugin としてインストール」表にも行を足す
 - CI (`.github/workflows/marketplace-check.yml`) が `generate.sh --check` と `claude plugin validate` を実行し、再生成漏れを検出する
 
 ### Step 7: ドキュメントの検査
