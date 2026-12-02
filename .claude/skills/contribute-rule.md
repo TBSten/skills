@@ -150,6 +150,7 @@ rule の所属グループも status と同じく **英語詳細ドキュメン�
 | 🔵 | Web フロントエンド | Web Frontend |
 | ⚫️ | Git / GitHub | Git / GitHub |
 | 🟡 | テスト・検証 | Testing / Verification |
+| 🟠 | Agent / Skill 開発 | Agent / Skill Development |
 
 適切なグループが無い場合は、CLAUDE.md の Group 表とこの表に新グループを追加した上で使う。
 

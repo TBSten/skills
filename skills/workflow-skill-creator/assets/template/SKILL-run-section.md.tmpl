@@ -1,0 +1,24 @@
+
+<!-- workflow-skill-creator:run-section -->
+## 実行
+
+`scripts/{{NAME}}.sh` を読解・書き換え・再実装せず、そのまま実行する。
+工程の進め方は script が決める。判断が要る工程では script が agent に質問するので、自分で工程を進めない。
+
+```bash
+${CLAUDE_SKILL_DIR}/scripts/{{NAME}}.sh --ask-command='{CLAUDE_DEFAULT}'
+```
+
+- Claude Code から実行するときは `--ask-command='{CLAUDE_DEFAULT}'` を付ける (省略しても自動で選ばれる)
+- ほかの agent から実行するときは、`{PROMPT_FILE}` を読んで答えの JSON を `{OUTPUT_FILE}` に書くコマンドを `--ask-command` に渡す。例は `--list-presets` で見られる
+- ユーザの意図やここまでに決まったことがあれば `.wf/context.md` に書き、`--context-file=.wf/context.md` を付ける
+- 時間が掛かるときはバックグラウンドで実行し、終わったら出力を確認する
+- `--ask-command='{PARENT}'` で実行したときは、`ASK` で始まる行が出たら示された `prompt.md` を読み、答えの JSON を示された `out.json` に書く。答えずにターンを終えない
+
+| 終了コード | 意味 | 次にすること |
+|---|---|---|
+| 0 | 完了 | stdout の最後の JSON をユーザに報告する |
+| 1 | エラー | stderr のメッセージから原因を調べて報告する |
+| 2 | 使い方の誤り | オプションを直して実行し直す |
+| 4 | agent から有効な答えを得られなかった | `.wf/asks/` の記録 (`prompt.md` `out.json` `command.log`) を見て原因を報告する |
+<!-- /workflow-skill-creator:run-section -->

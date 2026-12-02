@@ -90,6 +90,17 @@ On Claude Code 2.1.275 or later, the single line in the table below adds the mar
 </td>
 </tr>
 <tr>
+<td>🟠 Agent / Skill Development</td>
+<td><code>agent-skill-dev</code></td>
+<td>
+
+```sh
+/plugin install agent-skill-dev --marketplace TBSten/skills
+```
+
+</td>
+</tr>
+<tr>
 <td>🤝 Contribute skills</td>
 <td><code>contribute</code></td>
 <td>
@@ -358,6 +369,19 @@ gh skill install tbsten/skills feedback-mode
 </td>
 <td>🧪 Experimental</td>
 <td>Add a debug-only in-app feedback mode and let Claude Code work through it</td>
+</tr>
+<tr>
+<td>🟠 Agent / Skill Development</td>
+<td><a href="./skills/workflow-skill-creator.md">workflow-skill-creator</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills workflow-skill-creator
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>Build workflow skills where a script drives and asks the agent only to judge</td>
 </tr>
 </table>
 

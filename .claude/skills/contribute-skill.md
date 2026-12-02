@@ -144,6 +144,7 @@ description に角括弧 (`<` `>`) を書かない。claude.ai の plugin 同期
 | 🔵 | Web フロントエンド | Web Frontend |
 | ⚫️ | Git / GitHub | Git / GitHub |
 | 🟡 | テスト・検証 | Testing / Verification |
+| 🟠 | Agent / Skill 開発 | Agent / Skill Development |
 
 適切なグループが無い場合は、CLAUDE.md の Group 表とこの表に新グループを追加した上で使う。グループは plugin と 1 対 1 なので、`scripts/marketplace/plugins.json` にも plugin を追加する (Step 6)。
 
