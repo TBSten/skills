@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style-review skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer; see references/style.md.
@@ -150,6 +150,11 @@ RULES_ON_CODE = [
         "no-unsafe-cast",
         re.compile(r"(?<![\w.])as(?!\?)\s+[\w(@]"),
         "`as` is not allowed. Use `as? T ?: throw <dedicated exception>`.",
+    ),
+    (
+        "const-pascal-case",
+        re.compile(r"(?<![\w.])const\s+val\s+(?=[A-Z0-9_]*[A-Z][A-Z0-9_]*\b)[A-Z][A-Z0-9]*_[A-Z0-9_]*\b|(?<![\w.])const\s+val\s+[A-Z][A-Z0-9]+\b"),
+        "Name `const val` in PascalCase (e.g. `MaxRetryCount`), not SCREAMING_SNAKE_CASE.",
     ),
     (
         "no-star-import",

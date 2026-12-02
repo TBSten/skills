@@ -133,6 +133,13 @@ Item(id = id, name = name, isPinned = true, parent = null)
 - 宣言ごとに必要最小の可視性を選ぶ (`private` → `internal` → 公開)
 - ライブラリでは `explicitApi()` を有効にして `public` を省略しない。他モジュール専用の公開宣言には `@Internal<Lib>Api`、形が固まっていない公開 API には `@Experimental<Lib>Api` を付ける
 
+## 命名
+
+### const-pascal-case
+- 対象: 全体 / 検出: script
+- `const val` は PascalCase で書く (`MaxRetryCount`)。SCREAMING_SNAKE_CASE (`MAX_RETRY_COUNT`) にしない
+- lint もこれに合わせる。ktlint を使うプロジェクトでは `.editorconfig` に `ktlint_property_naming_constant_naming = pascal_case` を入れる。入っていなければ、レビューの最後にそれを提案する
+
 ## Compose
 
 ### composable-pascal-case

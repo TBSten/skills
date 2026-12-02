@@ -60,6 +60,10 @@ class CheckStyleTest(unittest.TestCase):
         self.assertEqual(rules('val u = "a\\n" + "b"\n'), [("no-newline-concat", 1)])
         self.assertEqual(rules('val u = s + "\\n"\nval v = "a\\nb"\n'), [])
 
+    def test_const_pascal_case(self):
+        src = "const val MAX_RETRY = 3\nprivate const val TIMEOUT: Long = 1\nconst val MaxRetry = 3\nconst val X = 1\nval FOO_BAR = 1\n"
+        self.assertEqual(rules(src), [("const-pascal-case", 1), ("const-pascal-case", 2)])
+
     def test_star_import(self):
         self.assertEqual(rules("import kotlin.math.*\n"), [("no-star-import", 1)])
 
