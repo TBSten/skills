@@ -115,6 +115,7 @@
     },
     {
       "name": "agent-skill-dev",
+      "displayName": "TBSten Agent / Skill Development",
       "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps.",
       "source": "./",
       "strict": false,
