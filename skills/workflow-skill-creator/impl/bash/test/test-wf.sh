@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# test-ask-agent.sh: assets/build/lib/ask-agent.sh のテスト。偽の ask-command と偽の claude で動きを確かめる。
+# test-wf.sh: impl/bash/lib/wf.sh のテスト。偽の ask-command と偽の claude で動きを確かめる。
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LIB="$HERE/../../assets/build/lib/ask-agent.sh"
-HOOK="$HERE/../../assets/build/lib/stop-pending-check.sh"
+LIB="$HERE/../lib/wf.sh"
+HOOK="$HERE/../../shared/stop-pending-check.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 pass=0 fail=0
@@ -119,5 +119,5 @@ expect_ok parent-mode-and-stop-hook '
   [ -z "$(find "$WF_STATE_DIR/asks" -name pending)" ]'
 
 echo "passed=$pass failed=$fail"
-if [ "$fail" -gt 0 ]; then echo "NG test-ask-agent"; exit 1; fi
-echo "OK test-ask-agent"
+if [ "$fail" -gt 0 ]; then echo "NG test-wf"; exit 1; fi
+echo "OK test-wf"

@@ -2,8 +2,9 @@
 
 [日本語](./workflow-skill-creator.ja.md)
 
-A Claude Code skill for building skills with large workflows, where a script drives the workflow deterministically and asks the agent only at steps that need judgment.
-Skill authoring itself is left to the skill-creator from anthropics/skills; this skill adds how to split steps, how to ask the agent, answer validation, and scaffolding and check scripts on top.
+A Claude Code skill for building skills with large workflows, where a script drives the workflow deterministically and asks the agent only at steps that need judgment or that failed.
+What every workflow must follow is written as a language-independent spec, and the skill ships bash, python, and node implementations plus a check that verifies the spec from outside.
+Skill authoring itself is left to the skill-creator from anthropics/skills.
 
 ## Install
 
@@ -11,7 +12,13 @@ Skill authoring itself is left to the skill-creator from anthropics/skills; this
 gh skill install tbsten/skills workflow-skill-creator
 ```
 
-Requirements: bash and jq. Asking by forking the caller's session needs Claude Code v2.1.132 or later.
+Requirements: this skill's tools run on bash and jq. What the generated skill needs depends on the language.
+
+- The bash implementation needs bash and jq
+- The python implementation needs python3 (3.9 or later). It uses only the standard library
+- The node implementation needs node (18 or later). It has no package dependencies
+
+Asking by forking the caller's session needs Claude Code v2.1.132 or later.
 
 ## Usage
 
@@ -19,28 +26,30 @@ Ask the AI like this:
 
 - "Turn our release process into a skill. Keep the fixed steps in a script and let the agent only make the decisions"
 - "I want an LLM to classify things in the middle of this script"
-- "The agent does not rerun the script as instructed, so I want the CLI to control the workflow"
+- "When the script fails, ask the agent what to do instead of just stopping"
 
-The AI first builds a step table (whether each step is handled by a script or asks the agent) and gets your approval.
-It then creates SKILL.md with skill-creator and adds the workflow CLI with the bundled `scaffold.sh`.
-Finally it implements the steps and checks them with `check-workflow-skill.sh`.
+The AI first builds a step table and gets your approval. The table says whether each step is handled by a script or asks the agent, which values the agent may change after a failure, and the implementation language.
+It then creates SKILL.md with skill-creator and places the workflow CLI scaffold with the bundled `scaffold.sh`.
+Finally it implements the steps and checks them with `conformance.sh`.
 
 ## What it does
 
 In the generated skill, the script decides the order of steps, branching, and failure handling.
-The agent is only called by the script to answer questions that need judgment, in JSON.
+The agent is only called by the script to answer, in JSON, questions that need judgment and "what now" when a step fails.
 
 ```mermaid
 sequenceDiagram
     participant U as Calling agent
     participant W as Workflow script
     participant A as ask-command (answering agent)
-    U->>W: run scripts/NAME.sh
+    U->>W: run scripts/NAME.py or similar
     W->>W: deterministic step (list, transform)
     W->>A: question and JSON Schema
     A-->>W: answer JSON
     W->>W: validate (ask again if malformed)
-    W->>W: deterministic step (apply)
+    W->>W: a deterministic step fails
+    W->>A: what it was doing and what the error was
+    A-->>W: retry / retry_with / skip / abort / fix_workflow
     W-->>U: result JSON and exit code
 ```
 
@@ -61,15 +70,55 @@ The caller can switch how questions are asked with `--ask-command`.
 | Custom command | A command that reads `{PROMPT_FILE}` and writes the answer JSON to `{OUTPUT_FILE}` |
 
 Claude presets allow only read-only tools (Read, Grep, Glob).
-Answers are checked against the schema's `required` and `enum`; on violation the script asks again with the reason.
-Questions, prompts, and answers are kept under `.wf/asks/`.
+Answers are checked against the schema's `required`, `enum`, `pattern`, and so on; on violation the script asks again with the reason.
+Questions, prompts, and answers are kept under `.wf/asks/`, and each step's result and errors under `.wf/steps/`.
+
+### Asking for help when a step fails
+
+When a step fails, the script does not exit right away. It tells the agent what it was doing and what the error was, and lets it choose one of the following.
+
+| action | What the script does |
+|---|---|
+| `retry` | Run the step again with the same values |
+| `retry_with` | Run again after changing only the values the step declared (params). Values are checked against a regular expression |
+| `skip` | Skip the step. Only available for steps declared skippable |
+| `abort` | Stop with exit code 1 |
+| `fix_workflow` | Write how to fix it to `.wf/diagnosis.json` and stop with exit code 5. The caller fixes the script after the user approves |
+
+The agent never runs arbitrary commands. The script decides which actions and values are allowed.
+
+### Entry point
+
+The entry point file is meant to show the whole workflow at a glance.
+Its leading comment holds a flow diagram of the whole workflow, and its body only calls the steps in order.
+Step bodies and utilities live in `scripts/steps/`.
+
+```python
+"""
+flow:begin
+  collect (script: list the target Markdown files)
+    └─▶ decide (ask: decide-example ─ pick one file to tidy up first)
+          └─▶ apply (script: report the chosen file)
+
+  If any step fails, consult the agent with recover-{step}
+    ─▶ retry / retry_with (change params) / skip / abort (exit 1) / fix_workflow (exit 5)
+flow:end
+"""
+wf.setup(description="demo-flow")
+
+wf.step("collect", collect.run, desc="List the target Markdown files", params={"BASE": ("main", r"^[A-Za-z0-9/_.-]+$")})
+wf.step("decide", decide.run, desc="Let the agent pick a file")
+result = wf.step("apply", apply.run, desc="Report the chosen file")
+
+wf.done(result)
+```
 
 ## Bundled files
 
-The top level is split by kind (`references`, `scripts`, `assets`), and the level below by when it is used. There are four timings:
+The top level is split by kind (`references`, `scripts`, `impl`), and the level below by when it is used. There are four timings:
 
 - `design` — when splitting the workflow into steps (Step 1)
-- `build` — when placing the scaffold and implementing the steps (Step 3 to 4)
+- `spec` and `build` — when placing the scaffold and implementing the steps (Step 3 to 4)
 - `check` — when verifying the generated skill (Step 5)
 - `maintain` — when changing this skill itself
 
@@ -78,34 +127,38 @@ workflow-skill-creator/
 ├── SKILL.md
 ├── references/
 │   ├── design/
-│   │   ├── design-guide.md        # How to split steps and write questions and schemas
+│   │   ├── design-guide.md        # How to split steps, plan failure handling, and pick a language
 │   │   └── approaches.md          # Why this design was chosen
-│   └── build/
-│       └── contract.md            # ask-command contract, presets, env vars, logs
+│   └── spec/
+│       └── workflow-cli.md        # Language-independent spec (MUST / SHOULD)
 ├── scripts/
-│   ├── build/scaffold.sh          # Add the workflow CLI to an existing skill, or update its lib
-│   ├── check/check-workflow-skill.sh  # Check the generated files and run end to end with fixtures
-│   └── maintain/test-ask-agent.sh # Tests for ask-agent.sh
-├── assets/
-│   └── build/                     # Files scaffold.sh copies into the generated skill
-│       ├── lib/ask-agent.sh       # Library for asking, validating, and asking again
-│       ├── lib/stop-pending-check.sh  # Stop hook for {PARENT}
-│       └── template/              # Templates for the workflow script, the SKILL.md run section, and a schema
+│   ├── build/scaffold.sh          # Add the workflow CLI scaffold to an existing skill, or update its lib
+│   ├── check/conformance.sh       # Check from outside the CLI that it follows the spec
+│   └── maintain/check-impls.sh    # Run conformance against every language implementation
+├── impl/                          # Implementations scaffold.sh copies into the generated skill
+│   ├── bash/                      # lib/wf.sh, entry point and steps templates, unit tests
+│   ├── python/                    # lib/wf.py, entry point and steps templates
+│   ├── node/                      # lib/wf.mjs, entry point and steps templates
+│   └── shared/                    # Stop hook, the SKILL.md run section, and a schema example
 └── evals/                         # Test cases and trigger tests for skill-eval
 ```
 
 ## Verification status
 
-Verified with Claude Code 2.1.334, bash, and jq 1.7 (Linux):
+Verified with Claude Code 2.1.334, bash 5, jq 1.7, Python 3.13, and Node.js 22 (Linux):
 
-- The 17 cases in `scripts/maintain/test-ask-agent.sh` (using a fake claude and fake ask-commands)
-- An end-to-end run from `scaffold.sh` to `check-workflow-skill.sh --smoke`
-- `{CLAUDE_NO_CONTEXT}`, `{CLAUDE_DEFAULT}` (fork), and a custom command with the real `claude`
-- With `{PARENT}`, the Stop hook blocks the end of the turn, and the workflow continues once the agent answers
-- `{HUMAN}` (input from a pseudo terminal)
+- The bash, python, and node implementations pass all 24 checks in `conformance.sh`
+- 17 unit tests for the bash library
+- With the real `claude`, all three implementations fork the caller's session and answer with its conversation in mind
+- When a step fails on a branch name that does not exist, the agent picks `retry_with` with the correct branch name and the workflow finishes (all three)
+- When a step crashes on a bug in the script, the agent picks `fix_workflow` and the workflow stops with exit code 5 and a suggested fix (all three)
+- The python and node versions run without jq
+- With `{PARENT}`, the Stop hook blocks the end of the turn (bash implementation)
+- With `{HUMAN}`, answers can be typed in a pseudo terminal (bash implementation)
 
 ## Requirements and known limitations
 
 - Using agents other than Claude Code (such as Codex) through a custom command has not been verified yet
-- Forking rereads the whole conversation on every question, so it is slow. Use `--no-context` by default in workflows that ask many questions
+- Custom commands run with `bash -o pipefail -c`, so bash is required by every implementation
+- Forking rereads the whole conversation on every question, so it is slow. Prefer no-context in workflows that ask many questions
 - Register the Stop hook in `.claude/settings.json` or with `claude --settings`. Use `--settings` in environments that do not read project settings, such as Claude Code in the cloud

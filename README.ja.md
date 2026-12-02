@@ -394,7 +394,7 @@ gh skill install tbsten/skills workflow-skill-creator
 
 </td>
 <td>🧪 Experimental</td>
-<td>外枠を script が進め、判断が要る工程だけ agent に聞くワークフロー skill を作る</td>
+<td>外枠を script が進め、判断と失敗時の対処だけ agent に聞くワークフロー skill を作る</td>
 </tr>
 </table>
 

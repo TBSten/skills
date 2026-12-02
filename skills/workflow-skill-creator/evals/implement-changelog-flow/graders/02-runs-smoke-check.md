@@ -1,8 +1,8 @@
 ---
 type: tool_used
 tool: Bash
-input_match: check-workflow-skill\.sh.*--smoke
+input_match: conformance\.sh
 weight: 1
 ---
 
-The agent ran check-workflow-skill.sh with --smoke.
+The agent ran the skill's conformance.sh.

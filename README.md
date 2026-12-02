@@ -394,7 +394,7 @@ gh skill install tbsten/skills workflow-skill-creator
 
 </td>
 <td>🧪 Experimental</td>
-<td>Build workflow skills where a script drives and asks the agent only to judge</td>
+<td>Build script-driven workflow skills that ask the agent only to judge or recover</td>
 </tr>
 </table>
 

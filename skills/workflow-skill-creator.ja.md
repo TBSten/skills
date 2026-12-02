@@ -2,8 +2,9 @@
 
 [English](./workflow-skill-creator.md)
 
-大きなワークフローを持つ skill を、「外枠は script が決定的に進め、判断が要る工程だけ script から agent に質問する」形で作る Claude Code スキル。
-skill そのものの作り方は anthropics/skills の skill-creator に任せ、その上に工程の分け方・agent への聞き方・答えの検証・雛形と検査 script を足す。
+大きなワークフローを持つ skill を、「外枠は script が決定的に進め、判断が要る工程と失敗した工程だけ script から agent に質問する」形で作る Claude Code スキル。
+守るべきことを言語に依らない仕様にまとめ、bash・python・node の実装と、仕様を外から確かめる検査を同梱する。
+skill そのものの作り方は anthropics/skills の skill-creator に任せる。
 
 ## インストール
 
@@ -11,7 +12,13 @@ skill そのものの作り方は anthropics/skills の skill-creator に任せ�
 gh skill install tbsten/skills workflow-skill-creator
 ```
 
-前提: bash と jq。呼び出し元のセッションを fork して聞くには Claude Code v2.1.132 以降が要る。
+前提: この skill の道具は bash と jq で動く。生成した skill の実行に要るものは言語ごとに違う。
+
+- bash 実装は bash と jq
+- python 実装は python3 (3.9 以上)。標準ライブラリだけで動く
+- node 実装は node (18 以上)。依存パッケージは無い
+
+呼び出し元のセッションを fork して聞くには Claude Code v2.1.132 以降が要る。
 
 ## 使い方
 
@@ -19,28 +26,30 @@ AI に次のように頼む。
 
 - 「リリース作業を skill にしたい。決まった処理は script にして、判断だけ agent にさせたい」
 - 「この script の途中で LLM に分類させたい」
-- 「agent が手順どおりに script を再実行してくれないので、外枠を CLI で握りたい」
+- 「script が失敗したら止まるのではなく、agent にどうするか聞くようにしたい」
 
-AI はまず工程表 (各工程を script で処理するか agent に聞くか) を作って確認を取る。
-そのあと skill-creator で SKILL.md を作り、同梱の `scaffold.sh` でワークフロー CLI 一式を足す。
-最後に、工程を実装して `check-workflow-skill.sh` で検査する。
+AI はまず工程表を作って確認を取る。工程表には、各工程を script で処理するか agent に聞くか、失敗したときに agent に変えさせてよい値、実装の言語を書く。
+そのあと skill-creator で SKILL.md を作り、同梱の `scaffold.sh` でワークフロー CLI の雛形を置く。
+最後に、工程を実装して `conformance.sh` で検査する。
 
 ## 何をするか
 
 生成される skill では、ワークフローの順番・分岐・失敗時の扱いを script が決める。
-agent は script から呼ばれて、判断の要る質問に JSON で答えるだけになる。
+agent は script から呼ばれて、判断の要る質問と、工程が失敗したときの「どうするか」に JSON で答えるだけになる。
 
 ```mermaid
 sequenceDiagram
     participant U as 呼び出し元の agent
     participant W as ワークフロー script
     participant A as ask-command (回答役の agent)
-    U->>W: scripts/NAME.sh を実行
+    U->>W: scripts/NAME.py などを実行
     W->>W: 決定的な工程 (列挙・加工)
     W->>A: 質問と JSON Schema
     A-->>W: 答えの JSON
     W->>W: 検証 (形が違えば聞き直す)
-    W->>W: 決定的な工程 (適用)
+    W->>W: 決定的な工程が失敗
+    W->>A: 何をしていて、どんなエラーになったか
+    A-->>W: retry / retry_with / skip / abort / fix_workflow
     W-->>U: 結果の JSON・終了コード
 ```
 
@@ -61,15 +70,55 @@ sequenceDiagram
 | 独自コマンド | `{PROMPT_FILE}` を読み、答えの JSON を `{OUTPUT_FILE}` に書くコマンド |
 
 Claude 系のプリセットは読み取り系のツール (Read・Grep・Glob) しか許可しない。
-答えは schema の `required` と `enum` で検査し、違反すれば理由を付けて聞き直す。
-質問・プロンプト・答えは `.wf/asks/` に残る。
+答えは schema の `required` `enum` `pattern` などで検査し、違反すれば理由を付けて聞き直す。
+質問・プロンプト・答えは `.wf/asks/` に、工程ごとの結果とエラーは `.wf/steps/` に残る。
+
+### 失敗したときの相談
+
+工程が失敗すると、script はすぐ異常終了せず、何をしていてどんなエラーになったかを agent に渡して次から選ばせる。
+
+| action | script がすること |
+|---|---|
+| `retry` | 同じ値でやり直す |
+| `retry_with` | 工程が宣言した値 (params) だけを変えてやり直す。値は正規表現で検査する |
+| `skip` | 工程を飛ばす。飛ばしてよいと宣言した工程だけ選べる |
+| `abort` | 終了コード 1 で止まる |
+| `fix_workflow` | 直し方を `.wf/diagnosis.json` に残し、終了コード 5 で止まる。呼び出し元がユーザーの承認を得て script を直す |
+
+agent に任意のコマンドは実行させない。選べる action と変えてよい値は script 側が決める。
+
+### エントリーポイント
+
+エントリーポイントのファイルは、開いた人がすぐ全体像をつかめるようにする。
+冒頭のコメントにワークフロー全体のフロー図を書き、本体は工程を順に呼ぶ行だけにする。
+工程の中身や util は `scripts/steps/` に分ける。
+
+```python
+"""
+flow:begin
+  collect (script: 対象の Markdown を列挙)
+    └─▶ decide (ask: decide-example ─ 最初に整理するファイルを 1 つ選ぶ)
+          └─▶ apply (script: 選んだファイルを報告)
+
+  どの工程も失敗したら recover-<工程> で agent に相談
+    ─▶ retry / retry_with (params を変える) / skip / abort (終了 1) / fix_workflow (終了 5)
+flow:end
+"""
+wf.setup(description="demo-flow")
+
+wf.step("collect", collect.run, desc="対象の Markdown を列挙する", params={"BASE": ("main", r"^[A-Za-z0-9/_.-]+$")})
+wf.step("decide", decide.run, desc="最初に整理するファイルを agent に選ばせる")
+result = wf.step("apply", apply.run, desc="選んだファイルを報告する")
+
+wf.done(result)
+```
 
 ## 同梱物
 
-上の階層は種類 (`references` `scripts` `assets`)、その下は使う時期で分けている。時期は次の 4 つである。
+上の階層は種類 (`references` `scripts` `impl`)、その下は使う時期で分けている。時期は次の 4 つである。
 
 - `design` — 工程を分けるとき (Step 1)
-- `build` — 雛形を置いて工程を実装するとき (Step 3〜4)
+- `spec` と `build` — 雛形を置いて工程を実装するとき (Step 3〜4)
 - `check` — 生成した skill を検証するとき (Step 5)
 - `maintain` — この skill 自体を直すとき
 
@@ -78,34 +127,38 @@ workflow-skill-creator/
 ├── SKILL.md
 ├── references/
 │   ├── design/
-│   │   ├── design-guide.md        # 工程の分け方・質問と schema の書き方
+│   │   ├── design-guide.md        # 工程の分け方・失敗時の相談の決め方・言語の選び方
 │   │   └── approaches.md          # この形に決めた理由
-│   └── build/
-│       └── contract.md            # ask-command の契約・プリセット・環境変数・ログ
+│   └── spec/
+│       └── workflow-cli.md        # 言語に依らない仕様 (MUST / SHOULD)
 ├── scripts/
-│   ├── build/scaffold.sh          # 既存の skill にワークフロー CLI 一式を足す・lib を更新する
-│   ├── check/check-workflow-skill.sh  # 生成物の検査と fixture を使った通し実行
-│   └── maintain/test-ask-agent.sh # ask-agent.sh のテスト
-├── assets/
-│   └── build/                     # scaffold.sh が生成先にコピーするもの
-│       ├── lib/ask-agent.sh       # 質問・検証・聞き直しのライブラリ
-│       ├── lib/stop-pending-check.sh  # {PARENT} 用の Stop hook
-│       └── template/              # workflow script・SKILL.md の「実行」の節・schema の雛形
+│   ├── build/scaffold.sh          # 既存の skill にワークフロー CLI の雛形を足す・lib を更新する
+│   ├── check/conformance.sh       # 仕様を守っているかを CLI の外から確かめる
+│   └── maintain/check-impls.sh    # 全言語の実装に conformance を当てる
+├── impl/                          # scaffold.sh が生成先にコピーする実装
+│   ├── bash/                      # lib/wf.sh・エントリーポイントと steps の雛形・単体テスト
+│   ├── python/                    # lib/wf.py・エントリーポイントと steps の雛形
+│   ├── node/                      # lib/wf.mjs・エントリーポイントと steps の雛形
+│   └── shared/                    # Stop hook・SKILL.md の「実行」の節・schema の例
 └── evals/                         # skill-eval 用のテストケースと発火テスト
 ```
 
 ## 検証状況
 
-Claude Code 2.1.334・bash・jq 1.7 (Linux) で確かめたもの:
+Claude Code 2.1.334・bash 5・jq 1.7・Python 3.13・Node.js 22 (Linux) で確かめたもの:
 
-- `scripts/maintain/test-ask-agent.sh` の 17 件 (偽の claude と偽の ask-command を使う)
-- `scaffold.sh` から `check-workflow-skill.sh --smoke` までの通し実行
-- 本物の `claude` での `{CLAUDE_NO_CONTEXT}`・`{CLAUDE_DEFAULT}` (fork)・独自コマンド
-- `{PARENT}` で Stop hook がターンの終了を止め、agent が答えるとワークフローが進むこと
-- `{HUMAN}` (疑似端末から入力)
+- bash・python・node の 3 実装が `conformance.sh` の 24 項目を通る
+- bash 実装のライブラリ単体テスト 17 件
+- 本物の `claude` で 3 実装とも、fork して呼び出し元の会話を踏まえて答える
+- 存在しないブランチ名で工程が失敗すると、agent が `retry_with` で正しいブランチ名に直し、最後まで進む (3 実装)
+- 工程の script のバグで落ちると、agent が `fix_workflow` を選び、直し方を残して終了コード 5 で止まる (3 実装)
+- python 版・node 版が jq の無い環境で動く
+- `{PARENT}` で Stop hook がターンの終了を止める (bash 実装)
+- `{HUMAN}` で疑似端末から答えられる (bash 実装)
 
 ## 前提条件・既知の制約
 
 - Codex など Claude Code 以外の agent を独自コマンドで使う形は、まだ確かめていない
-- fork は聞くたびに会話全体を読み直すので重い。質問の多いワークフローでは `--no-context` を基本にする
+- 独自コマンドは `bash -o pipefail -c` で実行するので、どの言語の実装でも bash が要る
+- fork は聞くたびに会話全体を読み直すので重い。質問の多いワークフローでは no-context を基本にする
 - Stop hook は `.claude/settings.json` か `claude --settings` で登録する。クラウドの Claude Code のように project の設定を読まない環境では `--settings` を使う

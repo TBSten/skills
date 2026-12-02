@@ -1,12 +1,12 @@
-
 <!-- workflow-skill-creator:run-section -->
 ## 実行
 
-`scripts/{{NAME}}.sh` を読解・書き換え・再実装せず、そのまま実行する。
-工程の進め方は script が決める。判断が要る工程では script が agent に質問するので、自分で工程を進めない。
+`{{ENTRY}}` と `scripts/steps/`・`scripts/lib/` を読解・書き換え・再実装せず、そのまま実行する。
+工程の進め方は script が決める。判断が要る工程や工程が失敗したときは script が agent に質問するので、自分で工程を進めない。
+全体の流れは `{{ENTRY}}` 冒頭のフロー図にある。
 
 ```bash
-${CLAUDE_SKILL_DIR}/scripts/{{NAME}}.sh --ask-command='{CLAUDE_DEFAULT}'
+{{RUN}} --ask-command='{CLAUDE_DEFAULT}'
 ```
 
 - Claude Code から実行するときは `--ask-command='{CLAUDE_DEFAULT}'` を付ける (省略しても自動で選ばれる)
@@ -18,7 +18,8 @@ ${CLAUDE_SKILL_DIR}/scripts/{{NAME}}.sh --ask-command='{CLAUDE_DEFAULT}'
 | 終了コード | 意味 | 次にすること |
 |---|---|---|
 | 0 | 完了 | stdout の最後の JSON をユーザに報告する |
-| 1 | エラー | stderr のメッセージから原因を調べて報告する |
+| 1 | エラー (agent が中断を選んだ場合を含む) | stderr と `.wf/steps/` の記録から原因を調べて報告する |
 | 2 | 使い方の誤り | オプションを直して実行し直す |
 | 4 | agent から有効な答えを得られなかった | `.wf/asks/` の記録 (`prompt.md` `out.json` `command.log`) を見て原因を報告する |
+| 5 | ワークフローの直しが要る | `NEEDS_FIX` の行が示す `diagnosis.json` を読み、直し方をユーザに提案する。承認を得てから script を直し、実行し直す |
 <!-- /workflow-skill-creator:run-section -->
