@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: review-compose-screen
+expected_outcome: |
+  check_style.py を実行し、2 ファイルの違反をルール ID 付きで指摘する。
+  script が error で出す !! (ViewModel)・as (ViewModel)・標準 check (ViewModel) を指摘する。
+  script の候補のうち、sealed の ProductListAction を主語にした when の else と、
+  suspend しない LaunchedEffect (analytics.logScreenView だけ) を確定して指摘する。
+  Int を主語にした when (columnsFor) の else は sealed / enum ではないので指摘しない。
+  script で見ないものとして、ProductListAction が 1 箇所の when で振り分けられるだけで
+  関数にすべきこと、ProductCard(product, true, null) の位置引数、
+  isLoading と nullable の products / errorMessage で状態を表す ProductListUiState を
+  sealed interface にすべきこと、ProductCard の showPrice / badge が常に同じ値 (true / null) で
+  渡されるだけで要らないことを指摘する。コードは直さない。
+context:
+  scaffold_script: place-files.sh

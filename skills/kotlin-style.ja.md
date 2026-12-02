@@ -1,0 +1,128 @@
+# kotlin-style
+
+[English](./kotlin-style.md)
+
+てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする Claude Code スキル。
+機械で決まる違反は同梱の Python script が検出し、型や意図の判断が要るものは AI がスタイルの基準を読んで指摘する。
+
+## インストール
+
+```sh
+gh skill install tbsten/skills kotlin-style
+```
+
+前提: `python3` (3.9 以上。標準ライブラリのみ使用)、差分をレビューするときは `git`
+
+## 使い方
+
+```text
+この PR の Kotlin をてべすてん流のスタイルでレビューして
+```
+
+```text
+ui/home/ 以下の Kotlin の書き方をチェックして
+```
+
+対象を指定しなければ、未コミットの変更か、ベースブランチとの差分をレビューする。差分をレビューするときは、足した・変えた行だけを指摘する。
+
+## 何をするか
+
+1. 対象 (ファイル・ディレクトリ・差分) を決める
+2. `scripts/check_style.py` を実行し、機械で決まる違反と確かめが要る候補を集め、対象のコードに効くルールの本文を受け取る
+3. 候補を型や呼び先を見て確定し、受け取ったルールでコードを読んで判断する
+4. ファイルごとに「行・ルール ID・指摘・直し方」の表で報告する
+
+直すのは、ユーザーが求めたときだけである。
+
+## スタイルの中身
+
+基準は [`kotlin-style/references/rules/`](./kotlin-style/references/rules/) に 1 ファイル 1 ルールで置いてある。`python3 scripts/check_style.py --list-rules` で一覧を出せる。主なルールは次のとおり。
+
+| ルール ID | 内容 | 検出 |
+|---|---|---|
+| `no-unsafe-cast` | `as` を使わず `as? ?: throw <専用の例外>` にする | script |
+| `no-not-null-assertion` | `!!` を使わない | script |
+| `no-std-precondition` | 標準の `check` / `require` / `error` を使わない。スコープ内で自前定義した `require` は可 | script |
+| `no-newline-concat` | 複数行の文字列は `trimIndent()` か `buildString` で書く | script |
+| `no-star-import` | star import を使わない | script |
+| `final-newline` | ファイルの最終行は必ず改行で終える | script |
+| `const-pascal-case` | `const val` は PascalCase で書く (`MaxRetryCount`) | script |
+| `file-long` / `file-too-long` | 300 行で分割を検討、500 行で分割 | script |
+| `no-else-on-sealed-when` | sealed / enum の `when` に `else` を書かない | script (候補) |
+| `launched-effect-without-suspend` | suspend しないなら `LaunchedEffect` を使わない | script (候補) |
+| `named-arguments` | 名前付き引数を基本にする。迷ったら付ける | レビュー |
+| `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | レビュー |
+| `state-as-sealed-interface` | null と `Boolean` の組み合わせで状態を表さず、`sealed interface` にする | レビュー |
+| `one-argument-per-line` | 引数・パラメータが 2 つ以上なら 1 行に 1 つずつ書く | script |
+| `prefer-function-reference` | 値を渡すだけのラムダは関数参照 (`map(::toEntity)`) にする | script |
+| `less-than-only` | 比較演算子は `<` と `<=` だけを使い、数直線の順に並べる | script |
+| `positive-condition` | 否定形の条件 (`!x`) を避け、肯定形で書く | script |
+| `no-crashing-collection-api` | `first()` などクラッシュしうる API を避け、`find { }?.let { }` を使う | script |
+| `duration-literal` | 時間は Duration リテラル (`2.seconds`) で書く | script |
+| `no-pair-triple` | 複数の値を `Pair` / `Triple` で渡さない | script |
+| `no-explicit-invoke` | UseCase は `.invoke()` を付けずに `useCase(arg = x)` と呼ぶ | script (候補) |
+| `when-for-closed-types` | enum / sealed の分岐は `if` ではなく `when` で書く | script (候補) |
+| `and-only-condition` | 複合条件は `&&` で書ける形にする | script (候補) |
+| `take-if-only-for-null` | `takeIf` は `if (cond) x else null` の代わりにだけ使う | script (候補) |
+| `extract-private-functions` | 長い処理は `private fun` に切り出す。`onCreate` は `setupXxx()` に分ける | script (候補) |
+| `usecase-fun-interface` | 1 メソッドの UseCase は `fun interface`、Mock は SAM で書く | script (候補) |
+| `operator-plus-minus` | plus / minus にできる拡張は `operator fun` にする | レビュー |
+| `empty-lambda-reason` | 空のラムダには何もしない理由をコメントで書く (`no-op` だけは不可) | script |
+| `no-callback-default` | コールバックにデフォルト値を付けない。何もしないときは呼び出し側で明示する | script |
+| `no-println` | `println` を残さず、アプリ用の logger interface でログする | script |
+| `let-null-check` | null チェックは基本 `if` で書き、`?.let { } ?: run { }` を使わない | script (候補) |
+| `minimal-visibility` | 可視性は本当に必要な分だけに絞る。特に constructor を疑う | script (候補) |
+| `common-composable-params` | 共通 Composable に使われない引数を出さず、レイアウトだけを共通化する | レビュー |
+| `preview-scope` | Preview は `= PreviewScope { }` で包み、中でテーマをもう一度包まない | script |
+| `theme-semantic-grouping` | Theme は定数の寄せ集めにせず、設計上意味のあるまとまりでまとめる | レビュー |
+| `comment-why-only` | コメントには「なぜそうしたか」を書く (回避策・早期 return・普通と違う API・初期化順・何もしない分岐) | レビュー |
+| `kdoc-writing` | KDoc はメソッドごとに書く。すぐ嘘になる説明を避け、リネームで直し、図は `txt` ブロックに書く | レビュー |
+| `ja-ascii-space` | コメントと文字列で、日本語と英数字の間に半角スペースを入れる | script |
+| `android-config-object` | `minSdk`・`targetSdk` など数年で変わりうる設定は `AndroidConfig` のような object に切り出す | script |
+| `unused-after-change` | 呼び出しや参照を消した・変えたら、それで未使用になった宣言が無いかを確かめる (`--diff` のとき) | script (候補) |
+| `all-warnings-as-errors` | ビルド設定で `allWarningsAsErrors = true` を強く推奨する | script |
+| `extension-file-name` | 拡張関数のファイル名は `XxxExt.kt` にそろえ、`Extension` は使わない | script |
+| `no-redundant-suffix` | `XxxValue`・`XxxIfNeeded` のような冗長な接尾辞を付けない | script (候補) |
+| `consistent-terms` | 同じ意味の語は 1 つにまとめ、無関係な 2 か所で同じ語を使い回さない | レビュー |
+| `conditional-transform-if` | 条件付きで変換する拡張は `mapIf` のように標準関数名に `If` を付ける | レビュー |
+| `kotest-free-spec` | テストは kotest の FreeSpec。テスト名は日本語で何を保証するか | レビュー |
+
+ほかに、式本体・早期 return・ライブラリの専用例外と KDoc などがある。
+
+「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
+たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
+
+## コンテキストを節約する仕組み
+
+レビューする AI は、ルールを全部は読まない。script が対象のコードを見て、効くルールだけを選んで本文を出す。
+
+| ルールの `detect` | AI に渡すもの |
+|---|---|
+| `script` (違反が機械で決まる) | 本文は渡さない。script の指摘メッセージだけで足りる |
+| `candidate` (候補を確かめる) | 候補が出たときだけ、確かめ方を書いた本文を渡す |
+| `review` (AI が読んで判断する) | タグが対象のコードに合うときだけ本文を渡す |
+
+タグは次の 4 つで、script が対象のコードから判定する。
+
+- `general`: いつも付く
+- `compose`: Compose の import か `@Composable` がある
+- `test`: テストのディレクトリにある、または kotest / JUnit を import している
+- `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
+
+違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
+たとえば評価用の Compose 画面 (2 ファイル) では、55 ルールのうち 22 ルールの本文だけが渡る。
+
+## 同梱ファイル
+
+| ファイル | 役割 |
+|---|---|
+| `SKILL.md` | レビューの手順 |
+| `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・検出方法・要約を持つ |
+| `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
+| `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
+
+## 既知の制約
+
+- script は正規表現で読むので、型は分からない。型が要るルールは候補として出し、AI が確かめる
+- `launched-effect-without-suspend` は、既知の suspend 関数の名前で判断する。プロジェクト独自の suspend 関数だけを呼ぶ `LaunchedEffect` も候補に出る
+- プロジェクトの CLAUDE.md や `.claude/rules/` と食い違うときは、プロジェクトの規約を優先する

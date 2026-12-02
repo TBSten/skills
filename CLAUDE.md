@@ -64,6 +64,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - plugin は Group と 1 対 1 (contribute-* は `contribute` plugin)。どの plugin も `source: "./"` + `skills` 配列で `skills/<name>` を参照するだけで、ファイルの複製や plugin.json は持たない。`Archived` の skill は収録しない。rule / prompt は plugin の対象外
 - `.claude-plugin/marketplace.json` は生成物。SSoT は SKILL.md の `metadata.group` / `metadata.status` と `scripts/marketplace/plugins.json` (グループ ↔ plugin 名の対応)。skill の追加・削除・group / status 変更のたびに `scripts/marketplace/generate.sh` を実行して差分をコミットする
 - 新グループを追加したら `scripts/marketplace/plugins.json` に plugin を足し、README の「🧩 Plugin としてインストール」表にも行を足す
+- plugin の `name` は ID (`<plugin>@tbsten-skills` や `<plugin>:<skill>` の接頭辞) なので変えない。UI に出る表示名は `displayName` で、`TBSten <英語グループ名>` (例: `TBSten Task Management`) にする。`generate.sh` が `TBSten ` で始まらないものを弾く
 - CI `.github/workflows/marketplace-check.yml` が `generate.sh --check` と `claude plugin validate . --strict` で再生成漏れ・スキーマ違反を検出する
 
 ## AI 責務最小化

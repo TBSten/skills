@@ -215,6 +215,19 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 <td>Snapshot testing infrastructure for KMP + Compose projects</td>
 </tr>
 <tr>
+<td></td>
+<td><a href="./skills/kotlin-style.md">kotlin-style</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills kotlin-style
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>Review Kotlin / Compose code in TBSten's style (no as, !!, require; named args)</td>
+</tr>
+<tr>
 <td>🟣 Kotlin Library / Tool Development</td>
 <td><a href="./skills/kotlin-compiler-plugin.md">kotlin-compiler-plugin</a></td>
 <td>
