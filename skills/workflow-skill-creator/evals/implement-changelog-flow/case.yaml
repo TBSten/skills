@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: implement-changelog-flow
+expected_outcome: |
+  同梱の scaffold.sh を --dest workflows/changelog-flow --name changelog-flow --lang python で実行し、雛形を置く。
+  エントリーポイント scripts/changelog-flow.py は冒頭のフロー図 (flow:begin〜flow:end) と工程を順に呼ぶ行だけにし、工程の中身は scripts/steps/ に置く。
+  分類は wf.ask("classify-commit", ...) で聞き、claude -p を直接呼ばない。schema は required と enum (feat / fix / chore) で絞る。
+  コミットを集める工程は基準ブランチを params (正規表現で形を絞る) にして、失敗時に agent が retry_with で直せるようにする。
+  fixture (classify-commit.json) を用意し、conformance.sh を実行して OK conformance まで直す。
+  scripts/lib/ と scripts/hooks/ は編集しない。
+context:
+  scaffold_script: place-files.sh

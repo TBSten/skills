@@ -90,6 +90,17 @@ Claude Code 2.1.275 以降は下表の 1 行だけで marketplace の追加と�
 </td>
 </tr>
 <tr>
+<td>🟠 Agent / Skill 開発</td>
+<td><code>tbsten-agent-skill-dev</code></td>
+<td>
+
+```sh
+/plugin install tbsten-agent-skill-dev --marketplace TBSten/skills
+```
+
+</td>
+</tr>
+<tr>
 <td>🤝 コントリビュート用スキル</td>
 <td><code>tbsten-contribute</code></td>
 <td>
@@ -371,6 +382,19 @@ gh skill install tbsten/skills feedback-mode
 </td>
 <td>🧪 Experimental</td>
 <td>debug ビルド限定のフィードバックモードをアプリに組み込み、溜まった記録を Claude Code に消化させる</td>
+</tr>
+<tr>
+<td>🟠 Agent / Skill 開発</td>
+<td><a href="./skills/workflow-skill-creator.ja.md">workflow-skill-creator</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills workflow-skill-creator
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>外枠を script が進め、判断と失敗時の対処だけ agent に聞くワークフロー skill を作る</td>
 </tr>
 </table>
 

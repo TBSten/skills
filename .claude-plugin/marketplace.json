@@ -15,6 +15,7 @@
     "web-frontend": "tbsten-web-frontend",
     "git-github": "tbsten-git-github",
     "testing-verification": "tbsten-testing-verification",
+    "agent-skill-dev": "tbsten-agent-skill-dev",
     "contribute": "tbsten-contribute"
   },
   "plugins": [
@@ -120,6 +121,21 @@
       "skills": [
         "./skills/check-method-level",
         "./skills/feedback-mode"
+      ]
+    },
+    {
+      "name": "tbsten-agent-skill-dev",
+      "displayName": "TBSten Agent / Skill Development",
+      "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps.",
+      "source": "./",
+      "strict": false,
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills",
+      "skills": [
+        "./skills/workflow-skill-creator"
       ]
     },
     {
