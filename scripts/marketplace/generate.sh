@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code plugin marketplace の定義 .claude-plugin/marketplace.json を生成する。
 # 入力 (SSoT):
-#   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応
+#   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応 (plugin ID の name と UI 表示名の displayName)
 #   - skills/<name>/SKILL.md frontmatter : metadata.group / metadata.status
 # skill の追加・削除・group / status 変更をしたら必ず実行して、生成結果をコミットする。
 #
@@ -105,7 +105,14 @@ missing="$(jq -r --argjson c "$config_json" '
 [ -z "$missing" ] ||
   die "plugin が定義されていないグループがある: $(echo "$missing" | paste -sd, -)" \
     "全グループを 1 つずつ plugin に割り当てる設計" \
-    "scripts/marketplace/plugins.json の plugins に { group, name, category, description } を追加する"
+    "scripts/marketplace/plugins.json の plugins に { group, name, displayName, category, description } を追加する"
+
+# displayName は /plugin の UI に出る名前。無いと name (kebab-case) を整形した名前になり、誰の plugin か分からない
+no_display="$(jq -r '.plugins[] | select((.displayName // "") | startswith("TBSten ") | not) | .name' <<<"$config_json")"
+[ -z "$no_display" ] ||
+  die "displayName が 'TBSten ' で始まらない plugin がある: $(echo "$no_display" | paste -sd, -)" \
+    "/plugin の UI では displayName が表示名になる。他の marketplace の plugin と並んでも TBSten のものと分かるようにする" \
+    "scripts/marketplace/plugins.json の該当 plugin に \"displayName\": \"TBSten <英語グループ名>\" を書く"
 
 generated="$(jq -n --argjson c "$config_json" --argjson s "$skills_json" '
   {
@@ -119,6 +126,7 @@ generated="$(jq -n --argjson c "$config_json" --argjson s "$skills_json" '
       | select($skills | length > 0)
       | {
           name: $p.name,
+          displayName: $p.displayName,
           description: $p.description,
           source: "./",
           strict: false,
