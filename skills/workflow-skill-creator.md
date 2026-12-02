@@ -66,28 +66,39 @@ Questions, prompts, and answers are kept under `.wf/asks/`.
 
 ## Bundled files
 
+The top level is split by kind (`references`, `scripts`, `assets`), and the level below by when it is used. There are four timings:
+
+- `design` — when splitting the workflow into steps (Step 1)
+- `build` — when placing the scaffold and implementing the steps (Step 3 to 4)
+- `check` — when verifying the generated skill (Step 5)
+- `maintain` — when changing this skill itself
+
 ```
 workflow-skill-creator/
 ├── SKILL.md
+├── references/
+│   ├── design/
+│   │   ├── design-guide.md        # How to split steps and write questions and schemas
+│   │   └── approaches.md          # Why this design was chosen
+│   └── build/
+│       └── contract.md            # ask-command contract, presets, env vars, logs
 ├── scripts/
-│   ├── scaffold.sh                # Add the workflow CLI to an existing skill, or update its lib
-│   ├── check-workflow-skill.sh    # Check the generated files and run end to end with fixtures
-│   └── test-ask-agent.sh          # Tests for ask-agent.sh
+│   ├── build/scaffold.sh          # Add the workflow CLI to an existing skill, or update its lib
+│   ├── check/check-workflow-skill.sh  # Check the generated files and run end to end with fixtures
+│   └── maintain/test-ask-agent.sh # Tests for ask-agent.sh
 ├── assets/
-│   ├── lib/ask-agent.sh           # Library copied into the generated skill
-│   ├── lib/stop-pending-check.sh  # Stop hook for {PARENT}
-│   └── template/                  # Templates for the workflow script, the SKILL.md run section, and a schema
-└── references/
-    ├── design-guide.md            # How to split steps and write questions and schemas
-    ├── contract.md                # ask-command contract, presets, env vars, logs
-    └── approaches.md              # Why this design was chosen
+│   └── build/                     # Files scaffold.sh copies into the generated skill
+│       ├── lib/ask-agent.sh       # Library for asking, validating, and asking again
+│       ├── lib/stop-pending-check.sh  # Stop hook for {PARENT}
+│       └── template/              # Templates for the workflow script, the SKILL.md run section, and a schema
+└── evals/                         # Test cases and trigger tests for skill-eval
 ```
 
 ## Verification status
 
 Verified with Claude Code 2.1.334, bash, and jq 1.7 (Linux):
 
-- The 17 cases in `test-ask-agent.sh` (using a fake claude and fake ask-commands)
+- The 17 cases in `scripts/maintain/test-ask-agent.sh` (using a fake claude and fake ask-commands)
 - An end-to-end run from `scaffold.sh` to `check-workflow-skill.sh --smoke`
 - `{CLAUDE_NO_CONTEXT}`, `{CLAUDE_DEFAULT}` (fork), and a custom command with the real `claude`
 - With `{PARENT}`, the Stop hook blocks the end of the turn, and the workflow continues once the agent answers

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# test-ask-agent.sh: assets/lib/ask-agent.sh のテスト。偽の ask-command と偽の claude で動きを確かめる。
+# test-ask-agent.sh: assets/build/lib/ask-agent.sh のテスト。偽の ask-command と偽の claude で動きを確かめる。
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LIB="$HERE/../assets/lib/ask-agent.sh"
-HOOK="$HERE/../assets/lib/stop-pending-check.sh"
+LIB="$HERE/../../assets/build/lib/ask-agent.sh"
+HOOK="$HERE/../../assets/build/lib/stop-pending-check.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 pass=0 fail=0

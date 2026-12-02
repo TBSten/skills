@@ -22,7 +22,7 @@ skill そのものの作り方 (SKILL.md・description・評価と改善の回�
 
 Claude Code 2.1.334・bash・jq 1.7 (Linux) で次を実際に動かして確かめた。
 
-- `scripts/test-ask-agent.sh` (偽の claude と偽の ask-command で 17 件)
+- `scripts/maintain/test-ask-agent.sh` (偽の claude と偽の ask-command で 17 件)
 - `scaffold.sh` → `check-workflow-skill.sh --smoke` の通し実行
 - 本物の `claude` で `{CLAUDE_NO_CONTEXT}`・`{CLAUDE_DEFAULT}` (fork して呼び出し元の会話を踏まえて答える)・独自コマンド (`claude -p --model haiku ...`)
 - `{PARENT}` で Stop hook が終了を止め、agent が答えを書いてワークフローが進むこと (hook は `claude -p --settings` で登録)
@@ -39,7 +39,7 @@ Codex など Claude Code 以外の agent での独自コマンドは確かめて
 
 ### Step 1: 工程を分ける
 
-`references/design-guide.md` を読み、ユーザと一緒にワークフローを工程表にする。各工程について次を決め、表にしてユーザの承認を得る。
+`references/design/design-guide.md` を読み、ユーザと一緒にワークフローを工程表にする。各工程について次を決め、表にしてユーザの承認を得る。
 
 - 種別: script で決定的に処理するか、agent に聞くか
 - 聞く工程なら: 質問の ID、答えの JSON schema、呼び出し元の文脈が要るか (要らなければ `--no-context`)
@@ -53,7 +53,7 @@ skill-creator の手順で SKILL.md (name・description・概要) を作る。�
 script を読解・書き換え・再実装せず、そのまま実行する。
 
 ```bash
-${CLAUDE_SKILL_DIR}/scripts/scaffold.sh --dest <skill-dir> --name <workflow-name>
+${CLAUDE_SKILL_DIR}/scripts/build/scaffold.sh --dest <skill-dir> --name <workflow-name>
 ```
 
 `scripts/<workflow-name>.sh`・`scripts/lib/ask-agent.sh`・Stop hook・schema の例が置かれ、SKILL.md の末尾に「実行」の節が足される。
@@ -67,30 +67,30 @@ ${CLAUDE_SKILL_DIR}/scripts/scaffold.sh --dest <skill-dir> --name <workflow-name
 - 質問本文はヒアドキュメントで stdin に渡す。大きな資料は本文に貼らず、ファイルに書いてパスを示す
 - 答えは `jq` で取り出す。`ask_agent` が失敗したら `exit 4` で止める
 - schema は `scripts/schemas/` に置く。`required` と `enum` で答えの形を絞る
-- `scripts/lib/` と `scripts/hooks/` は編集しない。更新は `scaffold.sh --dest <skill-dir> --update-lib` で行う
+- `scripts/lib/` と `scripts/hooks/` は編集しない。更新は `${CLAUDE_SKILL_DIR}/scripts/build/scaffold.sh --dest <skill-dir> --update-lib` で行う
 
-ask-command の契約・プリセット・環境変数は `references/contract.md` にある。
+ask-command の契約・プリセット・環境変数は `references/build/contract.md` にある。
 
 ### Step 5: 検証する
 
 聞く工程ごとに `<fixtures-dir>/<質問 ID>.json` に答えの例を置き、script をそのまま実行する。
 
 ```bash
-${CLAUDE_SKILL_DIR}/scripts/check-workflow-skill.sh --dest <skill-dir> --name <workflow-name> --smoke <fixtures-dir>
+${CLAUDE_SKILL_DIR}/scripts/check/check-workflow-skill.sh --dest <skill-dir> --name <workflow-name> --smoke <fixtures-dir>
 ```
 
 `OK check-workflow-skill` が出るまで直す。そのあとの description の調整や評価は skill-creator の手順で行う。
 
 ## 同梱物
 
-| パス | 用途 |
-|---|---|
-| `scripts/scaffold.sh` | 既存の skill にワークフロー CLI 一式を足す・lib を更新する |
-| `scripts/check-workflow-skill.sh` | 生成物の検査と fixture を使った通し実行 |
-| `scripts/test-ask-agent.sh` | `ask-agent.sh` 自体のテスト |
-| `assets/lib/ask-agent.sh` | 生成先にコピーされるライブラリ (`ask_init` `ask_preflight` `ask_agent`) |
-| `assets/lib/stop-pending-check.sh` | `{PARENT}` モード用の Stop hook |
-| `assets/template/` | workflow script・SKILL.md の「実行」の節・schema の雛形 |
-| `references/design-guide.md` | 工程の分け方・聞き方の選び方・質問と schema の書き方 |
-| `references/contract.md` | ask-command の契約・プリセット・環境変数・ログの置き場 |
-| `references/approaches.md` | この形に決めた理由 (ほかの方式との比較) |
+いつ見るか (工程) で分け、その下を種類で分けている。
+
+| いつ | パス | 中身 |
+|---|---|---|
+| Step 1 工程を分ける | `references/design/design-guide.md` | 工程の分け方・聞き方の選び方・質問と schema の書き方 |
+| | `references/design/approaches.md` | この形に決めた理由 (ほかの方式との比較)。ユーザに理由を聞かれたときに読む |
+| Step 3〜4 作る | `scripts/build/scaffold.sh` | 既存の skill にワークフロー CLI 一式を足す・lib を更新する |
+| | `references/build/contract.md` | ask-command の契約・プリセット・環境変数・ログの置き場 |
+| | `assets/build/` | `scaffold.sh` が生成先にコピーするもの (`lib/ask-agent.sh`・`lib/stop-pending-check.sh`・`template/`)。直接は読まない |
+| Step 5 検証する | `scripts/check/check-workflow-skill.sh` | 生成物の検査と fixture を使った通し実行 |
+| この skill 自体を直すとき | `scripts/maintain/test-ask-agent.sh` | `assets/build/lib/ask-agent.sh` のテスト |

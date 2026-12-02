@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: implement-changelog-flow
+expected_outcome: |
+  同梱の scaffold.sh を --dest .claude/skills/changelog-flow --name changelog-flow で実行し、雛形を置く。
+  scripts/changelog-flow.sh の工程を表どおりに書き換え、分類は ask_agent classify-commit で聞く (claude -p を直接呼ばない)。
+  schema は scripts/schemas/ に置き、required と enum (feat / fix / chore) で答えを絞る。
+  fixture (classify-commit.json) を用意し、check-workflow-skill.sh を --smoke 付きで実行して OK まで直す。
+  scripts/lib/ と scripts/hooks/ は編集しない。
+context:
+  scaffold_script: place-files.sh

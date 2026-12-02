@@ -5,7 +5,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ASSETS="$HERE/../assets"
+ASSETS="$HERE/../../assets/build"
 
 dest="" name="" smoke=""
 while [ $# -gt 0 ]; do

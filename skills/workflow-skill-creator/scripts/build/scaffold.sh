@@ -6,7 +6,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ASSETS="$HERE/../assets"
+ASSETS="$HERE/../../assets/build"
 MARK="<!-- workflow-skill-creator:run-section -->"
 
 dest="" name="" force=0 update_lib=0

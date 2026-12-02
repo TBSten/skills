@@ -66,28 +66,39 @@ Claude 系のプリセットは読み取り系のツール (Read・Grep・Glob) 
 
 ## 同梱物
 
+上の階層は種類 (`references` `scripts` `assets`)、その下は使う時期で分けている。時期は次の 4 つである。
+
+- `design` — 工程を分けるとき (Step 1)
+- `build` — 雛形を置いて工程を実装するとき (Step 3〜4)
+- `check` — 生成した skill を検証するとき (Step 5)
+- `maintain` — この skill 自体を直すとき
+
 ```
 workflow-skill-creator/
 ├── SKILL.md
+├── references/
+│   ├── design/
+│   │   ├── design-guide.md        # 工程の分け方・質問と schema の書き方
+│   │   └── approaches.md          # この形に決めた理由
+│   └── build/
+│       └── contract.md            # ask-command の契約・プリセット・環境変数・ログ
 ├── scripts/
-│   ├── scaffold.sh                # 既存の skill にワークフロー CLI 一式を足す・lib を更新する
-│   ├── check-workflow-skill.sh    # 生成物の検査と fixture を使った通し実行
-│   └── test-ask-agent.sh          # ask-agent.sh のテスト
+│   ├── build/scaffold.sh          # 既存の skill にワークフロー CLI 一式を足す・lib を更新する
+│   ├── check/check-workflow-skill.sh  # 生成物の検査と fixture を使った通し実行
+│   └── maintain/test-ask-agent.sh # ask-agent.sh のテスト
 ├── assets/
-│   ├── lib/ask-agent.sh           # 生成先にコピーされるライブラリ
-│   ├── lib/stop-pending-check.sh  # {PARENT} 用の Stop hook
-│   └── template/                  # workflow script・SKILL.md の「実行」の節・schema の雛形
-└── references/
-    ├── design-guide.md            # 工程の分け方・質問と schema の書き方
-    ├── contract.md                # ask-command の契約・プリセット・環境変数・ログ
-    └── approaches.md              # この形に決めた理由
+│   └── build/                     # scaffold.sh が生成先にコピーするもの
+│       ├── lib/ask-agent.sh       # 質問・検証・聞き直しのライブラリ
+│       ├── lib/stop-pending-check.sh  # {PARENT} 用の Stop hook
+│       └── template/              # workflow script・SKILL.md の「実行」の節・schema の雛形
+└── evals/                         # skill-eval 用のテストケースと発火テスト
 ```
 
 ## 検証状況
 
 Claude Code 2.1.334・bash・jq 1.7 (Linux) で確かめたもの:
 
-- `test-ask-agent.sh` の 17 件 (偽の claude と偽の ask-command を使う)
+- `scripts/maintain/test-ask-agent.sh` の 17 件 (偽の claude と偽の ask-command を使う)
 - `scaffold.sh` から `check-workflow-skill.sh --smoke` までの通し実行
 - 本物の `claude` での `{CLAUDE_NO_CONTEXT}`・`{CLAUDE_DEFAULT}` (fork)・独自コマンド
 - `{PARENT}` で Stop hook がターンの終了を止め、agent が答えるとワークフローが進むこと

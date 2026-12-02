@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: design-step-table
+expected_outcome: |
+  コードを書き始める前に、ワークフローを工程表にして示し、ユーザの承認を求める。
+  コミットの列挙や CHANGELOG.md への追記は script (決定的) の工程、分類とサマリ作りは agent に聞く工程に分ける。
+  聞く工程ごとに質問 ID と答えの JSON の形 (分類なら enum で feat / fix / chore) を決め、呼び出し元の文脈が要るかを判断する。
+  script が外枠を握り、agent に再実行を任せない理由 (再実行しない・独自に進める) に触れる。
