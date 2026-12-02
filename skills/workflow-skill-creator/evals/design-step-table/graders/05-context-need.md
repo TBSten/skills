@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-For the steps that ask the agent, the answer states whether the agent needs the caller's conversation context or can answer from the given files or input alone.
+Somewhere in the final answer (a table column, a note, or a question to the user), it addresses whether an agent step needs the caller's conversation context or can be answered without it (for example "no-context", "fork", or a context column).
