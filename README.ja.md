@@ -113,7 +113,8 @@ Claude Code 2.1.275 以降は下表の 1 行だけで marketplace の追加と�
 </tr>
 </table>
 
-### Claude Code 以外のエージェントで使う
+<details><summary>Claude Code 以外のエージェントで使う</summary>
+<p>
 
 同じ plugin を [Agent Plugins 1.0](https://agent-plugins.org/specification) 形式でも配っている。Agent Plugins は、Codex や GitHub Copilot などのエージェントが共通で読める plugin の形式である。
 
@@ -130,6 +131,9 @@ copilot plugin install tbsten-kotlin-library-dev@tbsten-agent-plugins
 ```
 
 ほかのエージェント (VS Code、Cursor、Kiro など) では、`plugins/<plugin>/` をそのエージェントの plugin の入れ方で指定する。こちらは動作を確かめていない。
+
+</p>
+</details>
 
 ## ⭐️ 利用可能なスキル
 

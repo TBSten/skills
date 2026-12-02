@@ -113,7 +113,8 @@ On Claude Code 2.1.275 or later, the single line in the table below adds the mar
 </tr>
 </table>
 
-### Use with agents other than Claude Code
+<details><summary>Use with agents other than Claude Code</summary>
+<p>
 
 The same plugins are also distributed in the [Agent Plugins 1.0](https://agent-plugins.org/specification) format. Agent Plugins is a plugin format that agents such as Codex and GitHub Copilot can all read.
 
@@ -130,6 +131,9 @@ copilot plugin install tbsten-kotlin-library-dev@tbsten-agent-plugins
 ```
 
 For other agents (VS Code, Cursor, Kiro, and so on), point the agent's own plugin install at `plugins/<plugin>/`. This has not been tested.
+
+</p>
+</details>
 
 ## ⭐️ Available Skills
 
