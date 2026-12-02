@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: diff-only-custom-require
+expected_outcome: |
+  main との差分を対象に check_style.py --diff を実行し、差分で足した行だけを指摘する。
+  足した CartActions.kt の !! (removeItem) を指摘する。
+  ActionScope の中で自前定義した require を使う addItem は、呼び先が自前定義なので指摘しない。
+  main に元からある Legacy.kt の !! と as は、差分ではないので指摘しない。
+context:
+  scaffold_script: place-files.sh

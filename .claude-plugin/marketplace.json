@@ -37,6 +37,7 @@
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
         "./skills/kmp-snapshot-testing-setup",
+        "./skills/kotlin-style-review",
         "./skills/kotlin-tuple",
         "./skills/navigation3-main-tab",
         "./skills/simple-loader"

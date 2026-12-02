@@ -158,7 +158,7 @@ RULES_ON_CODE = [
     ),
 ]
 
-PRECONDITION = re.compile(r"(?<![\w.])(check|require|checkNotNull|requireNotNull|error)\s*[({]")
+PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
 IMPORT_ALIAS = re.compile(r"^\s*import\s")
 

@@ -34,7 +34,7 @@ class CheckStyleTest(unittest.TestCase):
                          [("no-unsafe-cast", 1), ("no-unsafe-cast", 2)])
 
     def test_std_precondition(self):
-        src = "fun f() { check(a)\n require(b) { \"m\" }\n error(\"x\") }\nfun g() = scope.require(a)\n"
+        src = "fun f() { check(a)\n require(b) { \"m\" }\n error(\"x\") }\nfun g() = scope.require(a)\nfun require(c: Boolean) {}\n"
         self.assertEqual([r for r, _ in rules(src)], ["no-std-precondition"] * 3)
 
     def test_else_in_when_with_subject(self):
