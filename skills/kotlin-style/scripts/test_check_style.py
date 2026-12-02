@@ -64,6 +64,10 @@ class CheckStyleTest(unittest.TestCase):
         src = "const val MAX_RETRY = 3\nprivate const val TIMEOUT: Long = 1\nconst val MaxRetry = 3\nconst val X = 1\nval FOO_BAR = 1\n"
         self.assertEqual(rules(src), [("const-pascal-case", 1), ("const-pascal-case", 2)])
 
+    def test_final_newline(self):
+        self.assertEqual(rules("val a = 1\nval b = 2"), [("final-newline", 2)])
+        self.assertEqual(rules("val a = 1\n"), [])
+
     def test_star_import(self):
         self.assertEqual(rules("import kotlin.math.*\n"), [("no-star-import", 1)])
 

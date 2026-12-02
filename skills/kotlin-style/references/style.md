@@ -12,6 +12,10 @@
 - 書式は ktlint と `.editorconfig` に任せ、手で揃えない。末尾カンマは宣言側・呼び出し側の両方で付ける
 - プロジェクトに ktlint が入っていれば、その結果を優先する。手で書式を指摘しない
 
+### final-newline
+- 対象: 全体 / 検出: script
+- ファイルの最終行は必ず改行で終える。`.editorconfig` に `insert_final_newline = true` が無ければ、レビューの最後にそれを提案する
+
 ### no-star-import
 - 対象: 全体 / 検出: script
 - `import foo.*` を使わない。名前ごとに import する

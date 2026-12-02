@@ -45,6 +45,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `no-std-precondition` | 標準の `check` / `require` / `error` を使わない。スコープ内で自前定義した `require` は可 | script |
 | `no-newline-concat` | 複数行の文字列は `trimIndent()` か `buildString` で書く | script |
 | `no-star-import` | star import を使わない | script |
+| `final-newline` | ファイルの最終行は必ず改行で終える | script |
 | `const-pascal-case` | `const val` は PascalCase で書く (`MaxRetryCount`) | script |
 | `file-long` / `file-too-long` | 300 行で分割を検討、500 行で分割 | script |
 | `no-else-on-sealed-when` | sealed / enum の `when` に `else` を書かない | script (候補) |

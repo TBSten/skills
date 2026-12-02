@@ -45,6 +45,7 @@ The guide is [`kotlin-style/references/style.md`](./kotlin-style/references/styl
 | `no-std-precondition` | Do not use the standard `check` / `require` / `error`. A `require` the project defines inside a scope is fine | script |
 | `no-newline-concat` | Write multi-line strings with `trimIndent()` or `buildString` | script |
 | `no-star-import` | Do not use star imports | script |
+| `final-newline` | End every file with a newline | script |
 | `const-pascal-case` | Name `const val` in PascalCase (`MaxRetryCount`) | script |
 | `file-long` / `file-too-long` | Consider splitting at 300 lines, split at 500 | script |
 | `no-else-on-sealed-when` | No `else` in a `when` over a sealed type or enum | script (candidate) |

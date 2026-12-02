@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, missing final newline, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer; see references/style.md.
@@ -209,6 +209,16 @@ def check_file(path: str, display: str) -> list[Finding]:
                 )
             )
     findings.extend(block_checks(code_lines, raw_lines, display))
+    if source and not source.endswith("\n"):
+        findings.append(
+            Finding(
+                "final-newline",
+                display,
+                len(raw_lines),
+                "The file does not end with a newline. End the last line with a line break.",
+                raw_lines[-1].strip(),
+            )
+        )
     total = len(raw_lines) - (1 if raw_lines and raw_lines[-1] == "" else 0)
     if total > FILE_LINES_MAX:
         findings.append(
@@ -408,7 +418,7 @@ def main(argv: list[str]) -> int:
                 continue
             files += 1
             for f in check_file(full, rel):
-                if f.rule.startswith("file-") or f.line in lines:
+                if f.rule.startswith("file-") or f.rule == "final-newline" or f.line in lines:
                     findings.append(f)
     else:
         try:
