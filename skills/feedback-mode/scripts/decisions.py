@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """判断の記録（decisions/*.md）を読む・照らす・書き足す。feedback-mode skill の script。読解・書き換え・再実装せず、そのまま実行する。
 
-形と使い方の説明は references/review/decisions.md。指摘のファイルは Review の形（references/review/review.md:
+形と使い方の説明は references/workflows/review/decisions.md。指摘のファイルは Review の形（references/workflows/review/review.md:
 `## [pN] 見出し` + `- file:` `- line:` `- quote:` …）。python3（3.10 以上）の標準ライブラリだけ。
 
 使い方（リポジトリの直下で）:

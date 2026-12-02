@@ -40,7 +40,7 @@ for d in .claude/skills/feedback-loop .claude/skills/feedback-mode "$HOME/.claud
 done
 [ $loopskill -eq 0 ] && echo "  （見つからない）"
 
-echo "== 5. 既存のデバッグ基盤（情報。判定は変えない。references/setup/setup.md §3 で使う）"
+echo "== 5. 既存のデバッグ基盤（情報。判定は変えない。references/concepts/policies.md §2 で使う）"
 dbg=$(grep -rIlE -e 'DebugMenu|debugMenu|debug menu|DevMenu|DevSettings|dev ?panel|DebugDrawer|Hyperion|FLEX|devtools|shakeToDebug|onShake' "${EXCL[@]}" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' --include='*.vue' --include='*.dart' --include='*.swift' --include='*.kt' --include='*.java' --include='*.rs' . 2>/dev/null | head -8)
 [ -n "$dbg" ] && echo "$dbg" | sed 's/^/  /' || echo "  （見つからない）"
 echo "  ビルド種別の判定（__DEV__ / kDebugMode / BuildConfig.DEBUG / #if DEBUG / import.meta.env.DEV / isPackaged）を使うファイル数:"
@@ -49,11 +49,11 @@ for p in '__DEV__' 'kDebugMode' 'BuildConfig\.DEBUG' '#if DEBUG' 'import\.meta\.
   [ "$n" -gt 0 ] && echo "    $p: $n"
 done
 
-echo "== 6. 既存のログ基盤（情報。判定は変えない。references/setup/setup.md §4 で使う）"
+echo "== 6. 既存のログ基盤（情報。判定は変えない。references/concepts/policies.md §3 で使う）"
 lg=$(grep -rIlE -e 'electron-log|winston|pino|loglevel|Timber|CocoaLumberjack|OSLog|os_log|Sentry\.|addBreadcrumb|LogBuffer|ring ?buffer|Logger\.root|createLogger|new Logger|logger\.(info|warn|error|debug)\(|\blog\.(info|warn|error|debug)\(' "${EXCL[@]}" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' --include='*.dart' --include='*.swift' --include='*.kt' --include='*.java' --include='*.rs' . 2>/dev/null | head -8)
 [ -n "$lg" ] && echo "$lg" | sed 's/^/  /' || echo "  （見つからない）"
 
-echo "== 7. Review（agent → 人の指摘）と判断の記録（情報。判定は変えない。references/review/）"
+echo "== 7. Review（agent → 人の指摘）と判断の記録（情報。判定は変えない。references/workflows/review/）"
 review_resolved=0; review_found=0
 for d in feedback feedbacks .feedback docs/feedback .local/feedback "${FEEDBACK_DIR:-}"; do
   [ -n "$d" ] && [ -d "$d/review" ] || continue
@@ -70,10 +70,10 @@ done
 echo "== 判定"
 if [ $inbox_found -eq 1 ] && [ $wiring -gt 0 ]; then v=loop; r="置き場も配線もある"
 elif [ $inbox_found -eq 1 ]; then v=loop; r="置き場はあるが配線は見つからない（別アプリ・手書きメモ・他の取り込み元）。setup は頼まれたときだけ"
-elif [ $wiring -gt 0 ]; then v=partial; r="配線はあるが置き場・記録が無い（部分的）。references/setup/setup.md の手順 8〜10 で動作確認してから loop"
-elif [ $review_found -eq 1 ]; then v=review; r="Review の置き場（review/）だけがある。references/review/review.md を読む"
+elif [ $wiring -gt 0 ]; then v=partial; r="配線はあるが置き場・記録が無い（部分的）。references/workflows/setup.md の手順 8〜10 で動作確認してから loop"
+elif [ $review_found -eq 1 ]; then v=review; r="Review の置き場（review/）だけがある。references/workflows/review/review.md を読む"
 else v=setup; r="置き場も配線も見つからない"; fi
 echo "VERDICT=$v  ($r)"
 [ $loopskill -eq 1 ] && [ "$v" != setup ] && echo "NOTE: 既存の feedback-loop skill があるなら、それを正として使い、loop/ は差分の確認に使う"
-[ $review_resolved -gt 0 ] && echo "NOTE: review/ に人が答えた指摘が $review_resolved 件ある。references/review/review.md §8 で処理する"
+[ $review_resolved -gt 0 ] && echo "NOTE: review/ に人が答えた指摘が $review_resolved 件ある。references/workflows/review/review.md §8 で処理する"
 echo "NOTE: ユーザーの明示（「作って」= setup / 「対応して」= loop / 両方）が判定より優先"

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // review.mjs — Review（agent → 人の指摘）の置き場を読み書きする cli。node の標準だけで動く（Node 18 以上、依存なし）。
-// 形・流れ・ボタンの意味は references/review/review.md。この script を読解・書き換え・再実装せず、そのまま実行する。
+// 形・流れ・ボタンの意味は references/workflows/review/review.md。この script を読解・書き換え・再実装せず、そのまま実行する。
 //
 //   node review.mjs list [--status=open|resolved|all] [--action=<名前>] [--impact=あり|なし] [--json]
 //   node review.mjs show <id>
@@ -501,7 +501,7 @@ export function matchNote(note, names) {
 // ---- Feedback の記録との行き来（「直してもらう」） ----
 
 const two = (n) => String(n).padStart(2, '0')
-/** `yymmdd`（ローカルの日付）。記録の名前の規則は references/spec/data.md「名前と採番」。 */
+/** `yymmdd`（ローカルの日付）。記録の名前の規則は references/concepts/data.md「名前と採番」。 */
 export const datePrefix = (now) => `${two(now.getFullYear() % 100)}${two(now.getMonth() + 1)}${two(now.getDate())}`
 
 /** 記録の中の `- Review の指摘: <id>`。無ければ null。 */
