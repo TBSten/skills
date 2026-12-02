@@ -113,6 +113,24 @@ Claude Code 2.1.275 以降は下表の 1 行だけで marketplace の追加と�
 </tr>
 </table>
 
+### Claude Code 以外のエージェントで使う
+
+同じ plugin を [Agent Plugins 1.0](https://agent-plugins.org/specification) 形式でも配っている。Agent Plugins は、Codex や GitHub Copilot などのエージェントが共通で読める plugin の形式である。
+
+`agent-plugins` ブランチの `plugins/<plugin>/` が 1 つの plugin で、中身は上の表と同じである。main の skill が変わるたびに CI (`scripts/agent-plugins/build.sh`) が作り直すので、このブランチは手で直さない。marketplace 名は `tbsten-agent-plugins` である。
+
+```sh
+# Codex
+codex plugin marketplace add TBSten/skills --ref agent-plugins
+codex plugin add tbsten-kotlin-library-dev@tbsten-agent-plugins
+
+# GitHub Copilot CLI
+copilot plugin marketplace add 'TBSten/skills#agent-plugins'
+copilot plugin install tbsten-kotlin-library-dev@tbsten-agent-plugins
+```
+
+ほかのエージェント (VS Code、Cursor、Kiro など) では、`plugins/<plugin>/` をそのエージェントの plugin の入れ方で指定する。こちらは動作を確かめていない。
+
 ## ⭐️ 利用可能なスキル
 
 <table>
