@@ -30,8 +30,7 @@ class CheckStyleTest(unittest.TestCase):
         self.assertEqual(rules("import a.B as C\nval t = x as? String ?: return\n"), [])
 
     def test_unsafe_cast(self):
-        self.assertEqual(rules("val t = x as String\nval u = (y as Foo).bar\n"),
-                         [("no-unsafe-cast", 1), ("no-unsafe-cast", 2)])
+        self.assertEqual(self.only("val t = x as String\nval u = (y as Foo).bar\n", "no-unsafe-cast"), [1, 2])
 
     def test_std_precondition(self):
         src = "fun f() { check(a)\n require(b) { \"m\" }\n error(\"x\") }\nfun g() = scope.require(a)\nfun require(c: Boolean) {}\n"
@@ -54,7 +53,7 @@ class CheckStyleTest(unittest.TestCase):
             "LaunchedEffect(key) { flow.collect { onEvent(it) } }\n"
             "LaunchedEffect(key) {\n    delay(100)\n}\n"
         )
-        self.assertEqual(rules(src), [("launched-effect-without-suspend", 1)])
+        self.assertEqual(self.only(src, "launched-effect-without-suspend"), [1])
 
     def test_newline_concat(self):
         self.assertEqual(rules('val u = "a\\n" + "b"\n'), [("no-newline-concat", 1)])
@@ -67,6 +66,90 @@ class CheckStyleTest(unittest.TestCase):
     def test_final_newline(self):
         self.assertEqual(rules("val a = 1\nval b = 2"), [("final-newline", 2)])
         self.assertEqual(rules("val a = 1\n"), [])
+
+    def only(self, src, rule):
+        return [line for r, line in rules(src) if r == rule]
+
+    def test_one_argument_per_line(self):
+        src = (
+            "fun f(a: Int, b: Int): Int = a\n"          # 1: declaration
+            "fun g(\n    a: Int,\n    b: Int,\n) = 1\n"   # ok
+            "val x = f(1, 2)\n"                         # 6: call
+            "val y = listOf(\n    1, 2,\n)\n"           # 7: two on one line inside
+            "val z = h(single)\n"                       # ok
+            "class C(val a: Int, val b: Int)\n"         # 11
+            "val (p, q) = pair\n"                       # ok: destructuring
+            "fun t(fn: (Int, Int) -> Unit) {}\n"        # ok: function type
+            "val l = m.forEach { (k, v) -> k }\n"       # ok: lambda destructuring
+            "if (a == b) foo()\n"                       # ok
+        )
+        self.assertEqual(self.only(src, "one-argument-per-line"), [1, 6, 7, 11])
+
+    def test_no_explicit_invoke(self):
+        self.assertEqual(self.only("val a = useCase.invoke(x)\nval b = onClick?.invoke()\n", "no-explicit-invoke"), [1])
+
+    def test_prefer_function_reference(self):
+        src = "val a = l.map { toEntity(it) }\nval b = x?.let { M.toEntity(it) }\nval c = l.map { e -> f(e) }\nval d = l.map { f(it, 1) }\n"
+        self.assertEqual(self.only(src, "prefer-function-reference"), [1, 2, 3])
+
+    def test_less_than_only(self):
+        src = "val a = x > 0\nval b = x >= 0\nval c = 0 <= x && x < 10\nval d: List<Map<String, Int>> = l\nval e = l.map { it -> it }\nval f = \"a > b\"\n"
+        self.assertEqual(self.only(src, "less-than-only"), [1, 2])
+
+    def test_positive_condition(self):
+        src = "val a = !isEmpty()\nval b = x != y\nval c = l!!.size\nval d = if (!ok) 1 else 2\n"
+        self.assertEqual(self.only(src, "positive-condition"), [1, 4])
+
+    def test_and_only_condition_is_a_candidate(self):
+        found = check_style.block_checks(["val k = a || b"], ["val k = a || b"], "x")
+        self.assertEqual([(f.rule, f.severity) for f in found], [("and-only-condition", "check")])
+
+    def test_when_for_closed_types(self):
+        src = "val a = if (s is S.A) 1 else 2\nval b = if (c == Color.Red) 1 else 2\nval c = if (x == Foo.bar()) 1 else 2\nval d = if (x == 1) 1 else 2\n"
+        self.assertEqual(self.only(src, "when-for-closed-types"), [1, 2])
+
+    def test_take_if_only_for_null(self):
+        src = "val e = x.takeIf { ok }\nval f = x.takeIf { ok }?.let { use(it, 1) }\nval g = x.takeUnless { bad }\n"
+        self.assertEqual(self.only(src, "take-if-only-for-null"), [2, 3])
+
+    def test_no_crashing_collection_api(self):
+        src = "val a = l.first()\nval b = l.firstOrNull()\nval c = l.first { ok(it) }\nval d = m.getValue(k)\nval e = l.find { ok(it) }\n"
+        self.assertEqual(self.only(src, "no-crashing-collection-api"), [1, 3, 4])
+
+    def test_no_crashing_collection_api_is_skipped_in_tests(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "src", "test", "kotlin", "ASpec.kt")
+            os.makedirs(os.path.dirname(path))
+            with open(path, "w") as f:
+                f.write("val a = l.first()\n")
+            self.assertEqual([x.rule for x in check_style.check_file(path, path)], [])
+
+    def test_duration_literal(self):
+        src = "fun a() { delay(1000) }\nfun b() { delay(1.seconds) }\nval t = TimeUnit.SECONDS\nval u = Duration.ofSeconds(2)\nval timeoutMillis: Long = 5_000\nval count = 5\n"
+        self.assertEqual(self.only(src, "duration-literal"), [1, 3, 4, 5])
+
+    def test_operator_plus_minus(self):
+        src = "fun Money.plus(o: Money): Money = this\noperator fun Money.minus(o: Money): Money = this\nfun Money.plusTax(): Money = this\n"
+        self.assertEqual(self.only(src, "operator-plus-minus"), [1])
+
+    def test_extract_private_functions(self):
+        long_body = "".join(f"    step{i}()\n" for i in range(31))
+        src = f"fun long() {{\n{long_body}}}\nfun short(): Int {{\n    return 1\n}}\nfun expr(): Int = listOf(1).sum()\n"
+        self.assertEqual(self.only(src, "extract-private-functions"), [1])
+
+    def test_no_pair_triple(self):
+        src = "fun f(p: Pair<Int, Int>) {}\nval t = Triple(1, 2, 3)\nval m = mapOf(1 to 2)\n"
+        self.assertEqual(self.only(src, "no-pair-triple"), [1, 2])
+
+    def test_usecase_fun_interface(self):
+        src = (
+            "interface GetUserUseCase {\n    suspend operator fun invoke(): User\n}\n"
+            "fun interface SaveUseCase { suspend operator fun invoke(): Boolean }\n"
+            "class MockSaveUseCase : SaveUseCase { override suspend fun invoke() = false }\n"
+            "val MockSave = SaveUseCase { false }\n"
+            "class SaveUseCaseImpl(private val repo: Repo) : SaveUseCase { override suspend fun invoke() = true }\n"
+        )
+        self.assertEqual(self.only(src, "usecase-fun-interface"), [1, 5])
 
     def test_star_import(self):
         self.assertEqual(rules("import kotlin.math.*\n"), [("no-star-import", 1)])

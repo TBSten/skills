@@ -52,6 +52,20 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `launched-effect-without-suspend` | suspend しないなら `LaunchedEffect` を使わない | script (候補) |
 | `named-arguments` | 名前付き引数を基本にする。迷ったら付ける | レビュー |
 | `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | レビュー |
+| `one-argument-per-line` | 引数・パラメータが 2 つ以上なら 1 行に 1 つずつ書く | script |
+| `prefer-function-reference` | 値を渡すだけのラムダは関数参照 (`map(::toEntity)`) にする | script |
+| `less-than-only` | 比較演算子は `<` と `<=` だけを使い、数直線の順に並べる | script |
+| `positive-condition` | 否定形の条件 (`!x`) を避け、肯定形で書く | script |
+| `no-crashing-collection-api` | `first()` などクラッシュしうる API を避け、`find { }?.let { }` を使う | script |
+| `duration-literal` | 時間は Duration リテラル (`2.seconds`) で書く | script |
+| `no-pair-triple` | 複数の値を `Pair` / `Triple` で渡さない | script |
+| `no-explicit-invoke` | UseCase は `.invoke()` を付けずに `useCase(arg = x)` と呼ぶ | script (候補) |
+| `when-for-closed-types` | enum / sealed の分岐は `if` ではなく `when` で書く | script (候補) |
+| `and-only-condition` | 複合条件は `&&` で書ける形にする | script (候補) |
+| `take-if-only-for-null` | `takeIf` は `if (cond) x else null` の代わりにだけ使う | script (候補) |
+| `extract-private-functions` | 長い処理は `private fun` に切り出す。`onCreate` は `setupXxx()` に分ける | script (候補) |
+| `usecase-fun-interface` | 1 メソッドの UseCase は `fun interface`、Mock は SAM で書く | script (候補) |
+| `operator-plus-minus` | plus / minus にできる拡張は `operator fun` にする | レビュー |
 | `kotest-free-spec` | テストは kotest の FreeSpec。テスト名は日本語で何を保証するか | レビュー |
 
 ほかに、式本体・早期 return・コメントは理由だけ・最小の可視性・ライブラリの専用例外と KDoc などがある。
@@ -77,7 +91,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、24 ルールのうち 14 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、38 ルールのうち 15 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 

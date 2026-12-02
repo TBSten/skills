@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, missing final newline, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer.
@@ -40,6 +40,7 @@ KOTLIN_SUFFIXES = (".kt", ".kts")
 SKIP_DIRS = {"build", ".gradle", ".git", ".idea", "generated", "node_modules"}
 FILE_LINES_WARN = 300
 FILE_LINES_MAX = 500
+FUNCTION_BODY_LINES = 30
 
 
 @dataclass
@@ -168,11 +169,60 @@ RULES_ON_CODE = [
         "Name `const val` in PascalCase (e.g. `MaxRetryCount`), not SCREAMING_SNAKE_CASE.",
     ),
     (
+        "no-explicit-invoke",
+        re.compile(r"(?<!\?)\.invoke\s*\("),
+        "Call an operator invoke directly: `useCase(arg = x)`, not `useCase.invoke(x)`.",
+    ),
+    (
+        "prefer-function-reference",
+        re.compile(r"\{\s*([\w.]+)\(\s*it\s*\)\s*\}|\{\s*(\w+)\s*->\s*([\w.]+)\(\s*\2\s*\)\s*\}"),
+        "The lambda only passes its value on. Use a function reference: `map(::toEntity)`, `?.let(Mapper::toEntity)`.",
+    ),
+    (
+        "less-than-only",
+        re.compile(r"(?<=[\w)\]?'\"])\s+>=?\s+(?=[\w(!\-'\"])"),
+        "Use only < and <=, ordered as on a number line: `0 <= x && x < max`, not `x >= 0` / `max > x`.",
+    ),
+    (
+        "positive-condition",
+        re.compile(r"(?<![\w)\]!])!(?!=)\s*[\w(]"),
+        "Write the condition in positive form (`isNotEmpty()`, `isEnabled`), not `!x`.",
+    ),
+    (
+        "no-crashing-collection-api",
+        re.compile(r"\.(first|last|single|random|reduce|max|min|maxBy|minBy|maxWith|minWith|getValue|elementAt)\s*(\(|\{)"),
+        "This call throws when nothing matches. Use the null-returning form: `find { }?.let { }`, "
+        "`firstOrNull()`, `maxOrNull()`, `getOrNull()`, ...",
+    ),
+    (
+        "duration-literal",
+        re.compile(
+            r"(?<![\w.])(delay|withTimeout|withTimeoutOrNull|debounce|sample|timeout)\s*\(\s*[\d_]+L?\s*\)"
+            r"|(?<![\w])TimeUnit\.|(?<![\w])Duration\.of[A-Z]"
+            r"|(?<![\w])(?:val|var)\s+\w*(?:Millis|Ms|Seconds|Sec)\s*(?::\s*(?:Int|Long))?\s*=\s*[\d_]+L?\b"
+        ),
+        "Write time as a kotlin.time.Duration literal: `delay(2.seconds)`, `val timeout = 500.milliseconds`.",
+    ),
+    (
+        "operator-plus-minus",
+        re.compile(r"^(?!.*\boperator\b).*(?<![\w.])fun\s+(<[^>]*>\s*)?[\w<>?,. ]+\.(plus|minus)\s*\("),
+        "An extension named plus / minus should be an `operator fun`, so callers can write `a + b`.",
+    ),
+    (
+        "no-pair-triple",
+        re.compile(r"(?<![\w.])(Pair|Triple)\s*[<(]"),
+        "Do not pass several values as Pair / Triple. Use a type that names the purpose "
+        "(e.g. LocalDateRange) or an Action.",
+    ),
+    (
         "no-star-import",
         re.compile(r"^\s*import\s+[\w.`]+\.\*\s*$"),
         "Star imports are not allowed. Import each name.",
     ),
 ]
+
+# Line rules whose matches need a look at the call target before they count.
+CANDIDATE_LINE_RULES = {"no-explicit-invoke"}
 
 PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
@@ -188,6 +238,7 @@ def check_file(path: str, display: str) -> list[Finding]:
         return []
     raw_lines = source.split("\n")
     code_lines = sanitize(source)
+    in_test = bool(TEST_PATH.search(path.replace(os.sep, "/")))
     findings: list[Finding] = []
     for idx, code in enumerate(code_lines):
         raw = raw_lines[idx] if idx < len(raw_lines) else ""
@@ -195,8 +246,11 @@ def check_file(path: str, display: str) -> list[Finding]:
         for rule, pattern, message in RULES_ON_CODE:
             if rule == "no-unsafe-cast" and IMPORT_ALIAS.match(code):
                 continue
+            if rule == "no-crashing-collection-api" and in_test:
+                continue
             if pattern.search(code):
-                findings.append(Finding(rule, display, lineno, message, raw.strip()))
+                severity = "check" if rule in CANDIDATE_LINE_RULES else "error"
+                findings.append(Finding(rule, display, lineno, message, raw.strip(), severity))
         if PRECONDITION.search(code):
             findings.append(
                 Finding(
@@ -251,6 +305,66 @@ KNOWN_SUSPEND = re.compile(
     r"first\w*|single\w*|toList|join\w*|animate\w*|scrollTo\w*|animateScrollTo\w*|snapTo|stop|suspendCancellableCoroutine|"
     r"coroutineScope|supervisorScope|yield|show\w*|launch|async)\s*[({]"
 )
+
+
+IF_ON_CLOSED_TYPE = re.compile(
+    r"(?<![\w.])if\s*\((?=[^\n]*?(\s!?is\s+[A-Z]|[=!]=\s*[A-Z]\w*\.[A-Z][A-Za-z0-9_]*\b(?!\s*\()))"
+)
+TAKE_IF_BRANCH = re.compile(r"\.takeUnless\b|\.takeIf\s*\{[^{}]*\}\s*(\?\.(let|also|run|apply)\b|\?:)")
+FUN_DECL = re.compile(r"(?<![\w.])fun\s+(?:<[^>]*>\s*)?[\w.<>?, ]*?\w+\s*\(")
+USECASE_NOT_FUN_INTERFACE = re.compile(r"(?<![\w])(?<!fun )interface\s+\w*UseCase\b")
+USECASE_MOCK_CLASS = re.compile(r"(?<![\w])(?:class|object)\s+(?:\w+\s*)?:\s*\w*UseCase\b")
+OR_OPERATOR = re.compile(r"\|\|")
+NOT_A_CALL = {"if", "when", "for", "while", "catch", "return", "throw", "in", "is", "as", "val", "var", "else"}
+
+
+def one_per_line_groups(text: str) -> list[int]:
+    """Offsets of `(` whose argument / parameter list has 2+ entries with two of them on one line."""
+    result = []
+    # stack entries: [open_offset, is_target, args, shared_line]
+    stack: list[list] = []
+    depth_other = []  # brackets/braces nested inside a paren group
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "(":
+            j = i - 1
+            while j >= 0 and text[j] in " \t":
+                j -= 1
+            k = j
+            while k >= 0 and (text[k].isalnum() or text[k] in "_`"):
+                k -= 1
+            word = text[k + 1 : j + 1]
+            is_target = (bool(word) and word not in NOT_A_CALL and not word[0].isdigit()) or (j >= 0 and text[j] == ">")
+            stack.append([i, is_target, 1, False, 0])
+        elif c in "{[":
+            if stack:
+                stack[-1][4] += 1
+        elif c in "}]":
+            if stack and stack[-1][4] > 0:
+                stack[-1][4] -= 1
+        elif c == "," and stack and stack[-1][4] == 0:
+            top = stack[-1]
+            m = i + 1
+            while m < n and text[m] in " \t":
+                m += 1
+            if m < n and text[m] not in "\n)":
+                top[2] += 1
+                top[3] = True
+            elif m < n and text[m] == "\n":
+                # the next entry starts on its own line; count it if it is not just the closing paren
+                q = m
+                while q < n and text[q] in " \t\n":
+                    q += 1
+                if q < n and text[q] != ")":
+                    top[2] += 1
+        elif c == ")":
+            if stack:
+                start, is_target, args, shared, _ = stack.pop()
+                if is_target and args >= 2 and shared:
+                    result.append(start)
+        i += 1
+    return result
 
 
 def _match_brace(text: str, open_idx: int) -> int:
@@ -330,6 +444,89 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     )
                 )
                 break
+    for idx, line in enumerate(code_lines):
+        if IF_ON_CLOSED_TYPE.search(line):
+            findings.append(
+                Finding(
+                    "when-for-closed-types",
+                    display,
+                    idx + 1,
+                    "`if` branching on a type check or an entry. If the value is a sealed type or enum, "
+                    "use an exhaustive `when` (no else; `null ->` when only null is left).",
+                    snippet(idx + 1),
+                    "check",
+                )
+            )
+        if USECASE_NOT_FUN_INTERFACE.search(line) or USECASE_MOCK_CLASS.search(line):
+            findings.append(
+                Finding(
+                    "usecase-fun-interface",
+                    display,
+                    idx + 1,
+                    "A UseCase with one method should be a `fun interface`, and its mock a SAM value: "
+                    "`val MockXxxUseCase = XxxUseCase { _ -> false }`.",
+                    snippet(idx + 1),
+                    "check",
+                )
+            )
+        if TAKE_IF_BRANCH.search(line):
+            findings.append(
+                Finding(
+                    "take-if-only-for-null",
+                    display,
+                    idx + 1,
+                    "takeIf / takeUnless used for branching. Use takeIf only as `if (cond) x else null`; "
+                    "write other branches with if / else.",
+                    snippet(idx + 1),
+                    "check",
+                )
+            )
+        if OR_OPERATOR.search(line):
+            findings.append(
+                Finding(
+                    "and-only-condition",
+                    display,
+                    idx + 1,
+                    "`||` in a condition. Rewrite so it reads with && (early returns, a positive helper, "
+                    "or a when) unless the || is the clearest form.",
+                    snippet(idx + 1),
+                    "check",
+                )
+            )
+    for m in FUN_DECL.finditer(text):
+        brace = text.find("{", m.end())
+        eq = text.find("=", m.end())
+        if brace < 0 or (0 <= eq < brace and text[eq + 1 : eq + 2] != "="):
+            continue  # expression body, or no body
+        # the `{` must close the signature: nothing but a return type / where between `)` and `{`
+        end = _match_brace(text, brace)
+        if end < 0:
+            continue
+        body_lines = text.count("\n", brace, end) - 1
+        if FUNCTION_BODY_LINES < body_lines:
+            lineno = line_of(m.start())
+            findings.append(
+                Finding(
+                    "extract-private-functions",
+                    display,
+                    lineno,
+                    f"Function body is {body_lines} lines (> {FUNCTION_BODY_LINES}). "
+                    "Split the steps into private functions named after what they do.",
+                    snippet(lineno),
+                    "check",
+                )
+            )
+    for start in one_per_line_groups(text):
+        lineno = line_of(start)
+        findings.append(
+            Finding(
+                "one-argument-per-line",
+                display,
+                lineno,
+                "2 or more arguments / parameters: put each on its own line.",
+                snippet(lineno),
+            )
+        )
     for m in LAUNCHED_EFFECT.finditer(text):
         close = _match_paren(text, m.end() - 1)
         if close < 0:

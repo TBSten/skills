@@ -52,6 +52,20 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `launched-effect-without-suspend` | Do not use `LaunchedEffect` when nothing in it suspends | script (candidate) |
 | `named-arguments` | Use named arguments by default; when in doubt, name them | review |
 | `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
+| `one-argument-per-line` | With 2 or more arguments / parameters, put one per line | script |
+| `prefer-function-reference` | A lambda that only passes its value on becomes a function reference (`map(::toEntity)`) | script |
+| `less-than-only` | Use only `<` and `<=`, ordered as on a number line | script |
+| `positive-condition` | Avoid negated conditions (`!x`); write them in positive form | script |
+| `no-crashing-collection-api` | Avoid APIs that can crash such as `first()`; use `find { }?.let { }` | script |
+| `duration-literal` | Write time as a Duration literal (`2.seconds`) | script |
+| `no-pair-triple` | Do not pass several values as `Pair` / `Triple` | script |
+| `no-explicit-invoke` | Call a UseCase as `useCase(arg = x)`, without `.invoke()` | script (candidate) |
+| `when-for-closed-types` | Branch on an enum / sealed type with `when`, not `if` | script (candidate) |
+| `and-only-condition` | Shape compound conditions so they read with `&&` | script (candidate) |
+| `take-if-only-for-null` | Use `takeIf` only in place of `if (cond) x else null` | script (candidate) |
+| `extract-private-functions` | Move long steps into `private fun`s; split `onCreate` into `setupXxx()` | script (candidate) |
+| `usecase-fun-interface` | A one-method UseCase is a `fun interface`; its mock is a SAM value | script (candidate) |
+| `operator-plus-minus` | Extensions that can be plus / minus are `operator fun`s | review |
 | `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
 It also covers expression bodies, early returns, comments that only say why, minimal visibility, and dedicated exceptions and KDoc for libraries.
@@ -77,7 +91,7 @@ There are four tags, and the script decides them from the target code.
 - `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
 
 The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
-For example, for the Compose screen used in the evals (2 files), only 14 of the 24 rules are passed on.
+For example, for the Compose screen used in the evals (2 files), only 15 of the 38 rules are passed on.
 
 ## Bundled files
 
