@@ -1,7 +1,10 @@
 {
   "marketplace": {
     "name": "tbsten-skills",
-    "owner": { "name": "TBSten", "url": "https://github.com/TBSten" },
+    "owner": {
+      "name": "TBSten",
+      "url": "https://github.com/TBSten"
+    },
     "description": "TBSten's Claude Code skills, one plugin per group."
   },
   "plugins": [
@@ -46,6 +49,13 @@
       "displayName": "TBSten Testing / Verification",
       "category": "testing",
       "description": "Verification method scoring and in-app feedback mode loops."
+    },
+    {
+      "group": "Agent / Skill 開発",
+      "name": "agent-skill-dev",
+      "displayName": "TBSten Agent / Skill Development",
+      "category": "development",
+      "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps."
     },
     {
       "group": null,

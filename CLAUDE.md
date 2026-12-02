@@ -121,6 +121,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 | 🔵 | Web フロントエンド | Web Frontend |
 | ⚫️ | Git / GitHub | Git / GitHub |
 | 🟡 | テスト・検証 | Testing / Verification |
+| 🟠 | Agent / Skill 開発 | Agent / Skill Development |
 
 - **SSoT**: skill は `SKILL.md` の `metadata.group`、rule / prompt はそれぞれ `rules/<name>.md` / `prompts/<name>.md` の frontmatter `group`。いずれも日本語グループ名で記載する (絵文字は付けない)
 - README.md / README.ja.md の一覧テーブル先頭の Group / グループ列は SSoT のミラー (英語版は上表の英語名で表示)。必ず一致させる

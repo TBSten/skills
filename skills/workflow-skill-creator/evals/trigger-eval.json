@@ -1,0 +1,22 @@
+[
+  {"query": "リリース作業 (差分のコミットを集めて分類して CHANGELOG に追記) を skill にしたい。決まった処理は script にして、判断が要るところだけ agent にさせる形で作って", "should_trigger": true},
+  {"query": "scripts/triage.sh の途中で、issue の本文を読んで bug か question かを LLM に判断させたい。script から Claude Code に質問して答えを JSON で受け取る仕組みを入れて", "should_trigger": true},
+  {"query": "前に作った deploy-check skill、agent が手順を飛ばしたり script を再実行してくれなかったりする。外枠を CLI で握って、判断だけ agent に聞く形に作り直したい", "should_trigger": true},
+  {"query": ".claude/skills/release-flow に SKILL.md だけある。ここに ask-command で agent に聞くワークフロー CLI の雛形を足して", "should_trigger": true},
+  {"query": "bash のワークフロー script から {CLAUDE_DEFAULT} で呼び出し元のセッションを fork して質問させたい。どう組めばいい?", "should_trigger": true},
+  {"query": "移行作業 (テーブル定義を読む→命名を決める→マイグレーションを生成→テスト) を skill にしたい。命名だけ agent に決めさせて、残りは決定的に script でやりたい", "should_trigger": true},
+  {"query": "workflow skill creator で新しい skill を作りたい。PR のラベル付けを自動化するやつ", "should_trigger": true},
+  {"query": "script の途中で agent に判断させる工程が 3 つあるワークフローを skill にしたい。agent の答えの形が崩れたら聞き直す仕組みも欲しい", "should_trigger": true},
+  {"query": "ワークフロー skill の scripts/lib/ask-agent.sh を最新版に更新して、check-workflow-skill で fixture を使った通し実行までやって", "should_trigger": true},
+  {"query": "長いデータ整形の手順を skill にしたい。ファイル列挙と変換は script、どの列をキーにするかの判断だけ LLM に聞く。途中で落ちても再開できるようにしたい", "should_trigger": true},
+  {"query": "PDF をまとめて Markdown に変換する skill を作りたい。全部決まった処理で、判断は要らない", "should_trigger": false},
+  {"query": "この SKILL.md の description を改善して、発火テストを回して", "should_trigger": false},
+  {"query": "GitHub Actions のワークフロー (.github/workflows/ci.yml) に lint の job を足して", "should_trigger": false},
+  {"query": "skills/status-board の SKILL.md をレビューして点数を付けて", "should_trigger": false},
+  {"query": "Claude Code の Stop hook で、テストが通っていないときにターンの終了を止める設定を .claude/settings.json に入れて", "should_trigger": false},
+  {"query": "このリポジトリに新しい skill を追加する PR を作って。中身は Kotlin の命名規則のチェック", "should_trigger": false},
+  {"query": "n8n でワークフローを作って、Slack に来た問い合わせを分類して Notion に入れたい", "should_trigger": false},
+  {"query": "claude -p の --output-format json の結果から result を jq で取り出すワンライナーを教えて", "should_trigger": false},
+  {"query": "Agent SDK で、ツールを呼びながら自律的に issue を処理する Python のエージェントを書いて", "should_trigger": false},
+  {"query": "deploy.sh を読んで、どこで失敗しうるかレビューして", "should_trigger": false}
+]

@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["file", "priority", "reason"],
+  "properties": {
+    "file": { "type": "string", "description": "最初に整理するファイルのパス" },
+    "priority": { "enum": ["high", "medium", "low"] },
+    "reason": { "type": "string", "description": "選んだ理由を 1 文で" }
+  }
+}

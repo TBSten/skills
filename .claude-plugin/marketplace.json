@@ -114,6 +114,21 @@
       ]
     },
     {
+      "name": "agent-skill-dev",
+      "displayName": "TBSten Agent / Skill Development",
+      "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps.",
+      "source": "./",
+      "strict": false,
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills",
+      "skills": [
+        "./skills/workflow-skill-creator"
+      ]
+    },
+    {
       "name": "contribute",
       "displayName": "TBSten Contribute",
       "description": "Skills for contributing new skills / rules / prompts to TBSten/skills via pull requests.",
