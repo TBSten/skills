@@ -44,6 +44,8 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check_style.py --json --diff <BASE> --repo <
 - severity `error` はそのまま違反として扱う。ただしコメント・文字列の解析を誤った明らかな誤検出は外す
 - severity `check` は候補。`style.md` の該当ルールにある「候補を確定するとき」の手順で確かめ、違反のものだけ残す (例: `no-else-on-sealed-when` は主語の型が sealed / enum か、`launched-effect-without-suspend` は中の呼び出しが suspend 関数でないか)
 - `no-std-precondition` は、呼び先がプロジェクトの自前定義 (スコープ内の `require` など) なら外す
+- `files` が 0 なら、対象に Kotlin ファイルが無い。対象の決め方 (パス・BASE) を見直し、それでも 0 ならそう報告して終える
+- `--diff` が git のエラーで止まったら、BASE を `git fetch` してから再実行する。git リポジトリでなければ、変更されたファイルのパスを指定して実行する
 
 ## Step 3: script で見ないルールを読む
 
@@ -70,6 +72,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check_style.py --json --diff <BASE> --repo <
 | 42 | no-unsafe-cast | `this as Foo` が失敗すると ClassCastException になる | `as? Foo ?: throw FooUnsupportedException(...)` |
 ```
 
+- 同じルールの指摘が 1 ファイルに 10 件を超えたら、代表の 3 件だけを表に載せ、残りは行番号の列挙にする
 - 最後に、ルール ID ごとの件数と、script の候補から外したものの数と理由を 1〜2 行で書く
 - 指摘が無ければ「違反なし」と、見た範囲 (ファイル数・差分の BASE) を書く
 - ユーザーが直すことを求めたときだけコードを直す。直したら Step 2 の script をもう一度実行し、`error` が消えたことを確かめる
