@@ -73,7 +73,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
 | `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
 | `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
-| `preview-root` | Write previews as `= PreviewRoot { }`, do not wrap the theme again inside, and expose values to interactive preview with `stringParameter` and friends | script |
+| `preview-root` | Write previews as `= PreviewRoot { }`, do not wrap the theme again inside, and expose values to interactive preview with `stringParameter` and friends | script, review |
 | `named-preview-parameter-provider` | Extend `NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` instead of implementing `PreviewParameterProvider` directly | script (candidate) |
 | `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
 | `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
@@ -111,7 +111,7 @@ There are four tags, and the script decides them from the target code.
 - `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
 
 The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
-For example, for the Compose screen used in the evals (2 files), only 22 of the 56 rules are passed on.
+For example, for the Compose screen used in the evals (2 files), only 23 of the 56 rules are passed on.
 
 ## Bundled files
 
@@ -121,6 +121,7 @@ For example, for the Compose screen used in the evals (2 files), only 22 of the 
 | `references/rules/<rule ID>.md` | One rule, with its tags, detection method and summary in the frontmatter |
 | `scripts/check_style.py` | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
 | `scripts/test_check_style.py` | Tests for the script (`python3 -m unittest`) |
+| `assets/preview/*.kt` | Implementations of `PreviewRoot`, `NamedPreviewParameterProvider` and others. The review suggests copying them when the project lacks them |
 
 ## Known limitations
 

@@ -73,7 +73,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `let-null-check` | null チェックは基本 `if` で書き、`?.let { } ?: run { }` を使わない | script (候補) |
 | `minimal-visibility` | 可視性は本当に必要な分だけに絞る。特に constructor を疑う | script (候補) |
 | `common-composable-params` | 共通 Composable に使われない引数を出さず、レイアウトだけを共通化する | レビュー |
-| `preview-root` | Preview は `= PreviewRoot { }` で包み、中でテーマをもう一度包まない。値は `stringParameter` などで interactive preview から変えられるようにする | script |
+| `preview-root` | Preview は `= PreviewRoot { }` で包み、中でテーマをもう一度包まない。値は `stringParameter` などで interactive preview から変えられるようにする | script・レビュー |
 | `named-preview-parameter-provider` | `PreviewParameterProvider` は直接実装せず、`NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` を継承する | script (候補) |
 | `theme-semantic-grouping` | Theme は定数の寄せ集めにせず、設計上意味のあるまとまりでまとめる | レビュー |
 | `comment-why-only` | コメントには「なぜそうしたか」を書く (回避策・早期 return・普通と違う API・初期化順・何もしない分岐) | レビュー |
@@ -111,7 +111,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、56 ルールのうち 22 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、56 ルールのうち 23 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 
@@ -121,6 +121,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・検出方法・要約を持つ |
 | `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
 | `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
+| `assets/preview/*.kt` | `PreviewRoot`・`NamedPreviewParameterProvider` などの実装。プロジェクトに無いとき、コピーするよう提案する |
 
 ## 既知の制約
 
