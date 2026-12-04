@@ -156,6 +156,10 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "one-argument-per-line"), [6, 7])
 
+    def test_positive_condition_skips_toggle(self):
+        src = "fun a() { expanded = !expanded }\nfun b() { state.on = !state.on }\nfun c() { x = !y }\nfun d() { if (!ok) x = !x }\n"
+        self.assertEqual(self.only(src, "positive-condition"), [3, 4])
+
     def test_named_preview_parameter_provider(self):
         src = (
             "class A : PreviewParameterProvider<Int> {\n    override val values = sequenceOf(1)\n}\n"  # 1
@@ -303,14 +307,15 @@ class CheckStyleTest(unittest.TestCase):
         self.assertEqual(self.only(src, "no-callback-default"), [1, 2])
         self.assertEqual(self.only(src, "empty-lambda-reason"), [3])
 
-    def test_preview_scope(self):
+    def test_preview_root(self):
         src = (
-            "@Preview\n@Composable\nprivate fun A() = PreviewScope {\n    Card()\n}\n"          # ok
+            "@Preview\n@Composable\nprivate fun A() = PreviewRoot {\n    Card()\n}\n"          # ok
             "@PreviewLightDark\n@Composable\nprivate fun B() {\n    Card()\n}\n"               # 8
-            "@Preview\n@Composable\nprivate fun C() = PreviewScope {\n    AppTheme {\n        Card()\n    }\n}\n"  # 14
+            "@Preview\n@Composable\nprivate fun C() = PreviewRoot {\n    AppTheme {\n        Card()\n    }\n}\n"  # 14
             "@Preview\nannotation class MyPreviews\n"                                             # ok
+            "@Preview\n@Composable\nprivate fun D(\n    @PreviewParameter(P::class) p: Param,\n) = MyButtonPreviewTemplate(\n    parameter = p,\n)\n"  # ok
         )
-        self.assertEqual(self.only(src, "preview-scope"), [8, 14])
+        self.assertEqual(self.only(src, "preview-root"), [8, 14])
 
     def test_ja_ascii_space(self):
         src = (

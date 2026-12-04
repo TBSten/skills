@@ -73,7 +73,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
 | `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
 | `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
-| `preview-scope` | Write previews as `= PreviewScope { }` and do not wrap the theme again inside | script |
+| `preview-root` | Write previews as `= PreviewRoot { }`, do not wrap the theme again inside, and expose values to interactive preview with `stringParameter` and friends | script |
 | `named-preview-parameter-provider` | Extend `NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` instead of implementing `PreviewParameterProvider` directly | script (candidate) |
 | `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
 | `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |

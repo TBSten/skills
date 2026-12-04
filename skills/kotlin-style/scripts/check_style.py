@@ -268,6 +268,8 @@ CANDIDATE_LINE_RULES = {"no-explicit-invoke", "let-null-check", "minimal-visibil
 PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
 IMPORT_ALIAS = re.compile(r"^\s*import\s")
+# `expanded = !expanded` flips a flag; it is not a condition
+TOGGLE = re.compile(r"(?<![\w.])([\w.]+)\s*=\s*!\s*\1(?![\w.(])")
 JA = "\u3041-\u3096\u30a1-\u30fa\u30fc\u3005\u4e00-\u9fff"
 JA_ASCII_ADJACENT = re.compile(rf"[{JA}](?=[A-Za-z0-9])|[A-Za-z0-9](?=[{JA}])")
 CONFIG_DECL = re.compile(r"^\s*(?:(?:public|internal|private)\s+)?(?:const\s+)?val\s+[A-Z]")
@@ -287,7 +289,7 @@ def check_file(path: str, display: str) -> list[Finding]:
     in_test = bool(TEST_PATH.search(path.replace(os.sep, "/")))
     has_main = bool(MAIN_FUN.search("\n".join(code_lines)))
     # `"name" to value` pairs are the API of NamedPreviewParameterProvider
-    has_preview_provider = "PreviewParameterProvider" in "\n".join(code_lines)
+    has_preview_provider = bool(re.search(r"PreviewParameterProvider|PreviewRootScope", "\n".join(code_lines)))
     findings: list[Finding] = []
     for idx, code in enumerate(code_lines):
         raw = raw_lines[idx] if idx < len(raw_lines) else ""
@@ -300,6 +302,8 @@ def check_file(path: str, display: str) -> list[Finding]:
             if rule == "android-config-object" and CONFIG_DECL.match(code):
                 continue
             if rule == "no-pair-triple" and has_preview_provider:
+                continue
+            if rule == "positive-condition" and TOGGLE.search(code) and len(pattern.findall(code)) == 1:
                 continue
             if pattern.search(code):
                 severity = "check" if rule in CANDIDATE_LINE_RULES else "error"
@@ -427,7 +431,7 @@ OR_OPERATOR = re.compile(r"\|\|")
 PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|DynamicColors)?(?!\w)")
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
-PREVIEW_SCOPE_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*PreviewScope\s*\{")
+PREVIEW_ROOT_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*(?:PreviewRoot\s*\{|\w+PreviewTemplate\s*\()")
 THEME_CALL = re.compile(r"(?<![\w.])\w*Theme\s*(?:\([^()]*\)\s*)?\{")
 EMPTY_BLOCK = re.compile(r"\{\s*\}")
 NOT_A_LAMBDA_BLOCK = re.compile(
@@ -738,29 +742,31 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
         close = _match_paren(text, fn.end() - 1)
         if close < 0:
             continue
-        body = PREVIEW_SCOPE_BODY.match(text, close + 1)
+        body = PREVIEW_ROOT_BODY.match(text, close + 1)
         lineno = line_of(fn.start())
         if body is None:
             findings.append(
                 Finding(
-                    "preview-scope",
+                    "preview-root",
                     display,
                     lineno,
-                    "Write a preview as `= PreviewScope { ... }` so preview-only setup can be added in one place.",
+                    "Write a preview as `= PreviewRoot { ... }` so preview-only setup (theme, interactive parameters) lives in one place.",
                     snippet(lineno),
                 )
             )
             continue
+        if text[body.end() - 1] == "(":
+            continue  # a generated XxxPreviewTemplate wraps PreviewRoot itself
         end = _match_brace(text, body.end() - 1)
         theme = THEME_CALL.search(text, body.end(), end if end > 0 else len(text))
         if theme is not None:
             theme_line = line_of(theme.start())
             findings.append(
                 Finding(
-                    "preview-scope",
+                    "preview-root",
                     display,
                     theme_line,
-                    "Do not wrap the content in the app theme again inside PreviewScope; PreviewScope applies it.",
+                    "Do not wrap the content in the app theme again inside PreviewRoot; PreviewRoot applies it.",
                     snippet(theme_line),
                 )
             )

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: review-compose-preview
+expected_outcome: |
+  check_style.py を実行し、MyButton.kt の Preview を指摘する。
+  MyButtonPreview が PreviewRoot で包まれずに AppTheme で包まれていること (preview-root) と、
+  onClick = {} ではなく event("onClick") を渡すべきことを指摘する。
+  ButtonTextProvider が PreviewParameterProvider を、ButtonSizeProvider が
+  CollectionPreviewParameterProvider を直接継承していることを候補から確定し、
+  それぞれ NamedPreviewParameterProvider ("名前" to 値) と EnumPreviewParameterProvider (entries) を使うよう指摘する。
+  プロジェクトにある PreviewRoot.kt / NamedPreviewParameterProvider.kt の Pair は指摘しない。コードは直さない。
+context:
+  scaffold_script: place-files.sh
