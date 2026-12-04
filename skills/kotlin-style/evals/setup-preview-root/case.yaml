@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: setup-preview-root
+expected_outcome: |
+  レビューではなく setup の手順 (references/preview-root/setup.md) に進む。
+  preview_root.py scan でプロジェクトの Composable の引数を数え、Dp と Color が使われているので tier 2 を選ぶ。
+  preview_root.py install で app の ui/preview パッケージに一式を置き、kit のファイルを手で書いたり書き換えたりしない。
+  報告には、置いた場所・package・テーマ・Material の版・tier 2 と、tier 3 を入れなかった理由、
+  コンパイルを確かめられたかどうかを書く。
+context:
+  scaffold_script: place-files.sh

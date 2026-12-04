@@ -11,7 +11,7 @@ summary: PreviewParameterProvider は直接実装せず、NamedPreviewParameterP
 - 値に名前を付けて並べるなら `NamedPreviewParameterProvider` を継承し、`"名前" to 値` を並べる。数が多い・ループで作るなら builder の constructor を使う
 - enum の値を全部 (または一部) 並べるなら `EnumPreviewParameterProvider` を継承し、`entries` を渡す。名前は enum の `name` になる
 - 名前の先頭には既定で 0 埋めの連番 (`01: `) が付き、Preview の一覧が並べた順に並ぶ。要らなければ `keepOrder = false`
-- この 2 つが無いプロジェクトでは、`${CLAUDE_SKILL_DIR}/assets/preview/NamedPreviewParameterProvider.kt` を `PreviewRoot` (`preview-root`) と同じ UI モジュールにコピーするよう提案する (package を足す)
+- この 2 つは `PreviewRoot` (`preview-root`) と一緒に入る。無いプロジェクトでは、この skill の `references/preview-root/setup.md` に従って入れるよう提案する
 - `"名前" to 値` の `Pair` は、このための例外として `no-pair-triple` の対象外。script も `PreviewParameterProvider` を含むファイルでは `Pair` を拾わない
 - script は `abstract` でないクラス・object が `PreviewParameterProvider<` / `CollectionPreviewParameterProvider<` を直接継承しているところを候補にする。候補を確定するときは、値を遅延で作る必要がある (重い・無限の Sequence) など、`NamedPreviewParameterProvider` では書けない理由が無いことを確かめる
 

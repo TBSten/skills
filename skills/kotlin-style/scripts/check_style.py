@@ -277,6 +277,11 @@ MAIN_FUN = re.compile(r"(?<![\w.])fun\s+main\s*\(")
 LET_ELSE_RUN = re.compile(r"\?\.let\s*(\{|\()")
 
 
+# A property holding a lambda is not a parameter with a default. A constructor property ends with `,` or `)`.
+PROPERTY_DECL = re.compile(r"^\s*(?:(?:private|internal|public|protected|override)\s+)*va[lr]\s+\w+\s*:.*[^,)\s]\s*$")
+PREVIEW_PAIR_API = re.compile(r"Preview(?:ParameterProvider|RootScope|ParameterFactory|ChoiceEditor)")
+
+
 def check_file(path: str, display: str) -> list[Finding]:
     try:
         with open(path, encoding="utf-8") as f:
@@ -288,8 +293,8 @@ def check_file(path: str, display: str) -> list[Finding]:
     code_lines = sanitize(source)
     in_test = bool(TEST_PATH.search(path.replace(os.sep, "/")))
     has_main = bool(MAIN_FUN.search("\n".join(code_lines)))
-    # `"name" to value` pairs are the API of NamedPreviewParameterProvider
-    has_preview_provider = bool(re.search(r"PreviewParameterProvider|PreviewRootScope", "\n".join(code_lines)))
+    # `"name" to value` pairs are the API of NamedPreviewParameterProvider and of the hints of PreviewRoot
+    has_preview_provider = bool(PREVIEW_PAIR_API.search("\n".join(code_lines)))
     findings: list[Finding] = []
     for idx, code in enumerate(code_lines):
         raw = raw_lines[idx] if idx < len(raw_lines) else ""
@@ -302,6 +307,8 @@ def check_file(path: str, display: str) -> list[Finding]:
             if rule == "android-config-object" and CONFIG_DECL.match(code):
                 continue
             if rule == "no-pair-triple" and has_preview_provider:
+                continue
+            if rule == "no-callback-default" and PROPERTY_DECL.match(code):
                 continue
             if rule == "positive-condition" and TOGGLE.search(code) and len(pattern.findall(code)) == 1:
                 continue

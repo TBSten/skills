@@ -1,0 +1,59 @@
+{
+  "tiers": [
+    {
+      "tier": 0,
+      "title": "必ず入る",
+      "summary": "PreviewRoot 本体、parameterFactory、choiceParameter、event / valueEvent、著名な CompositionLocal の control、NamedPreviewParameterProvider"
+    },
+    {
+      "tier": 1,
+      "title": "基本の型",
+      "summary": "Kotlin の基本の型と enum・List"
+    },
+    {
+      "tier": 2,
+      "title": "Compose の値",
+      "summary": "Dp・Color・slot・Shape など、Composable の見た目を決める引数"
+    },
+    {
+      "tier": 3,
+      "title": "レイアウトなど",
+      "summary": "Alignment・Arrangement・Painter・Duration など、たまに出てくる引数"
+    }
+  ],
+  "kinds": [
+    {"name": "event", "tier": 0, "types": ["() -> Unit"]},
+    {"name": "valueEvent", "tier": 0, "types": ["(T) -> Unit"]},
+    {"name": "logEvent", "tier": 0, "types": ["callback"]},
+    {"name": "choiceParameter", "tier": 0, "types": []},
+    {"name": "choiceParameterState", "tier": 0, "types": []},
+    {"name": "stringParameter", "tier": 1, "types": ["String"]},
+    {"name": "booleanParameter", "tier": 1, "types": ["Boolean"]},
+    {"name": "intParameter", "tier": 1, "types": ["Int"]},
+    {"name": "longParameter", "tier": 1, "types": ["Long"]},
+    {"name": "floatParameter", "tier": 1, "types": ["Float"]},
+    {"name": "doubleParameter", "tier": 1, "types": ["Double"]},
+    {"name": "enumParameter", "tier": 1, "types": ["enum"]},
+    {"name": "enumParameterState", "tier": 1, "types": []},
+    {"name": "listParameter", "tier": 1, "types": ["List"]},
+    {"name": "dpParameter", "tier": 2, "types": ["Dp"]},
+    {"name": "spParameter", "tier": 2, "types": ["TextUnit"]},
+    {"name": "colorParameter", "tier": 2, "types": ["Color"]},
+    {"name": "slotParameter", "tier": 2, "types": ["@Composable () -> Unit"]},
+    {"name": "shapeParameter", "tier": 2, "types": ["Shape"]},
+    {"name": "textStyleParameter", "tier": 2, "types": ["TextStyle"]},
+    {"name": "paddingParameter", "tier": 2, "types": ["PaddingValues"]},
+    {"name": "modifierParameter", "tier": 2, "types": ["Modifier"], "everywhere": true},
+    {"name": "alignmentParameter", "tier": 3, "types": ["Alignment"]},
+    {"name": "horizontalAlignmentParameter", "tier": 3, "types": ["Alignment.Horizontal"]},
+    {"name": "verticalAlignmentParameter", "tier": 3, "types": ["Alignment.Vertical"]},
+    {"name": "horizontalArrangementParameter", "tier": 3, "types": ["Arrangement.Horizontal"]},
+    {"name": "verticalArrangementParameter", "tier": 3, "types": ["Arrangement.Vertical"]},
+    {"name": "textAlignParameter", "tier": 3, "types": ["TextAlign"]},
+    {"name": "fontWeightParameter", "tier": 3, "types": ["FontWeight"]},
+    {"name": "contentScaleParameter", "tier": 3, "types": ["ContentScale"]},
+    {"name": "painterParameter", "tier": 3, "types": ["Painter"]},
+    {"name": "durationParameter", "tier": 3, "types": ["Duration"]},
+    {"name": "dpSizeParameter", "tier": 3, "types": ["DpSize"]}
+  ]
+}

@@ -6,9 +6,13 @@ description: >
   suspend しない LaunchedEffect を使わない、kotest FreeSpec など) で Kotlin / Compose のコードをレビューする。
   機械で決まる違反は同梱 script が検出し、型や意図の判断が要るものは、対象のコードに効くルールだけを script が選んで出し、それを基準に読んで指摘する。
   差分 (PR・ブランチ・未コミット) か指定したファイルを対象にし、指摘にはルール ID を付ける。
+  Compose の Preview を interactive preview から操作できるようにする PreviewRoot 一式 (stringParameter などの種別・density や RTL の切り替え) を
+  プロジェクトに入れる setup も行う。入れる種別は、プロジェクトの Composable の引数を script が数えて決める。
   Use when requested: "Kotlin のスタイルをレビューして", "てべすてん流でレビュー", "kotlin style review",
   "この Kotlin コードの書き方を見て", "スタイル違反を探して", "Kotlin の書き方をチェック",
-  "コーディング規約に沿っているか見て", "Compose のコードをレビュー".
+  "コーディング規約に沿っているか見て", "Compose のコードをレビュー",
+  "PreviewRoot を入れて", "PreviewRoot をセットアップ", "Preview をパネルから操作できるようにして",
+  "xxxParameter を足して", "PreviewRoot を更新して".
 metadata:
   status: WIP
   group: Kotlin / Android アプリ開発
@@ -16,7 +20,18 @@ metadata:
 
 # kotlin-style
 
-てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする。基準は `${CLAUDE_SKILL_DIR}/references/rules/` に 1 ファイル 1 ルールで置いてあり、ファイル名がルール ID になっている。全部を読まず、Step 2 の script が選んだものだけを読む。
+てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする。Preview を操作できるようにする `PreviewRoot` 一式をプロジェクトに入れる setup も行う。
+
+頼まれたことで、読むものが変わる。該当する行のものだけを読み、他の行のファイルは読まない。
+
+| 頼まれたこと | 読むもの |
+|---|---|
+| コードのレビュー (指定が無ければこれ) | この下の Step 1〜4 |
+| `PreviewRoot` を入れる・種別の tier を足す・同梱の一式の更新を取り込む | `${CLAUDE_SKILL_DIR}/references/preview-root/setup.md` |
+| 種別 (`xxxParameter`) や Environment の control を足す | `${CLAUDE_SKILL_DIR}/references/preview-root/add-parameter.md` |
+| 同じ形の Preview を自動生成したい | `${CLAUDE_SKILL_DIR}/references/preview-root/generate-proposal.md` |
+
+レビューの基準は `${CLAUDE_SKILL_DIR}/references/rules/` に 1 ファイル 1 ルールで置いてあり、ファイル名がルール ID になっている。全部を読まず、Step 2 の script が選んだものだけを読む。
 
 ## Step 1: 対象を決める
 

@@ -4,6 +4,7 @@
 
 てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする Claude Code スキル。
 機械で決まる違反は同梱の Python script が検出し、型や意図の判断が要るものは AI がスタイルの基準を読んで指摘する。
+Compose の Preview を操作できるようにする `PreviewRoot` 一式を、プロジェクトに入れることもできる。
 
 ## インストール
 
@@ -21,6 +22,10 @@ gh skill install tbsten/skills kotlin-style
 
 ```text
 ui/home/ 以下の Kotlin の書き方をチェックして
+```
+
+```text
+このプロジェクトに PreviewRoot を入れて
 ```
 
 対象を指定しなければ、未コミットの変更か、ベースブランチとの差分をレビューする。差分をレビューするときは、足した・変えた行だけを指摘する。
@@ -93,6 +98,65 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
 たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
 
+## `PreviewRoot`
+
+Compose の Preview を、interactive preview の画面から操作できるようにする部品一式である。
+Preview を `= PreviewRoot { }` で包み、引数を `stringParameter` などで渡すと、Preview の下に操作パネルが出る。
+パネルで値を変えると、その場で Composable が描き直される。静的な Preview は `default` の値で描かれる。
+
+```kotlin
+@Preview
+@Composable
+private fun MyButtonPreview() = PreviewRoot {
+    MyButton(
+        text = stringParameter(
+            default = "Click me",
+            hints = listOf("Emoji" to "🎉🎉🎉"),
+        ),
+        enabled = booleanParameter(name = "enabled"),
+        badge = stringParameter.nullable(name = "badge"),
+        onClick = event(name = "onClick"),
+    )
+}
+```
+
+| やりたいこと | 書き方 |
+|---|---|
+| 値を変える | `stringParameter(default = ...)`・`intParameter(default = 3, range = 0..5)` など |
+| 崩れやすい値をすぐ試す | `hints = listOf("名前" to 値)` |
+| null を取りうる引数に渡す | `stringParameter.nullable(...)` |
+| 値と `onValueChange` の組に渡す | `stringParameter.state(...)` |
+| 見せ方を選ぶ | 数値は `.slider` / `.field` / `.stepper`、候補は `.row` / `.dropdown` / `.radio` |
+| コールバックが呼ばれたことを見る | `event(name = "onClick")`・`valueEvent<String>(name = "onValueChange")` |
+| 種別が無い型に渡す | `choiceParameter(default = ..., hints = ...)`・`enumParameter(default = ...)` |
+
+density・fontScale・RTL・背景色・文字色などは、何も書かなくてもパネルの Environment から切り替えられる。Android ではダークテーマも切り替えられる。
+
+### 入れ方
+
+```text
+このプロジェクトに PreviewRoot を入れて
+```
+
+`xxxParameter` (種別) は tier に分かれている。
+`scripts/preview_root.py scan` がプロジェクトの Composable の引数の型を数え、使われている型がある tier までを勧める。
+
+| tier | 渡せる型 |
+|---|---|
+| 0 (必ず入る) | `PreviewRoot` 本体、コールバック (`event` / `valueEvent`)、`choiceParameter`、Environment、`NamedPreviewParameterProvider` |
+| 1 | String・Boolean・Int・Long・Float・Double・enum・List |
+| 2 | Dp・TextUnit・Color・slot (`@Composable () -> Unit`)・Shape・TextStyle・PaddingValues・Modifier |
+| 3 | Alignment・Arrangement・TextAlign・FontWeight・ContentScale・Painter・Duration・DpSize |
+
+`scripts/preview_root.py install` が、package の宣言とプロジェクトのテーマの呼び出しを差し込んでファイルを置く。
+パネルは、Material 2 と Material 3 のうちプロジェクトが使っている方で作る。
+
+- tier を上げてもう一度実行すると、足りない種別だけが足される
+- プロジェクトで編集したファイルは上書きしない
+- プロジェクト独自の型の種別や、プロジェクトの CompositionLocal の切り替えも足せる
+
+同梱の一式は、CI が Compose Multiplatform (desktop) と Android (Robolectric) の両方で UI テストを回して確かめている。
+
 ## コンテキストを節約する仕組み
 
 レビューする AI は、ルールを全部は読まない。script が対象のコードを見て、効くルールだけを選んで本文を出す。
@@ -117,14 +181,22 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 
 | ファイル | 役割 |
 |---|---|
-| `SKILL.md` | レビューの手順 |
+| `SKILL.md` | レビューの手順と、`PreviewRoot` の setup への入口 |
 | `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・検出方法・要約を持つ |
 | `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
 | `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
-| `assets/preview/*.kt` | `PreviewRoot`・`NamedPreviewParameterProvider` などの実装。プロジェクトに無いとき、コピーするよう提案する |
+| `references/preview-root/setup.md` | `PreviewRoot` をプロジェクトに入れる手順 |
+| `references/preview-root/add-parameter.md` | 種別と Environment の足し方 |
+| `references/preview-root/generate-proposal.md` | 同じ形の Preview を自動生成する案 |
+| `scripts/preview_root.py` | 入れる tier を勧め (`scan`)、一式をプロジェクトに置く (`install`) |
+| `scripts/test_preview_root.py` | 上の script のテスト |
+| `assets/preview-root/manifest.json` | tier と種別、種別が受け持つ型の一覧 |
+| `assets/preview-root/kotlin/` | `PreviewRoot` 一式の Kotlin ファイル。本体・tier ごとの種別・Material 2 / 3 用・Android 用に分かれている |
 
 ## 既知の制約
 
 - script は正規表現で読むので、型は分からない。型が要るルールは候補として出し、AI が確かめる
 - `launched-effect-without-suspend` は、既知の suspend 関数の名前で判断する。プロジェクト独自の suspend 関数だけを呼ぶ `LaunchedEffect` も候補に出る
 - プロジェクトの CLAUDE.md や `.claude/rules/` と食い違うときは、プロジェクトの規約を優先する
+- `preview_root.py scan` も正規表現で引数の型を読む。typealias や別名 import の型は「種別が無い型」に数える
+- `PreviewRoot` のダークテーマの切り替えは Android だけにある。ほかの環境では、テーマが読むシステムの設定を差し替える公開 API が無い

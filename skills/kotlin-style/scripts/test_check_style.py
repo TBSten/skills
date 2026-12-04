@@ -303,8 +303,11 @@ class CheckStyleTest(unittest.TestCase):
             "fun B(onLong: (() -> Unit)? = null) = 1\n"                 # 2
             "fun C(block: Scope.() -> Unit = {}) = 1\n"                 # DSL: ok (empty lambda instead)
             "fun D(map: Map<String, Int> = emptyMap()) = 1\n"           # ok
+            "private val Empty: () -> Unit = { /* the empty state of a slot */ }\n"  # a property, not a parameter: ok
+            "class E(\n    val onClick: () -> Unit = {},\n)\n"           # 7
+            "class F(val onClick: () -> Unit = {})\n"                   # 9
         )
-        self.assertEqual(self.only(src, "no-callback-default"), [1, 2])
+        self.assertEqual(self.only(src, "no-callback-default"), [1, 2, 7, 9])
         self.assertEqual(self.only(src, "empty-lambda-reason"), [3])
 
     def test_preview_root(self):
