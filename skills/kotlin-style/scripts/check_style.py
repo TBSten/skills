@@ -23,6 +23,8 @@ PATH may be a file or a directory (searched for *.kt / *.kts).
 --library adds the library tag even when no build file with explicitApi() is found.
 --show-rules prints the bodies of those rules instead of their paths (one call, no extra reads).
 --list-rules prints every rule (id, tags, detect, summary) and exits.
+A `SETUP kotlin-style: due=N (...)` line before the last line means the project was never given a setup
+report (or the skill changed since) and lacks things the style expects; see setup_report.py.
 Exit code: 0 when the check ran (with or without findings), 2 on usage errors.
 """
 from __future__ import annotations
@@ -268,11 +270,18 @@ CANDIDATE_LINE_RULES = {"no-explicit-invoke", "let-null-check", "minimal-visibil
 PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')
 IMPORT_ALIAS = re.compile(r"^\s*import\s")
+# `expanded = !expanded` flips a flag; it is not a condition
+TOGGLE = re.compile(r"(?<![\w.])([\w.]+)\s*=\s*!\s*\1(?![\w.(])")
 JA = "\u3041-\u3096\u30a1-\u30fa\u30fc\u3005\u4e00-\u9fff"
 JA_ASCII_ADJACENT = re.compile(rf"[{JA}](?=[A-Za-z0-9])|[A-Za-z0-9](?=[{JA}])")
 CONFIG_DECL = re.compile(r"^\s*(?:(?:public|internal|private)\s+)?(?:const\s+)?val\s+[A-Z]")
 MAIN_FUN = re.compile(r"(?<![\w.])fun\s+main\s*\(")
 LET_ELSE_RUN = re.compile(r"\?\.let\s*(\{|\()")
+
+
+# A property holding a lambda is not a parameter with a default. A constructor property ends with `,` or `)`.
+PROPERTY_DECL = re.compile(r"^\s*(?:(?:private|internal|public|protected|override)\s+)*va[lr]\s+\w+\s*:.*[^,)\s]\s*$")
+PREVIEW_PAIR_API = re.compile(r"Preview(?:ParameterProvider|RootScope|ParameterFactory|ChoiceEditor)")
 
 
 def check_file(path: str, display: str) -> list[Finding]:
@@ -286,6 +295,8 @@ def check_file(path: str, display: str) -> list[Finding]:
     code_lines = sanitize(source)
     in_test = bool(TEST_PATH.search(path.replace(os.sep, "/")))
     has_main = bool(MAIN_FUN.search("\n".join(code_lines)))
+    # `"name" to value` pairs are the API of NamedPreviewParameterProvider and of the hints of PreviewRoot
+    has_preview_provider = bool(PREVIEW_PAIR_API.search("\n".join(code_lines)))
     findings: list[Finding] = []
     for idx, code in enumerate(code_lines):
         raw = raw_lines[idx] if idx < len(raw_lines) else ""
@@ -296,6 +307,12 @@ def check_file(path: str, display: str) -> list[Finding]:
             if rule == "no-crashing-collection-api" and in_test:
                 continue
             if rule == "android-config-object" and CONFIG_DECL.match(code):
+                continue
+            if rule == "no-pair-triple" and has_preview_provider:
+                continue
+            if rule == "no-callback-default" and PROPERTY_DECL.match(code):
+                continue
+            if rule == "positive-condition" and TOGGLE.search(code) and len(pattern.findall(code)) == 1:
                 continue
             if pattern.search(code):
                 severity = "check" if rule in CANDIDATE_LINE_RULES else "error"
@@ -422,7 +439,8 @@ USECASE_MOCK_CLASS = re.compile(r"(?<![\w])(?:class|object)\s+(?:\w+\s*)?:\s*\w*
 OR_OPERATOR = re.compile(r"\|\|")
 PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|DynamicColors)?(?!\w)")
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
-PREVIEW_SCOPE_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*PreviewScope\s*\{")
+PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
+PREVIEW_ROOT_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*(?:PreviewRoot\s*\{|\w+PreviewTemplate\s*\()")
 THEME_CALL = re.compile(r"(?<![\w.])\w*Theme\s*(?:\([^()]*\)\s*)?\{")
 EMPTY_BLOCK = re.compile(r"\{\s*\}")
 NOT_A_LAMBDA_BLOCK = re.compile(
@@ -434,6 +452,22 @@ NOOP_COMMENT = re.compile(
     re.I,
 )
 NOT_A_CALL = {"if", "when", "for", "while", "catch", "return", "throw", "in", "is", "as", "val", "var", "else"}
+
+
+def _match_type_args(text: str, i: int) -> int:
+    """Offset of the `>` closing type arguments opened at `<`, or -1 when it does not look like them."""
+    depth = 0
+    for j in range(i, min(len(text), i + 300)):
+        ch = text[j]
+        if ch == "<":
+            depth += 1
+        elif ch == ">" and text[j - 1] != "-":
+            depth -= 1
+            if depth == 0:
+                return j
+        elif not (ch.isalnum() or ch in "_ ,.?*()-:@"):
+            return -1
+    return -1
 
 
 def one_per_line_groups(text: str) -> list[int]:
@@ -455,6 +489,11 @@ def one_per_line_groups(text: str) -> list[int]:
             word = text[k + 1 : j + 1]
             is_target = (bool(word) and word not in NOT_A_CALL and not word[0].isdigit()) or (j >= 0 and text[j] == ">")
             stack.append([i, is_target, 1, False, 0])
+        elif c == "<" and stack and i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_"):
+            # type arguments such as `Pair<String, T>`: their commas do not separate entries
+            close = _match_type_args(text, i)
+            if close > 0:
+                i = close
         elif c in "{[":
             if stack:
                 stack[-1][4] += 1
@@ -668,6 +707,26 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
+    for m in PREVIEW_PROVIDER_SUPER.finditer(text):
+        decl = max(text.rfind("class ", 0, m.start()), text.rfind("object ", 0, m.start()))
+        if decl < 0 or re.search(r"(?<![\w.])abstract\s+$", text[text.rfind("\n", 0, decl) + 1 : decl]):
+            continue
+        header = text[decl : m.start()]
+        # a supertype of this declaration: not a parameter type, not inside a body
+        if "{" in header or "}" in header or "=" in header or header.count("(") != header.count(")"):
+            continue
+        lineno = line_of(decl)
+        findings.append(
+            Finding(
+                "named-preview-parameter-provider",
+                display,
+                lineno,
+                "PreviewParameterProvider implemented directly. Extend NamedPreviewParameterProvider "
+                "(\"name\" to value) or NamedCollectionPreviewParameterProvider (any Iterable) so each preview gets a name.",
+                snippet(lineno),
+                "check",
+            )
+        )
     for m in LET_ELSE_RUN.finditer(text):
         open_idx = m.end() - 1
         end = _match_brace(text, open_idx) if text[open_idx] == "{" else _match_paren(text, open_idx)
@@ -692,29 +751,31 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
         close = _match_paren(text, fn.end() - 1)
         if close < 0:
             continue
-        body = PREVIEW_SCOPE_BODY.match(text, close + 1)
+        body = PREVIEW_ROOT_BODY.match(text, close + 1)
         lineno = line_of(fn.start())
         if body is None:
             findings.append(
                 Finding(
-                    "preview-scope",
+                    "preview-root",
                     display,
                     lineno,
-                    "Write a preview as `= PreviewScope { ... }` so preview-only setup can be added in one place.",
+                    "Write a preview as `= PreviewRoot { ... }` so preview-only setup (theme, interactive parameters) lives in one place.",
                     snippet(lineno),
                 )
             )
             continue
+        if text[body.end() - 1] == "(":
+            continue  # a generated XxxPreviewTemplate wraps PreviewRoot itself
         end = _match_brace(text, body.end() - 1)
         theme = THEME_CALL.search(text, body.end(), end if end > 0 else len(text))
         if theme is not None:
             theme_line = line_of(theme.start())
             findings.append(
                 Finding(
-                    "preview-scope",
+                    "preview-root",
                     display,
                     theme_line,
-                    "Do not wrap the content in the app theme again inside PreviewScope; PreviewScope applies it.",
+                    "Do not wrap the content in the app theme again inside PreviewRoot; PreviewRoot applies it.",
                     snippet(theme_line),
                 )
             )
@@ -887,6 +948,24 @@ def warnings_as_errors_findings(paths: list[str]) -> list[Finding]:
                 )
             )
     return findings
+
+
+def setup_notices(paths: list[str]) -> list[str]:
+    """`SETUP ...` lines for the projects of `paths` whose setup report is due (see setup_report.py notice)."""
+    # Imported here: setup_report imports this module
+    import setup_report
+
+    lines = []
+    roots = {r for r in (_gradle_root(os.path.dirname(os.path.abspath(p))) for p in paths) if r}
+    for root in sorted(roots):
+        try:
+            line = setup_report.notice_line(root)
+        except Exception as e:  # noqa: BLE001 - a broken notice must not take the review down with it
+            print(f"WARN setup notice skipped for {root}: {e}", file=sys.stderr)
+            continue
+        if line:
+            lines.append(f"{line} project={root}")
+    return lines
 
 
 def rules_to_read(rules: list[dict], tags: list[str], findings: list[Finding]) -> list[str]:
@@ -1081,6 +1160,8 @@ def main(argv: list[str]) -> int:
                 print(f"\n<!-- {os.path.relpath(path, os.path.join(RULES_DIR, '..', '..'))} -->\n{body.rstrip()}")
             else:
                 print(f"READ {path}")
+        for line in setup_notices(checked):
+            print(line)
         print(f"OK kotlin-style-check: files={files} findings={len(findings)} tags={','.join(tags)} read={len(read)}")
     return 0
 
