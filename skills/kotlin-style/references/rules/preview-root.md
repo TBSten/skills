@@ -16,7 +16,7 @@ summary: Preview は = PreviewRoot { } で包み、中でテーマを包まな�
   - コールバックは `event("onClick")`、値を受け取るものは `valueEvent<String>("onValueChange")`。呼ばれたことがパネルに出る。`{}` を渡さない
   - 静的な Preview では既定値で描かれる。パネルは Preview の下に畳んで出し、押すと開く
 - 値の組み合わせを一覧で並べたいなら `@PreviewParameter` と `NamedPreviewParameterProvider` を使う (`named-preview-parameter-provider`)。1 つの Preview の中で触って確かめたい値は `stringParameter` などにする
-- `PreviewRoot` が無いプロジェクトでは、`${CLAUDE_SKILL_DIR}/assets/preview/PreviewRoot.kt` をプロジェクトの UI モジュールにコピーするよう提案する。コピーしたら package を足し、`AppTheme` をプロジェクトのテーマに置き換える。`PreviewScope` など別名のものが既にあれば、`PreviewRoot` に改名して `PreviewRootScope` の機能を足す
+- `PreviewRoot` が無いプロジェクトでは、`${CLAUDE_SKILL_DIR}/assets/preview/` の `PreviewRoot.kt`・`PreviewRootScope.kt`・`PreviewControl.kt`・`PreviewControlPanel.kt` をプロジェクトの UI モジュールにコピーするよう提案する。コピーしたら package を足し、`PreviewRoot.kt` の `AppTheme` をプロジェクトのテーマに置き換える。`PreviewScope` など別名のものが既にあれば、`PreviewRoot` に改名して `PreviewRootScope` の機能を足す
 - 同じ形の Preview (Composable を呼んで、引数ごとに `stringParameter` を並べるだけ) がいくつも並んでいたら、KSP などで自動生成する案を提案してよい。提案に留め、プロセッサは勝手に作らない。提案する形は次のとおり
   - Composable に `@GeneratePreviewTemplate` を付けると、`XxxPreviewTemplate` (引数ごとに `stringParameter` などを既定で並べた Preview 本体)・`XxxPreviewParameter`・`XxxPreviewParameterProvider` が生成される
   - `XxxPreviewTemplate` は中で `PreviewRoot` を使う。Preview 側は `@PreviewParameter(XxxPreviewParameterProvider::class)` で受け取り、`= XxxPreviewTemplate(parameter = parameter, text = { stringParameter(...) })` のように、必要な引数だけを `PreviewRootScope` のラムダで上書きする
