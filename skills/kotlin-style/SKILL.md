@@ -10,7 +10,7 @@ description: >
   "この Kotlin コードの書き方を見て", "スタイル違反を探して", "Kotlin の書き方をチェック",
   "コーディング規約に沿っているか見て", "Compose のコードをレビュー".
 metadata:
-  status: Experimental
+  status: WIP
   group: Kotlin / Android アプリ開発
 ---
 

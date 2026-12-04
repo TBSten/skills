@@ -246,7 +246,7 @@ gh skill install tbsten/skills kotlin-style
 ```
 
 </td>
-<td>🧪 Experimental</td>
+<td>🌱 WIP</td>
 <td>てべすてん流 Kotlin スタイル (as・!!・require 禁止、名前付き引数など) でコードをレビュー</td>
 </tr>
 <tr>
