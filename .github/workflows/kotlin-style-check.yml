@@ -54,7 +54,7 @@ jobs:
 
       - name: desktop と Android で UI テスト (Material ${{ matrix.material }})
         working-directory: scripts/kotlin-style/preview-root-check
-        run: ./gradlew :desktop:test :android:testDebugUnitTest -Pmaterial=${{ matrix.material }} --stacktrace
+        run: ./gradlew :desktop:test :android:testDebugUnitTest -Pmaterial=${{ matrix.material }} --continue
 
       - name: テスト結果を残す
         if: failure()

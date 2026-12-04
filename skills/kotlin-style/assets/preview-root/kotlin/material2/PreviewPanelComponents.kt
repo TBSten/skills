@@ -81,6 +81,9 @@ internal fun PanelSwitch(
     )
 }
 
+// 新しい material は value を渡す OutlinedTextField を deprecated にした。
+// state を渡す版が無い古い material のプロジェクトにも入れられるよう、どの版にもある value の版を使う
+@Suppress("DEPRECATION")
 @Composable
 internal fun PanelTextField(
     value: String,

@@ -36,7 +36,8 @@ val installPreviewRoot = tasks.register<Exec>("installPreviewRoot") {
 
 kotlin {
     compilerOptions {
-        allWarningsAsErrors.set(true)
+        // ルール all-warnings-as-errors に載せている書き方そのまま
+        allWarningsAsErrors = true
     }
     sourceSets {
         main {
