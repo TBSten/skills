@@ -4,7 +4,7 @@
 
 てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする Claude Code スキル。
 機械で決まる違反は同梱の Python script が検出し、型や意図の判断が要るものは AI がスタイルの基準を読んで指摘する。
-Compose の Preview を操作できるようにする `PreviewRoot` 一式を、プロジェクトに入れることもできる。
+プロジェクトに入れておきたいもの (Preview を操作できるようにする `PreviewRoot` 一式など) のうち、足りないものを調べて入れることもできる。
 
 ## インストール
 
@@ -22,6 +22,10 @@ gh skill install tbsten/skills kotlin-style
 
 ```text
 ui/home/ 以下の Kotlin の書き方をチェックして
+```
+
+```text
+このプロジェクトの setup レポートを出して
 ```
 
 ```text
@@ -97,6 +101,32 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 
 「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
 たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
+
+## setup レポート
+
+プロジェクトに入れておきたいもののうち、足りないものを HTML の一覧にする。
+一覧で入れたいものを選んで「プロンプトをコピー」を押すと、AI にそのまま渡せる依頼文ができる。
+
+```text
+このプロジェクトの setup レポートを出して
+```
+
+1. `scripts/setup_report.py report` がプロジェクトを調べ、HTML のレポートを書く
+2. レポートで、項目ごとに「入れる」「あとで」「要らない」を選び、プロンプトをコピーする
+3. コピーしたプロンプトを AI に渡すと、選んだものが入る。「要らない」にした項目は、次から足りないものに数えない
+
+| 項目 | 足りないと判断する条件 |
+|---|---|
+| `preview-root` | `PreviewRoot` 一式が無い。使っている引数の型に対して tier が足りない。同梱の一式と中身が違う |
+| `all-warnings-as-errors` | どの build ファイルにも `allWarningsAsErrors = true` が無い |
+| `ktlint-editorconfig` | `.editorconfig` に Kotlin 向けの設定が無い |
+| `android-config-object` | build ファイルに SDK・JVM の版が直接書かれている |
+| `kotest` | build ファイルと version catalog に kotest の依存が無い |
+
+レビューのときにも知らせる。まだレポートを出していないプロジェクトに足りないものがあれば、レビューの報告の最後に 1 文で伝える。
+skill が更新されて項目や同梱の一式が変わったときも、もう一度伝える。
+
+レポートを出した skill の版と「要らない」にした項目は、プロジェクトの `.claude/kotlin-style-setup.json` に残る。
 
 ## `PreviewRoot`
 
@@ -181,10 +211,16 @@ density・fontScale・RTL・背景色・文字色などは、何も書かなく�
 
 | ファイル | 役割 |
 |---|---|
-| `SKILL.md` | レビューの手順と、`PreviewRoot` の setup への入口 |
+| `SKILL.md` | レビューの手順と、setup への入口 |
 | `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・検出方法・要約を持つ |
 | `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
 | `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
+| `references/setup/report.md` | setup レポートを作り、選ばれたものを入れる手順 |
+| `references/setup/<項目>.md` | 項目ごとの入れ方 |
+| `scripts/setup_report.py` | 足りないものを調べてレポートを書く (`report`)。ほかに `dismiss`・`restore`・`apply`・`notice` がある |
+| `scripts/test_setup_report.py` | 上の script のテスト |
+| `assets/setup/items.json` | レポートに出す項目の一覧 |
+| `assets/setup/report.html` | レポートの HTML のひな形 |
 | `references/preview-root/setup.md` | `PreviewRoot` をプロジェクトに入れる手順 |
 | `references/preview-root/add-parameter.md` | 種別と Environment の足し方 |
 | `references/preview-root/generate-proposal.md` | 同じ形の Preview を自動生成する案 |

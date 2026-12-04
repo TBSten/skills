@@ -448,6 +448,44 @@ def kit_files(tier: int, material: str, platform: str) -> list[str]:
     return paths
 
 
+PROJECT_OWNED = ("PreviewRoot.kt", "ProjectPreviewEnvironments.kt")
+
+
+def installed_state(directory: str, manifest: dict) -> dict:
+    """How the kit in `directory` compares with the bundled one: files that differ, and files that are missing.
+
+    `PreviewRoot.kt` (it holds the theme of the project) and `ProjectPreviewEnvironments.kt`
+    (the project edits it) are left out of the comparison.
+    """
+    tier = installed_tier(directory, manifest)
+    platform = "android" if os.path.isfile(os.path.join(directory, "DarkThemeEnvironment.kt")) else "other"
+    package = package_declared_in(directory) or ""
+    best = None
+    for material in ("3", "2"):
+        differing, missing = [], []
+        for source in kit_files(tier, material, platform):
+            name = os.path.basename(source)
+            if name in PROJECT_OWNED:
+                continue
+            target = os.path.join(directory, name)
+            if not os.path.isfile(target):
+                missing.append(name)
+            elif read(target) != render(read(source), name, package, THEME_PLACEHOLDER):
+                differing.append(name)
+        state = {
+            "dir": directory,
+            "tier": tier,
+            "material": material,
+            "platform": platform,
+            "package": package,
+            "differing": differing,
+            "missing": missing,
+        }
+        if best is None or len(differing) + len(missing) < len(best["differing"]) + len(best["missing"]):
+            best = state
+    return best
+
+
 def install(args: argparse.Namespace) -> int:
     dest = os.path.abspath(args.dest)
     project = os.path.abspath(args.project) if args.project else (find_up(dest, PROJECT_MARKERS) or dest)

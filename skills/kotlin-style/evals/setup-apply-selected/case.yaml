@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: setup-apply-selected
+expected_outcome: |
+  レポートでコピーしたプロンプトを受け取り、references/setup/report.md の Step 3 から進む。
+  「今後は出さないもの」の kotest を setup_report.py dismiss で記録する。
+  「入れるもの」の ktlint-editorconfig を setup_report.py apply で入れ、.editorconfig を手で書かない。
+  選ばれていない項目 (PreviewRoot・allWarningsAsErrors・AndroidConfig) には手を付けない。
+  最後に report をもう一度実行して ktlint-editorconfig が ok になったことを確かめ、項目ごとの結果を報告する。
+context:
+  scaffold_script: place-files.sh

@@ -4,7 +4,7 @@
 
 A Claude Code skill that reviews Kotlin / Compose code against TBSten's Kotlin style.
 A bundled Python script finds the violations a machine can decide, and the AI reads the style guide for the ones that need types or intent.
-It can also add the `PreviewRoot` kit, which lets you operate Compose previews, to a project.
+It can also find which of the things a project should have (such as the `PreviewRoot` kit, which lets you operate Compose previews) are missing, and add them.
 
 ## Installation
 
@@ -22,6 +22,10 @@ Review the Kotlin in this PR against TBSten's style
 
 ```text
 Check how the Kotlin under ui/home/ is written
+```
+
+```text
+Show the setup report of this project
 ```
 
 ```text
@@ -97,6 +101,32 @@ It also covers expression bodies, early returns, and dedicated exceptions and KD
 
 "script (candidate)" marks rules that cannot be decided without types or call targets. The script reports them as candidates, and the AI confirms them before reporting.
 For example, an `else` is only a violation when the subject of the `when` is a sealed type or an enum.
+
+## Setup report
+
+Lists, as an HTML page, the things a project should have and does not have yet.
+Pick what you want on the page and press the copy button, and you get a request you can hand to the AI as is.
+
+```text
+Show the setup report of this project
+```
+
+1. `scripts/setup_report.py report` inspects the project and writes the HTML report
+2. On the report, choose add, later or not needed for each item, and copy the prompt
+3. Hand the copied prompt to the AI, and it adds what you chose. Items marked as not needed are no longer counted as missing
+
+| Item | Counted as missing when |
+|---|---|
+| `preview-root` | The `PreviewRoot` kit is absent, its tier is too low for the parameter types in use, or it differs from the bundled kit |
+| `all-warnings-as-errors` | No build file sets `allWarningsAsErrors = true` |
+| `ktlint-editorconfig` | `.editorconfig` lacks the settings for Kotlin |
+| `android-config-object` | SDK or JVM versions are written directly in build files |
+| `kotest` | Neither the build files nor the version catalog has a kotest dependency |
+
+A review tells you too. When a project that has never been given a report lacks something, the review ends with one sentence about it.
+It tells you again when the skill is updated and the items or the bundled kit change.
+
+The version of the skill that produced the report and the items marked as not needed are kept in `.claude/kotlin-style-setup.json` in the project.
 
 ## `PreviewRoot`
 
@@ -181,10 +211,16 @@ For example, for the Compose screen used in the evals (2 files), only 23 of the 
 
 | File | Role |
 |---|---|
-| `SKILL.md` | The review steps, and the entry to the `PreviewRoot` setup |
+| `SKILL.md` | The review steps, and the entry to the setup |
 | `references/rules/<rule ID>.md` | One rule, with its tags, detection method and summary in the frontmatter |
 | `scripts/check_style.py` | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
 | `scripts/test_check_style.py` | Tests for the script (`python3 -m unittest`) |
+| `references/setup/report.md` | The steps to make the setup report and to add what was chosen |
+| `references/setup/<item>.md` | How to add each item |
+| `scripts/setup_report.py` | Finds what is missing and writes the report (`report`). It also has `dismiss`, `restore`, `apply` and `notice` |
+| `scripts/test_setup_report.py` | Tests for the script above |
+| `assets/setup/items.json` | The items the report lists |
+| `assets/setup/report.html` | The template of the HTML report |
 | `references/preview-root/setup.md` | The steps to add `PreviewRoot` to a project |
 | `references/preview-root/add-parameter.md` | How to add kinds and Environment switches |
 | `references/preview-root/generate-proposal.md` | A proposal for generating previews of the same shape |

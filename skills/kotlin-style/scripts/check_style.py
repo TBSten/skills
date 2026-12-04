@@ -23,6 +23,8 @@ PATH may be a file or a directory (searched for *.kt / *.kts).
 --library adds the library tag even when no build file with explicitApi() is found.
 --show-rules prints the bodies of those rules instead of their paths (one call, no extra reads).
 --list-rules prints every rule (id, tags, detect, summary) and exits.
+A `SETUP kotlin-style: due=N (...)` line before the last line means the project was never given a setup
+report (or the skill changed since) and lacks things the style expects; see setup_report.py.
 Exit code: 0 when the check ran (with or without findings), 2 on usage errors.
 """
 from __future__ import annotations
@@ -948,6 +950,24 @@ def warnings_as_errors_findings(paths: list[str]) -> list[Finding]:
     return findings
 
 
+def setup_notices(paths: list[str]) -> list[str]:
+    """`SETUP ...` lines for the projects of `paths` whose setup report is due (see setup_report.py notice)."""
+    # Imported here: setup_report imports this module
+    import setup_report
+
+    lines = []
+    roots = {r for r in (_gradle_root(os.path.dirname(os.path.abspath(p))) for p in paths) if r}
+    for root in sorted(roots):
+        try:
+            line = setup_report.notice_line(root)
+        except Exception as e:  # noqa: BLE001 - a broken notice must not take the review down with it
+            print(f"WARN setup notice skipped for {root}: {e}", file=sys.stderr)
+            continue
+        if line:
+            lines.append(f"{line} project={root}")
+    return lines
+
+
 def rules_to_read(rules: list[dict], tags: list[str], findings: list[Finding]) -> list[str]:
     fired = {f.rule for f in findings}
     read = []
@@ -1140,6 +1160,8 @@ def main(argv: list[str]) -> int:
                 print(f"\n<!-- {os.path.relpath(path, os.path.join(RULES_DIR, '..', '..'))} -->\n{body.rstrip()}")
             else:
                 print(f"READ {path}")
+        for line in setup_notices(checked):
+            print(line)
         print(f"OK kotlin-style-check: files={files} findings={len(findings)} tags={','.join(tags)} read={len(read)}")
     return 0
 

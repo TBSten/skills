@@ -9,7 +9,11 @@
   {"query": "core/network の Kotlin、標準の check や require を使ってるところと、位置引数で分かりにくい呼び出しを洗い出して", "should_trigger": true},
   {"query": "kotest の FreeSpec で書いたテスト CartSpec.kt、テスト名の付け方も含めてスタイルを見てほしい", "should_trigger": true},
   {"query": "ProductRepositoryImpl.kt の Kotlin の書き方、てべすてんならどう指摘する？", "should_trigger": true},
-  {"query": "ktlint の設定を .editorconfig に入れたい。trailing comma を強制して、Composable は PascalCase を許可する設定を書いて", "should_trigger": false},
+  {"query": "このプロジェクト (android-app) に PreviewRoot を入れてほしい。Preview の引数を interactive preview のパネルから変えられるようにしたい", "should_trigger": true},
+  {"query": "新しく作った Kotlin の Android プロジェクトなんだけど、いつも入れてる設定とか部品で足りないものがないか、setup レポートを出して", "should_trigger": true},
+  {"query": "kotlin-style skill の setup を実行して。\n\nプロジェクト: /Users/me/dev/shop-app\n入れるもの:\n- preview-root (tier=2)\n- ktlint-editorconfig\n今後は出さないもの:\n- kotest", "should_trigger": true},
+  {"query": "MyChip の Preview 用に、ChipStyle を選べる chipStyleParameter みたいな独自の xxxParameter を PreviewRoot に足して", "should_trigger": true},
+  {"query": "ProfileCard.kt の @Preview が Android Studio で Render problem になって表示されない。原因を調べて直して", "should_trigger": false},
   {"query": "CartViewModel のテストを kotest FreeSpec で新しく書いて。addItem と removeItem のケースが欲しい", "should_trigger": false},
   {"query": "この PR の TypeScript (src/components/Cart.tsx) をレビューして。any を使ってるところを指摘してほしい", "should_trigger": false},
   {"query": "Kotlin で sealed interface と sealed class の違いって何？どっちを使うべきか教えて", "should_trigger": false},
@@ -18,5 +22,6 @@
   {"query": "このプロジェクトの Gradle ビルド、best practice に沿ってるかチェックして。build.gradle.kts と settings.gradle.kts を見て", "should_trigger": false},
   {"query": "ProductListViewModel.kt の !! を全部 ?: throw に書き換えて。専用の例外クラスも作って", "should_trigger": false},
   {"query": "この Kotlin の PR、ロジックのバグがないかだけ見て。null の扱いで落ちるケースがありそう (OrderService.kt)", "should_trigger": false},
-  {"query": "detekt を導入して CI で回したい。Kotlin プロジェクトに設定ファイルと GitHub Actions を追加して", "should_trigger": false}
+  {"query": "detekt を導入して CI で回したい。Kotlin プロジェクトに設定ファイルと GitHub Actions を追加して", "should_trigger": false},
+  {"query": "この Android プロジェクトに Roborazzi のスクリーンショットテストを入れて、@Preview を全部キャプチャして PR で差分を見られるようにして", "should_trigger": false}
 ]

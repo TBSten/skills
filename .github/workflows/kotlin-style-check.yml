@@ -1,6 +1,6 @@
 name: kotlin-style-check
 
-# kotlin-style skill の script と、同梱している PreviewRoot 一式 (assets/preview-root) を確かめる。
+# kotlin-style skill の script と、同梱している PreviewRoot 一式 (assets/preview-root)、setup の手順書に載せた設定を確かめる。
 # PreviewRoot は scripts/kotlin-style/preview-root-check の Gradle プロジェクトに install script で置き、
 # Compose Multiplatform (desktop) と Android (Robolectric) の両方で同じ UI テストを回す。
 on:
@@ -32,8 +32,27 @@ jobs:
       - name: preview_root.py のテスト
         run: python3 skills/kotlin-style/scripts/test_preview_root.py
 
+      - name: setup_report.py のテスト
+        run: python3 skills/kotlin-style/scripts/test_setup_report.py
+
       - name: PreviewRoot 一式が kotlin-style に沿っているか
         run: scripts/kotlin-style/check-kit-style.sh
+
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: references/setup の設定を実際のビルドで確かめる
+        run: scripts/kotlin-style/setup-check/run.sh
 
   preview-root:
     runs-on: ubuntu-latest

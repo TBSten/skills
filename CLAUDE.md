@@ -102,6 +102,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 
 - `skills/kotlin-style/assets/preview-root/` (Kotlin の一式と `manifest.json`) は、`skills/kotlin-style/scripts/preview_root.py` がプロジェクトに置く。一式を手でコピーした写しを repo の他の場所に持たない (eval の fixture も `place-files.sh` から install script で置く)
 - 一式・`preview_root.py`・`references/preview-root/*.md` のコードを変えたら、`scripts/kotlin-style/preview-root-check/` の Gradle プロジェクト (desktop + Android の UI テスト) と `scripts/kotlin-style/check-kit-style.sh` を通す。CI は `.github/workflows/kotlin-style-check.yml`。手順は `scripts/kotlin-style/preview-root-check/README.md`
+- setup レポートの項目の SSoT は `skills/kotlin-style/assets/setup/items.json`。項目を足すときは、`setup_report.py` に detector、`references/setup/<id>.md` に入れ方、`references/setup/report.md` の表に 1 行を足す。入れ方に載せた設定は `scripts/kotlin-style/setup-check/` で実際にビルドして確かめる
 
 ## Status
 
