@@ -6,7 +6,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import org.junit.runner.RunWith
@@ -123,14 +122,14 @@ private fun MyButtonPreview() = PreviewRoot {
 @RunWith(UiTestRunner::class)
 class DocSamplesTest {
     @Test
-    fun previewOfTheRule() = runComposeUiTest {
+    fun previewOfTheRule() = runUiTest {
         setContent { MyButtonPreview() }
         onNodeWithText(text = "Click me true null").click()
         onNodeWithText(text = "▶ Preview controls · onClick ×1").assertExists()
     }
 
     @Test
-    fun kindsOfTheGuide() = runComposeUiTest {
+    fun kindsOfTheGuide() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "user", value = userParameter(default = DocUser.Sample))

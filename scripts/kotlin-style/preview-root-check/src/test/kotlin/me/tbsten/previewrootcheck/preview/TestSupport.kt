@@ -20,6 +20,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.runComposeUiTest
+import kotlin.test.assertTrue
+
+/**
+ * The one entry point of the tests.
+ * The newer Compose versions deprecate this `runComposeUiTest` for the one in the `v2` package.
+ * The tests stay on this one, so the same sources also run on a Compose version that has no `v2`.
+ */
+@OptIn(ExperimentalTestApi::class)
+@Suppress("DEPRECATION")
+fun runUiTest(block: ComposeUiTest.() -> Unit) = runComposeUiTest { block() }
 
 /** A text the tests read back: the value a parameter gave to the previewed composable. */
 @Composable
@@ -101,5 +113,7 @@ fun SemanticsNodeInteractionsProvider.slide(
     index: Int = 0,
 ) {
     onAllNodes(matcher = SemanticsMatcher.keyIsDefined(key = SemanticsActions.SetProgress) and inControl(name = name))[index]
-        .performSemanticsAction(key = SemanticsActions.SetProgress) { it(value) }
+        .performSemanticsAction(key = SemanticsActions.SetProgress) { setProgress ->
+            assertTrue(actual = setProgress(value), message = "the slider of $name did not take $value")
+        }
 }

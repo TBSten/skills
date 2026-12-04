@@ -10,7 +10,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
 import org.junit.runner.RunWith
@@ -21,7 +20,7 @@ import kotlin.test.assertTrue
 @RunWith(UiTestRunner::class)
 class EnvironmentTest {
     @Test
-    fun environmentsAreFoldedApartFromTheParameters() = runComposeUiTest {
+    fun environmentsAreFoldedApartFromTheParameters() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "text", value = stringParameter(default = "Click me"))
@@ -36,7 +35,7 @@ class EnvironmentTest {
     }
 
     @Test
-    fun aPreviewWithoutParametersStillGetsTheEnvironments() = runComposeUiTest {
+    fun aPreviewWithoutParametersStillGetsTheEnvironments() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "fontScale", value = LocalDensity.current.fontScale)
@@ -49,7 +48,7 @@ class EnvironmentTest {
     }
 
     @Test
-    fun densityFontScaleLayoutDirectionAndInspectionMode() = runComposeUiTest {
+    fun densityFontScaleLayoutDirectionAndInspectionMode() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "density", value = LocalDensity.current.density)
@@ -76,7 +75,7 @@ class EnvironmentTest {
     }
 
     @Test
-    fun thePanelDoesNotFollowTheDensityOfTheContent() = runComposeUiTest {
+    fun thePanelDoesNotFollowTheDensityOfTheContent() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "text", value = stringParameter(default = "Click me"))
@@ -95,7 +94,7 @@ class EnvironmentTest {
     }
 
     @Test
-    fun openedLinksAndHapticsBecomeEvents() = runComposeUiTest {
+    fun openedLinksAndHapticsBecomeEvents() = runUiTest {
         setContent {
             PreviewRoot {
                 val uriHandler = LocalUriHandler.current
@@ -111,7 +110,7 @@ class EnvironmentTest {
     }
 
     @Test
-    fun changingAnEnvironmentKeepsTheParameters() = runComposeUiTest {
+    fun changingAnEnvironmentKeepsTheParameters() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "text", value = stringParameter(default = "Click me"))

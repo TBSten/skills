@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
 import kotlin.test.Test
 import org.junit.runner.RunWith
 
@@ -22,7 +21,7 @@ data class User(val name: String)
 @RunWith(UiTestRunner::class)
 class PreviewRootTest {
     @Test
-    fun staticPreviewShowsDefaultsAndFoldedPanel() = runComposeUiTest {
+    fun staticPreviewShowsDefaultsAndFoldedPanel() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "text", value = stringParameter(default = "Click me"))
@@ -36,7 +35,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun positionalDefaultWithHintsAsInTheOriginalSketch() = runComposeUiTest {
+    fun positionalDefaultWithHintsAsInTheOriginalSketch() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(
@@ -60,7 +59,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun typingAndSwitchingChangeTheContent() = runComposeUiTest {
+    fun typingAndSwitchingChangeTheContent() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "text", value = stringParameter(default = "Click me"))
@@ -78,7 +77,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun eventsAreShownInTheHeaderAndCounted() = runComposeUiTest {
+    fun eventsAreShownInTheHeaderAndCounted() = runUiTest {
         setContent {
             PreviewRoot {
                 Tap(label = "tap", onClick = event(name = "onClick"))
@@ -101,7 +100,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun nullableStartsFromNullAndRemembersTheLastValue() = runComposeUiTest {
+    fun nullableStartsFromNullAndRemembersTheLastValue() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "badge", value = stringParameter.nullable(name = "badge"))
@@ -128,7 +127,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun stateIsSharedByTheContentAndThePanel() = runComposeUiTest {
+    fun stateIsSharedByTheContentAndThePanel() = runUiTest {
         setContent {
             PreviewRoot {
                 val query = stringParameter.state(name = "query")
@@ -153,7 +152,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun rangedParametersTakeARange() = runComposeUiTest {
+    fun rangedParametersTakeARange() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "count", value = intParameter(default = 3, range = 0..5, name = "count"))
@@ -196,7 +195,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun enumChoiceAndList() = runComposeUiTest {
+    fun enumChoiceAndList() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "mode", value = enumParameter(default = Mode.Light, name = "mode"))
@@ -233,7 +232,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun untouchedParameterFollowsADefaultThatChanges() = runComposeUiTest {
+    fun untouchedParameterFollowsADefaultThatChanges() = runUiTest {
         setContent {
             PreviewRoot {
                 var base by remember { mutableStateOf("a") }
@@ -252,7 +251,7 @@ class PreviewRootTest {
     }
 
     @Test
-    fun panelIsHiddenWhenControlsAreDisabled() = runComposeUiTest {
+    fun panelIsHiddenWhenControlsAreDisabled() = runUiTest {
         setContent {
             CompositionLocalProvider(LocalPreviewControlsEnabled provides false) {
                 PreviewRoot {

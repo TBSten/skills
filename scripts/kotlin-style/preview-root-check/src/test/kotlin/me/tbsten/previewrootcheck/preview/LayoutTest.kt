@@ -18,7 +18,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.runComposeUiTest
 import kotlin.test.Test
 import org.junit.runner.RunWith
 import kotlin.test.assertTrue
@@ -27,7 +26,7 @@ import kotlin.test.assertTrue
 @RunWith(UiTestRunner::class)
 class LayoutTest {
     @Test
-    fun fillMaxSizeContentKeepsPanelVisible() = runComposeUiTest {
+    fun fillMaxSizeContentKeepsPanelVisible() = runUiTest {
         setContent {
             PreviewRoot {
                 Box(modifier = Modifier.fillMaxSize().testTag("content")) {
@@ -47,7 +46,7 @@ class LayoutTest {
     }
 
     @Test
-    fun lazyColumnContentWorks() = runComposeUiTest {
+    fun lazyColumnContentWorks() = runUiTest {
         setContent {
             PreviewRoot {
                 LazyColumn(modifier = Modifier.testTag("list")) {
@@ -63,7 +62,7 @@ class LayoutTest {
     }
 
     @Test
-    fun fillMaxSizeLazyColumnWithManyControls() = runComposeUiTest {
+    fun fillMaxSizeLazyColumnWithManyControls() = runUiTest {
         setContent {
             PreviewRoot {
                 val labels = (0 until 30).map { i -> stringParameter(default = "v$i", name = "p$i") }
@@ -79,7 +78,7 @@ class LayoutTest {
     }
 
     @Test
-    fun parametersInsideLazyItemsComeAndGo() = runComposeUiTest {
+    fun parametersInsideLazyItemsComeAndGo() = runUiTest {
         setContent {
             PreviewRoot {
                 LazyColumn(modifier = Modifier.fillMaxSize().testTag("list")) {
@@ -98,7 +97,7 @@ class LayoutTest {
     }
 
     @Test
-    fun unboundedHeightParentKeepsContentAndPanel() = runComposeUiTest {
+    fun unboundedHeightParentKeepsContentAndPanel() = runUiTest {
         setContent {
             Column(modifier = Modifier.verticalScroll(state = rememberScrollState())) {
                 PreviewRoot {

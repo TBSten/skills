@@ -20,7 +20,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,7 +40,7 @@ import kotlin.time.Duration.Companion.seconds
 @RunWith(UiTestRunner::class)
 class KindsTest {
     @Test
-    fun dpSpAndColor() = runComposeUiTest {
+    fun dpSpAndColor() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "size", value = dpParameter(default = 24.dp, range = 16.dp..96.dp, name = "size"))
@@ -73,7 +72,7 @@ class KindsTest {
     }
 
     @Test
-    fun slots() = runComposeUiTest {
+    fun slots() = runUiTest {
         setContent {
             PreviewRoot {
                 val icon = slotParameter(default = { BasicText(text = "MyIcon") }, name = "icon")
@@ -99,7 +98,7 @@ class KindsTest {
     }
 
     @Test
-    fun presetKindsOfTier2() = runComposeUiTest {
+    fun presetKindsOfTier2() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "shape", value = shapeParameter(default = RectangleShape) == CircleShape)
@@ -128,7 +127,7 @@ class KindsTest {
     }
 
     @Test
-    fun kindsOfTier3() = runComposeUiTest {
+    fun kindsOfTier3() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "alignment", value = alignmentParameter(default = Alignment.Center) == Alignment.BottomEnd)

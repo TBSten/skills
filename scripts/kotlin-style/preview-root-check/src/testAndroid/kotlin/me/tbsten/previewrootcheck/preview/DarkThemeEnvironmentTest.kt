@@ -2,7 +2,6 @@ package me.tbsten.previewrootcheck.preview
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.runComposeUiTest
 import kotlin.test.Test
 import org.junit.runner.RunWith
 
@@ -10,7 +9,7 @@ import org.junit.runner.RunWith
 @RunWith(UiTestRunner::class)
 class DarkThemeEnvironmentTest {
     @Test
-    fun darkThemeSwitchesWhatTheThemeReads() = runComposeUiTest {
+    fun darkThemeSwitchesWhatTheThemeReads() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "dark", value = isSystemInDarkTheme())

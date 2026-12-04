@@ -6,7 +6,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.runComposeUiTest
 import kotlin.test.Test
 import org.junit.runner.RunWith
 
@@ -14,7 +13,7 @@ import org.junit.runner.RunWith
 @RunWith(UiTestRunner::class)
 class StylesTest {
     @Test
-    fun numbersCanBeSteppedTypedOrDragged() = runComposeUiTest {
+    fun numbersCanBeSteppedTypedOrDragged() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "page", value = intParameter.stepper(default = 3, range = 0..5, name = "page"))
@@ -51,7 +50,7 @@ class StylesTest {
     }
 
     @Test
-    fun choicesFoldIntoADropdownWhenTheyAreMany() = runComposeUiTest {
+    fun choicesFoldIntoADropdownWhenTheyAreMany() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "few", value = enumParameter(default = Mode.Light, name = "few"))
@@ -80,7 +79,7 @@ class StylesTest {
     }
 
     @Test
-    fun choiceStyleCanBeChosen() = runComposeUiTest {
+    fun choiceStyleCanBeChosen() = runUiTest {
         setContent {
             PreviewRoot {
                 Shown(tag = "d", value = stringParameter.dropdown(default = "a", name = "d"))
@@ -113,7 +112,7 @@ class StylesTest {
     }
 
     @Test
-    fun editorOfOneCallCanBeReplaced() = runComposeUiTest {
+    fun editorOfOneCallCanBeReplaced() = runUiTest {
         setContent {
             PreviewRoot {
                 val custom = stringParameter.editor { value, onValueChange ->
