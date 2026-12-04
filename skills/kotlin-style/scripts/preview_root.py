@@ -117,6 +117,10 @@ def parameter_type(parameter: str) -> str | None:
     return re.sub(r"\s+", " ", ":".join(pieces[1:])).strip() or None
 
 
+# a callback that returns Unit, by the number of its arguments: the manifest maps each to valueEvent / valueEvent2 / valueEvent3
+VALUE_EVENT_KEYS = {1: "(T) -> Unit", 2: "(A, B) -> Unit", 3: "(A, B, C) -> Unit"}
+
+
 @dataclass
 class TypeKey:
     key: str
@@ -143,8 +147,9 @@ def classify(type_text: str, enums: set[str]) -> TypeKey:
         returns_unit = text[close_idx + 1 :].replace("->", "").strip() == "Unit"
         if returns_unit and not arguments:
             return TypeKey("() -> Unit", nullable)
-        if returns_unit and len(split_top_level(arguments, ",")) == 1:
-            return TypeKey("(T) -> Unit", nullable)
+        arity = len(split_top_level(arguments, ","))
+        if returns_unit and arity in VALUE_EVENT_KEYS:
+            return TypeKey(VALUE_EVENT_KEYS[arity], nullable)
         return TypeKey("callback", nullable)
     base = text.split("<", 1)[0].strip()
     simple = base.rsplit(".", 1)[-1]

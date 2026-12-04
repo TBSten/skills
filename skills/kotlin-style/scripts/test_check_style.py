@@ -168,7 +168,7 @@ class CheckStyleTest(unittest.TestCase):
             "class D<T>(\n    val a: Int,\n) : PreviewParameterProvider<T>\n"                         # 6
             "abstract class E<T> : PreviewParameterProvider<T>\n"                                    # ok
             "class F : NamedPreviewParameterProvider<Int>(\"a\" to 1)\n"                              # ok
-            "class G : EnumPreviewParameterProvider<Mode>(entries = Mode.entries)\n"                   # ok
+            "class G : NamedCollectionPreviewParameterProvider<Mode>(collection = Mode.entries)\n"     # ok
             "class H(p: PreviewParameterProvider<Int>)\n"                                            # ok
             "fun dump(p: PreviewParameterProvider<*>) = 1\n"                                         # ok
         )

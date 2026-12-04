@@ -83,7 +83,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `minimal-visibility` | 可視性は本当に必要な分だけに絞る。特に constructor を疑う | script (候補) |
 | `common-composable-params` | 共通 Composable に使われない引数を出さず、レイアウトだけを共通化する | レビュー |
 | `preview-root` | Preview は `= PreviewRoot { }` で包み、中でテーマをもう一度包まない。値は `stringParameter` などで interactive preview から変えられるようにする | script・レビュー |
-| `named-preview-parameter-provider` | `PreviewParameterProvider` は直接実装せず、`NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` を継承する | script (候補) |
+| `named-preview-parameter-provider` | `PreviewParameterProvider` は直接実装せず、`NamedPreviewParameterProvider` / `NamedCollectionPreviewParameterProvider` を継承する | script (候補) |
 | `theme-semantic-grouping` | Theme は定数の寄せ集めにせず、設計上意味のあるまとまりでまとめる | レビュー |
 | `comment-why-only` | コメントには「なぜそうしたか」を書く (回避策・早期 return・普通と違う API・初期化順・何もしない分岐) | レビュー |
 | `kdoc-writing` | KDoc はメソッドごとに書く。すぐ嘘になる説明を避け、リネームで直し、図は `txt` ブロックに書く | レビュー |
@@ -157,10 +157,20 @@ private fun MyButtonPreview() = PreviewRoot {
 | null を取りうる引数に渡す | `stringParameter.nullable(...)` |
 | 値と `onValueChange` の組に渡す | `stringParameter.state(...)` |
 | 見せ方を選ぶ | 数値は `.slider` / `.field` / `.stepper`、候補は `.row` / `.dropdown` / `.radio` |
-| コールバックが呼ばれたことを見る | `event(name = "onClick")`・`valueEvent<String>(name = "onValueChange")` |
+| コールバックが呼ばれたことを見る | `event(name = "onClick")`。引数があるものは `valueEvent(...)`・`valueEvent2(...)`・`valueEvent3(...)` |
+| 呼ばれたときに Preview の状態も変える | `event(name = "onDismiss") { visible = false }` |
 | 種別が無い型に渡す | `choiceParameter(default = ..., hints = ...)`・`enumParameter(default = ...)` |
 
 density・fontScale・RTL・背景色・文字色などは、何も書かなくてもパネルの Environment から切り替えられる。Android ではダークテーマも切り替えられる。
+
+`@PreviewParameter` に渡す provider も一緒に入る。
+
+| やりたいこと | 書き方 |
+|---|---|
+| 値に名前を付けて並べる | `NamedPreviewParameterProvider` を継承し、`"名前" to 値` を並べる |
+| enum の `entries` や List をそのまま並べる | `NamedCollectionPreviewParameterProvider` を継承し、`collection` を渡す |
+| いくつかの provider を 1 つにまとめる | builder の中で `addAll(provider = ...)` |
+| 2 つ (3 つ) の provider の全部の組み合わせを作る | builder の中で `addCombinations(first = ..., second = ...) { a, b -> ... }` |
 
 ### 入れ方
 
@@ -173,7 +183,7 @@ density・fontScale・RTL・背景色・文字色などは、何も書かなく�
 
 | tier | 渡せる型 |
 |---|---|
-| 0 (必ず入る) | `PreviewRoot` 本体、コールバック (`event` / `valueEvent`)、`choiceParameter`、Environment、`NamedPreviewParameterProvider` |
+| 0 (必ず入る) | `PreviewRoot` 本体、コールバック (`event` / `valueEvent`)、`choiceParameter`、Environment、`NamedPreviewParameterProvider` とその仲間 |
 | 1 | String・Boolean・Int・Long・Float・Double・enum・List |
 | 2 | Dp・TextUnit・Color・slot (`@Composable () -> Unit`)・Shape・TextStyle・PaddingValues・Modifier |
 | 3 | Alignment・Arrangement・TextAlign・FontWeight・ContentScale・Painter・Duration・DpSize |

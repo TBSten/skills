@@ -24,6 +24,8 @@
   "kinds": [
     {"name": "event", "tier": 0, "types": ["() -> Unit"]},
     {"name": "valueEvent", "tier": 0, "types": ["(T) -> Unit"]},
+    {"name": "valueEvent2", "tier": 0, "types": ["(A, B) -> Unit"]},
+    {"name": "valueEvent3", "tier": 0, "types": ["(A, B, C) -> Unit"]},
     {"name": "logEvent", "tier": 0, "types": ["callback"]},
     {"name": "choiceParameter", "tier": 0, "types": []},
     {"name": "choiceParameterState", "tier": 0, "types": []},

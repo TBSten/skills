@@ -102,8 +102,8 @@ class PreviewRootScope internal constructor(
     )
 
     /**
-     * Shows [event] in the panel. `event` and `valueEvent` are built on this;
-     * call it directly for a callback they do not fit, e.g. `{ from, to -> logEvent(event = "onMove($from, $to)") }`.
+     * Shows [event] in the panel. `event` and `valueEvent` (`valueEvent2` / `valueEvent3`) are built on this;
+     * call it directly for a callback they do not fit, e.g. `{ item -> logEvent(event = "onSelect(${item.id})"); true }`.
      */
     fun logEvent(event: String) {
         events += event

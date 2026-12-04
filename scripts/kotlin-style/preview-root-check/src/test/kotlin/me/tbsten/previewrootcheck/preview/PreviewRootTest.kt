@@ -100,6 +100,52 @@ class PreviewRootTest {
     }
 
     @Test
+    fun callbacksWithArgumentsShowTheirArguments() = runUiTest {
+        setContent {
+            PreviewRoot {
+                Mover(
+                    onMove = valueEvent2(name = "onMove"),
+                    onResize = valueEvent3(name = "onResize"),
+                )
+            }
+        }
+        onNodeWithText(text = "move").click()
+        onNodeWithText(text = "▶ Preview controls · onMove(1, 2) ×1").assertIsDisplayed()
+        onNodeWithText(text = "resize").click()
+        onNodeWithText(text = "▶ Preview controls · onResize(3, 4, true) ×1").assertIsDisplayed()
+    }
+
+    @Test
+    fun anEventCanAlsoRunItsOwnLambda() = runUiTest {
+        setContent {
+            PreviewRoot {
+                var taps by remember { mutableStateOf(value = 0) }
+                var picked by remember { mutableStateOf(value = "") }
+                var moved by remember { mutableStateOf(value = "") }
+                Tap(label = "tap", onClick = event(name = "onClick") { taps++ })
+                Picker(onPick = valueEvent(name = "onPick") { picked = it })
+                Mover(
+                    onMove = valueEvent2(name = "onMove") { from, to -> moved = "$from>$to" },
+                    onResize = valueEvent3(name = "onResize") { width, height, animate -> moved = "$width,$height,$animate" },
+                )
+                Shown(tag = "taps", value = taps)
+                Shown(tag = "picked", value = picked)
+                Shown(tag = "moved", value = moved)
+            }
+        }
+        onNodeWithText(text = "tap").click()
+        assertShown(tag = "taps", value = 1)
+        onNodeWithText(text = "▶ Preview controls · onClick ×1").assertIsDisplayed()
+        onNodeWithText(text = "pick").click()
+        assertShown(tag = "picked", value = "apple")
+        onNodeWithText(text = "▶ Preview controls · onPick(apple) ×1").assertIsDisplayed()
+        onNodeWithText(text = "move").click()
+        assertShown(tag = "moved", value = "1>2")
+        onNodeWithText(text = "resize").click()
+        assertShown(tag = "moved", value = "3,4,true")
+    }
+
+    @Test
     fun nullableStartsFromNullAndRemembersTheLastValue() = runUiTest {
         setContent {
             PreviewRoot {

@@ -56,6 +56,22 @@ fun Tap(
     )
 }
 
+/** Callbacks that take one value, like `onItemClick`. */
+@Composable
+fun Picker(onPick: (String) -> Unit) {
+    Tap(label = "pick", onClick = { onPick("apple") })
+}
+
+/** Callbacks that take two and three values, like `onMove(from, to)`. */
+@Composable
+fun Mover(
+    onMove: (Int, Int) -> Unit,
+    onResize: (Int, Int, Boolean) -> Unit,
+) {
+    Tap(label = "move", onClick = { onMove(1, 2) })
+    Tap(label = "resize", onClick = { onResize(3, 4, true) })
+}
+
 /** Clicks through semantics, so a node scrolled out of the panel can be clicked too. */
 fun SemanticsNodeInteraction.click(): SemanticsNodeInteraction = performSemanticsAction(key = SemanticsActions.OnClick)
 

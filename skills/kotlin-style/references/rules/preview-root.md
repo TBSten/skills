@@ -16,7 +16,9 @@ summary: Preview は = PreviewRoot { } で包み、中でテーマを包まな�
   - null を取りうる引数は `stringParameter.nullable(...)`、値と `onValueChange` の組は `stringParameter.state(...)`
   - 見せ方は factory で選ぶ。数値は `.slider` / `.field` / `.stepper`、候補は `.row` / `.dropdown` / `.radio`
   - 合う種別が無い型は `choiceParameter(default = ..., hints = ...)`。enum は `enumParameter(default = ...)`
-- コールバックは `event(name = "onClick")`、値を受け取るものは `valueEvent<String>(name = "onValueChange")`、それ以外の形は `{ a, b -> logEvent(event = "onMove($a, $b)") }`。呼ばれたことがパネルに出る。`{}` を渡さない
+- コールバックは `event(name = "onClick")`。引数を受け取るものは、引数の数に合わせて `valueEvent(name = "onItemClick")`・`valueEvent2(name = "onMove")`・`valueEvent3(name = "onResize")`。引数の型は渡す先から決まる。呼ばれたことが引数と一緒にパネルに出る。`{}` を渡さない
+  - 呼ばれたときに Preview の中の状態も変えたいなら、末尾にラムダを渡す。`event(name = "onDismiss") { visible = false }`・`valueEvent(name = "onQueryChange") { query = it }`・`valueEvent2(name = "onMove") { from, to -> ... }`
+  - 値を返す・引数が 4 つ以上など、どれにも合わない形は `{ item -> logEvent(event = "onLongClick($item)"); true }`
 - density・fontScale・RTL・ダークテーマ・背景色などは `PreviewRoot` がパネルの Environment に出す。Preview の中で `CompositionLocalProvider` を書いて切り替えない
 - 値の組み合わせを一覧で並べたいなら `@PreviewParameter` と `NamedPreviewParameterProvider` を使う (`named-preview-parameter-provider`)。1 つの Preview の中で触って確かめたい値は `xxxParameter` にする
 - 足りないものは提案に留め、ユーザーが求めたら次のファイルを読んで進める

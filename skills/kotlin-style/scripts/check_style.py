@@ -722,7 +722,7 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                 display,
                 lineno,
                 "PreviewParameterProvider implemented directly. Extend NamedPreviewParameterProvider "
-                "(\"name\" to value) or EnumPreviewParameterProvider (entries) so each preview gets a name.",
+                "(\"name\" to value) or NamedCollectionPreviewParameterProvider (any Iterable) so each preview gets a name.",
                 snippet(lineno),
                 "check",
             )

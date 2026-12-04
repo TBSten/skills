@@ -33,6 +33,8 @@ fun MyButton(
     onClick: () -> Unit,
     onPick: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
+    onResize: (Int, Int, Boolean) -> Unit,
+    onLongClick: (Int) -> Boolean,
     modifier: Modifier = Modifier,
     items: List<String> = emptyList(),
     state: UiState = UiState.Idle,
@@ -132,6 +134,8 @@ class ScanTest(ProjectCase):
         self.assertEqual(types["enum"]["kind"], "enumParameter")
         self.assertEqual(types["() -> Unit"]["kind"], "event")
         self.assertEqual(types["(T) -> Unit"]["kind"], "valueEvent")
+        self.assertEqual(types["(A, B) -> Unit"]["kind"], "valueEvent2")
+        self.assertEqual(types["(A, B, C) -> Unit"]["kind"], "valueEvent3")
         self.assertEqual(types["callback"]["kind"], "logEvent")
         self.assertEqual(types["List"]["kind"], "listParameter")
         self.assertNotIn("Int", types)
@@ -303,7 +307,7 @@ class ManifestTest(unittest.TestCase):
             for name in os.listdir(root):
                 for line in preview_root.sanitize(preview_root.read(os.path.join(root, name))):
                     m = declared.match(line)
-                    if m and m.group(1).endswith(("Parameter", "ParameterState", "event", "Event")):
+                    if m and re.search(r"(Parameter|ParameterState|event|Event\d?)$", m.group(1)):
                         in_kit[m.group(1)] = tier
         manifest = {kind["name"]: kind["tier"] for kind in preview_root.load_manifest()["kinds"]}
         del manifest["logEvent"]  # a member of PreviewRootScope, not an extension

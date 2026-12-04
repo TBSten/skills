@@ -83,7 +83,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
 | `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
 | `preview-root` | Write previews as `= PreviewRoot { }`, do not wrap the theme again inside, and expose values to interactive preview with `stringParameter` and friends | script, review |
-| `named-preview-parameter-provider` | Extend `NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` instead of implementing `PreviewParameterProvider` directly | script (candidate) |
+| `named-preview-parameter-provider` | Extend `NamedPreviewParameterProvider` / `NamedCollectionPreviewParameterProvider` instead of implementing `PreviewParameterProvider` directly | script (candidate) |
 | `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
 | `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
 | `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
@@ -157,10 +157,20 @@ private fun MyButtonPreview() = PreviewRoot {
 | Pass to a nullable argument | `stringParameter.nullable(...)` |
 | Pass to a value and `onValueChange` pair | `stringParameter.state(...)` |
 | Choose the presentation | `.slider` / `.field` / `.stepper` for numbers, `.row` / `.dropdown` / `.radio` for choices |
-| See that a callback was called | `event(name = "onClick")`, `valueEvent<String>(name = "onValueChange")` |
+| See that a callback was called | `event(name = "onClick")`; with arguments, `valueEvent(...)`, `valueEvent2(...)`, `valueEvent3(...)` |
+| Also change a state of the preview when called | `event(name = "onDismiss") { visible = false }` |
 | Pass a type that has no kind | `choiceParameter(default = ..., hints = ...)`, `enumParameter(default = ...)` |
 
 Density, font scale, RTL, the background color, the content color and so on can be switched from the Environment section of the panel without writing anything. On Android the dark theme can be switched too.
+
+Providers for `@PreviewParameter` are installed with it.
+
+| What you want | How to write it |
+|---|---|
+| List values with names | Extend `NamedPreviewParameterProvider` and list `"name" to value` |
+| List the `entries` of an enum or a List as they are | Extend `NamedCollectionPreviewParameterProvider` and pass `collection` |
+| Put several providers into one | `addAll(provider = ...)` in the builder |
+| Make every combination of two (three) providers | `addCombinations(first = ..., second = ...) { a, b -> ... }` in the builder |
 
 ### Setting it up
 
@@ -173,7 +183,7 @@ The `xxxParameter` kinds are grouped into tiers.
 
 | Tier | Types it covers |
 |---|---|
-| 0 (always installed) | `PreviewRoot` itself, callbacks (`event` / `valueEvent`), `choiceParameter`, Environment, `NamedPreviewParameterProvider` |
+| 0 (always installed) | `PreviewRoot` itself, callbacks (`event` / `valueEvent`), `choiceParameter`, Environment, `NamedPreviewParameterProvider` and its companions |
 | 1 | String, Boolean, Int, Long, Float, Double, enum, List |
 | 2 | Dp, TextUnit, Color, slot (`@Composable () -> Unit`), Shape, TextStyle, PaddingValues, Modifier |
 | 3 | Alignment, Arrangement, TextAlign, FontWeight, ContentScale, Painter, Duration, DpSize |

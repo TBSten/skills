@@ -1,7 +1,7 @@
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 
 abstract class NamedPreviewParameterProvider<T>(
-    private vararg val namesAndValues: Pair<String, T>,
+    internal vararg val namesAndValues: Pair<String, T>,
     private val keepOrder: Boolean = true,
 ) : PreviewParameterProvider<T> {
 
@@ -34,11 +34,3 @@ abstract class NamedPreviewParameterProvider<T>(
             append(namesAndValues[index].first)
         }
 }
-
-abstract class EnumPreviewParameterProvider<T : Enum<T>>(
-    entries: List<T>,
-    keepOrder: Boolean = true,
-) : NamedPreviewParameterProvider<T>(
-    namesAndValues = entries.map { it.name to it }.toTypedArray(),
-    keepOrder = keepOrder,
-)
