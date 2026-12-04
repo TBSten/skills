@@ -74,6 +74,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
 | `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
 | `preview-scope` | Write previews as `= PreviewScope { }` and do not wrap the theme again inside | script |
+| `named-preview-parameter-provider` | Extend `NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` instead of implementing `PreviewParameterProvider` directly | script (candidate) |
 | `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
 | `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
 | `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
@@ -110,7 +111,7 @@ There are four tags, and the script decides them from the target code.
 - `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
 
 The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
-For example, for the Compose screen used in the evals (2 files), only 22 of the 55 rules are passed on.
+For example, for the Compose screen used in the evals (2 files), only 22 of the 56 rules are passed on.
 
 ## Bundled files
 

@@ -286,6 +286,8 @@ def check_file(path: str, display: str) -> list[Finding]:
     code_lines = sanitize(source)
     in_test = bool(TEST_PATH.search(path.replace(os.sep, "/")))
     has_main = bool(MAIN_FUN.search("\n".join(code_lines)))
+    # `"name" to value` pairs are the API of NamedPreviewParameterProvider
+    has_preview_provider = "PreviewParameterProvider" in "\n".join(code_lines)
     findings: list[Finding] = []
     for idx, code in enumerate(code_lines):
         raw = raw_lines[idx] if idx < len(raw_lines) else ""
@@ -296,6 +298,8 @@ def check_file(path: str, display: str) -> list[Finding]:
             if rule == "no-crashing-collection-api" and in_test:
                 continue
             if rule == "android-config-object" and CONFIG_DECL.match(code):
+                continue
+            if rule == "no-pair-triple" and has_preview_provider:
                 continue
             if pattern.search(code):
                 severity = "check" if rule in CANDIDATE_LINE_RULES else "error"
@@ -422,6 +426,7 @@ USECASE_MOCK_CLASS = re.compile(r"(?<![\w])(?:class|object)\s+(?:\w+\s*)?:\s*\w*
 OR_OPERATOR = re.compile(r"\|\|")
 PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|DynamicColors)?(?!\w)")
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
+PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
 PREVIEW_SCOPE_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*PreviewScope\s*\{")
 THEME_CALL = re.compile(r"(?<![\w.])\w*Theme\s*(?:\([^()]*\)\s*)?\{")
 EMPTY_BLOCK = re.compile(r"\{\s*\}")
@@ -434,6 +439,22 @@ NOOP_COMMENT = re.compile(
     re.I,
 )
 NOT_A_CALL = {"if", "when", "for", "while", "catch", "return", "throw", "in", "is", "as", "val", "var", "else"}
+
+
+def _match_type_args(text: str, i: int) -> int:
+    """Offset of the `>` closing type arguments opened at `<`, or -1 when it does not look like them."""
+    depth = 0
+    for j in range(i, min(len(text), i + 300)):
+        ch = text[j]
+        if ch == "<":
+            depth += 1
+        elif ch == ">" and text[j - 1] != "-":
+            depth -= 1
+            if depth == 0:
+                return j
+        elif not (ch.isalnum() or ch in "_ ,.?*()-:@"):
+            return -1
+    return -1
 
 
 def one_per_line_groups(text: str) -> list[int]:
@@ -455,6 +476,11 @@ def one_per_line_groups(text: str) -> list[int]:
             word = text[k + 1 : j + 1]
             is_target = (bool(word) and word not in NOT_A_CALL and not word[0].isdigit()) or (j >= 0 and text[j] == ">")
             stack.append([i, is_target, 1, False, 0])
+        elif c == "<" and stack and i > 0 and (text[i - 1].isalnum() or text[i - 1] == "_"):
+            # type arguments such as `Pair<String, T>`: their commas do not separate entries
+            close = _match_type_args(text, i)
+            if close > 0:
+                i = close
         elif c in "{[":
             if stack:
                 stack[-1][4] += 1
@@ -668,6 +694,26 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
+    for m in PREVIEW_PROVIDER_SUPER.finditer(text):
+        decl = max(text.rfind("class ", 0, m.start()), text.rfind("object ", 0, m.start()))
+        if decl < 0 or re.search(r"(?<![\w.])abstract\s+$", text[text.rfind("\n", 0, decl) + 1 : decl]):
+            continue
+        header = text[decl : m.start()]
+        # a supertype of this declaration: not a parameter type, not inside a body
+        if "{" in header or "}" in header or "=" in header or header.count("(") != header.count(")"):
+            continue
+        lineno = line_of(decl)
+        findings.append(
+            Finding(
+                "named-preview-parameter-provider",
+                display,
+                lineno,
+                "PreviewParameterProvider implemented directly. Extend NamedPreviewParameterProvider "
+                "(\"name\" to value) or EnumPreviewParameterProvider (entries) so each preview gets a name.",
+                snippet(lineno),
+                "check",
+            )
+        )
     for m in LET_ELSE_RUN.finditer(text):
         open_idx = m.end() - 1
         end = _match_brace(text, open_idx) if text[open_idx] == "{" else _match_paren(text, open_idx)

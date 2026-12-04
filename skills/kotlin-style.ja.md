@@ -74,6 +74,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `minimal-visibility` | 可視性は本当に必要な分だけに絞る。特に constructor を疑う | script (候補) |
 | `common-composable-params` | 共通 Composable に使われない引数を出さず、レイアウトだけを共通化する | レビュー |
 | `preview-scope` | Preview は `= PreviewScope { }` で包み、中でテーマをもう一度包まない | script |
+| `named-preview-parameter-provider` | `PreviewParameterProvider` は直接実装せず、`NamedPreviewParameterProvider` / `EnumPreviewParameterProvider` を継承する | script (候補) |
 | `theme-semantic-grouping` | Theme は定数の寄せ集めにせず、設計上意味のあるまとまりでまとめる | レビュー |
 | `comment-why-only` | コメントには「なぜそうしたか」を書く (回避策・早期 return・普通と違う API・初期化順・何もしない分岐) | レビュー |
 | `kdoc-writing` | KDoc はメソッドごとに書く。すぐ嘘になる説明を避け、リネームで直し、図は `txt` ブロックに書く | レビュー |
@@ -110,7 +111,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、55 ルールのうち 22 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、56 ルールのうち 22 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 
