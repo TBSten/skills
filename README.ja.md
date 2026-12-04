@@ -247,7 +247,7 @@ gh skill install tbsten/skills kotlin-style
 
 </td>
 <td>🌱 WIP</td>
-<td>てべすてん流 Kotlin スタイル (as・!!・require 禁止、名前付き引数など) でコードをレビュー</td>
+<td>てべすてん流 Kotlin スタイル (as・!!・require 禁止など) でレビューし、PreviewRoot など足りないものを setup する</td>
 </tr>
 <tr>
 <td>🟣 Kotlin ライブラリ/ツール開発</td>
