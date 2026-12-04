@@ -12,7 +12,7 @@ val skillDir = rootDir.resolve("../../../skills/kotlin-style")
 val kitDir = layout.buildDirectory.dir("generated/previewRoot/kotlin")
 
 // kit は手でコピーせず、利用者と同じ install script で置く。Android 用のファイル (DarkThemeEnvironment) が入る
-val installPreviewRoot by tasks.registering(Exec::class) {
+val installPreviewRoot = tasks.register<Exec>("installPreviewRoot") {
     inputs.dir(skillDir.resolve("assets/preview-root"))
     inputs.file(skillDir.resolve("scripts/preview_root.py"))
     inputs.property("material", material)
@@ -58,14 +58,15 @@ android {
     }
     sourceSets {
         getByName("main") {
-            kotlin.srcDir(kitDir)
-            kotlin.srcDir(rootDir.resolve("src/material$material/kotlin"))
+            // AGP の source set は Provider を受け取らないので path を渡し、task への依存は下の preBuild で張る
+            kotlin.directories += kitDir.get().asFile.path
+            kotlin.directories += rootDir.resolve("src/material$material/kotlin").path
         }
         getByName("test") {
-            kotlin.srcDir(rootDir.resolve("src/test/kotlin"))
-            kotlin.srcDir(rootDir.resolve("src/testMaterial$material/kotlin"))
-            kotlin.srcDir(rootDir.resolve("src/testAndroid/kotlin"))
-            resources.srcDir(rootDir.resolve("src/testAndroid/resources"))
+            kotlin.directories += rootDir.resolve("src/test/kotlin").path
+            kotlin.directories += rootDir.resolve("src/testMaterial$material/kotlin").path
+            kotlin.directories += rootDir.resolve("src/testAndroid/kotlin").path
+            resources.directories += rootDir.resolve("src/testAndroid/resources").path
         }
     }
 }

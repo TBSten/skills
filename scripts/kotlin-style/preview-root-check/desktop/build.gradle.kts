@@ -11,7 +11,7 @@ val skillDir = rootDir.resolve("../../../skills/kotlin-style")
 val kitDir = layout.buildDirectory.dir("generated/previewRoot/kotlin")
 
 // kit は手でコピーせず、利用者と同じ install script で置く。script の package・テーマの差し込みも一緒に確かめられる
-val installPreviewRoot by tasks.registering(Exec::class) {
+val installPreviewRoot = tasks.register<Exec>("installPreviewRoot") {
     inputs.dir(skillDir.resolve("assets/preview-root"))
     inputs.file(skillDir.resolve("scripts/preview_root.py"))
     inputs.property("material", material)
