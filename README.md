@@ -246,8 +246,8 @@ gh skill install tbsten/skills kotlin-style
 ```
 
 </td>
-<td>🧪 Experimental</td>
-<td>Review Kotlin / Compose code in TBSten's style (no as, !!, require; named args)</td>
+<td>🌱 WIP</td>
+<td>Review Kotlin / Compose code in TBSten's style and set up what a project lacks</td>
 </tr>
 <tr>
 <td>🟣 Kotlin Library / Tool Development</td>

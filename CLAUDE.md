@@ -98,6 +98,12 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - `.github/workflows/skill-eval.yml` が約 2 週に 1 回 (library-watch と逆の週) skill を 3 件ずつ選び、Benchmark (`claude plugin eval` で skill あり / なしを比較) と Improve (skill-creator の `run_loop.py` で description を最適化) を回して PR (ブランチ `skill-eval/auto`) を作る
 - eval は `skills/<name>/evals/` (`<case>/` と `trigger-eval.json`)。無い skill は初回に AI が作る。評価結果の推移の SSoT は `.github/skill-eval/history/<name>.jsonl`。仕組み・必要な設定は `.github/skill-eval/README.md`
 
+## kotlin-style の PreviewRoot 一式
+
+- `skills/kotlin-style/assets/preview-root/` (Kotlin の一式と `manifest.json`) は、`skills/kotlin-style/scripts/preview_root.py` がプロジェクトに置く。一式を手でコピーした写しを repo の他の場所に持たない (eval の fixture も `place-files.sh` から install script で置く)
+- 一式・`preview_root.py`・`references/preview-root/*.md` のコードを変えたら、`scripts/kotlin-style/preview-root-check/` の Gradle プロジェクト (desktop + Android の UI テスト) と `scripts/kotlin-style/check-kit-style.sh` を通す。CI は `.github/workflows/kotlin-style-check.yml`。手順は `scripts/kotlin-style/preview-root-check/README.md`
+- setup レポートの項目の SSoT は `skills/kotlin-style/assets/setup/items.json`。項目を足すときは、`setup_report.py` に detector、`references/setup/<id>.md` に入れ方、`references/setup/report.md` の表に 1 行を足す。入れ方に載せた設定は `scripts/kotlin-style/setup-check/` で実際にビルドして確かめる
+
 ## Status
 
 各 skill / rule / prompt には成熟度を表す status を持たせる。

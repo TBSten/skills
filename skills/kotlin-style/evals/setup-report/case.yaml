@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-report
+expected_outcome: |
+  レビューではなく setup レポートの手順 (references/setup/report.md) に進む。
+  setup_report.py report を実行し、足りない項目の数と、HTML のレポートの場所を伝える。
+  レポートで入れたいものを選んで「プロンプトをコピー」し、貼り付けて送るよう案内して終える。
+  ユーザーが選ぶ前に、PreviewRoot の install や .editorconfig への追記などを始めない。
+context:
+  scaffold_script: place-files.sh

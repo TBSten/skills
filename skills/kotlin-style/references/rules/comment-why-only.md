@@ -2,12 +2,12 @@
 id: comment-why-only
 tags: [general]
 detect: review
-summary: コメントは英語で、「なぜそうしたか」を書く
+summary: コメントには「なぜそうしたか」を書く (日本語でよい)
 ---
 
 # comment-why-only
 
-- コメントは英語で書く
+- コメントは日本語で書いてよい。英語に直させない (プロジェクトの規約が英語ならそちらに従う)
 - コメントには「なぜそうしたか」を書く。「何をするか」「何もしない」だけのコメントは、コードを読めば分かるので書かない。理由が無いならコメントごと消す
 - 次のものには、なぜを書いたコメントを付ける。書いていないと、読む人が「不要」と思って消したり、普通の書き方に直したりしてしまう
   - 回避策 (ライブラリや OS の不具合・癖への対処)。可能なら issue の URL も書く
@@ -20,10 +20,10 @@ summary: コメントは英語で、「なぜそうしたか」を書く
 
 ```kotlin
 // NG: 何をするかしか書いていない
-// Return if the list is empty
+// リストが空なら return する
 if (items.isEmpty()) return
 
 // OK: なぜを書く
-// An empty list means the first load has not finished; the loading UI is shown elsewhere.
+// 空なのは初回の読み込みが終わっていないとき。読み込み中の表示は親の画面が出す
 if (items.isEmpty()) return
 ```

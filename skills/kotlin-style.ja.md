@@ -4,6 +4,7 @@
 
 てべすてん流の Kotlin スタイルで Kotlin / Compose のコードをレビューする Claude Code スキル。
 機械で決まる違反は同梱の Python script が検出し、型や意図の判断が要るものは AI がスタイルの基準を読んで指摘する。
+プロジェクトに入れておきたいもの (Preview を操作できるようにする `PreviewRoot` 一式など) のうち、足りないものを調べて入れることもできる。
 
 ## インストール
 
@@ -21,6 +22,14 @@ gh skill install tbsten/skills kotlin-style
 
 ```text
 ui/home/ 以下の Kotlin の書き方をチェックして
+```
+
+```text
+このプロジェクトの setup レポートを出して
+```
+
+```text
+このプロジェクトに PreviewRoot を入れて
 ```
 
 対象を指定しなければ、未コミットの変更か、ベースブランチとの差分をレビューする。差分をレビューするときは、足した・変えた行だけを指摘する。
@@ -73,7 +82,8 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `let-null-check` | null チェックは基本 `if` で書き、`?.let { } ?: run { }` を使わない | script (候補) |
 | `minimal-visibility` | 可視性は本当に必要な分だけに絞る。特に constructor を疑う | script (候補) |
 | `common-composable-params` | 共通 Composable に使われない引数を出さず、レイアウトだけを共通化する | レビュー |
-| `preview-scope` | Preview は `= PreviewScope { }` で包み、中でテーマをもう一度包まない | script |
+| `preview-root` | Preview は `= PreviewRoot { }` で包み、中でテーマをもう一度包まない。値は `stringParameter` などで interactive preview から変えられるようにする | script・レビュー |
+| `named-preview-parameter-provider` | `PreviewParameterProvider` は直接実装せず、`NamedPreviewParameterProvider` / `NamedCollectionPreviewParameterProvider` を継承する | script (候補) |
 | `theme-semantic-grouping` | Theme は定数の寄せ集めにせず、設計上意味のあるまとまりでまとめる | レビュー |
 | `comment-why-only` | コメントには「なぜそうしたか」を書く (回避策・早期 return・普通と違う API・初期化順・何もしない分岐) | レビュー |
 | `kdoc-writing` | KDoc はメソッドごとに書く。すぐ嘘になる説明を避け、リネームで直し、図は `txt` ブロックに書く | レビュー |
@@ -91,6 +101,101 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 
 「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
 たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
+
+## setup レポート
+
+プロジェクトに入れておきたいもののうち、足りないものを HTML の一覧にする。
+一覧で入れたいものを選んで「プロンプトをコピー」を押すと、AI にそのまま渡せる依頼文ができる。
+
+```text
+このプロジェクトの setup レポートを出して
+```
+
+1. `scripts/setup_report.py report` がプロジェクトを調べ、HTML のレポートを書く
+2. レポートで、項目ごとに「入れる」「あとで」「要らない」を選び、プロンプトをコピーする
+3. コピーしたプロンプトを AI に渡すと、選んだものが入る。「要らない」にした項目は、次から足りないものに数えない
+
+| 項目 | 足りないと判断する条件 |
+|---|---|
+| `preview-root` | `PreviewRoot` 一式が無い。使っている引数の型に対して tier が足りない。同梱の一式と中身が違う |
+| `all-warnings-as-errors` | どの build ファイルにも `allWarningsAsErrors = true` が無い |
+| `ktlint-editorconfig` | `.editorconfig` に Kotlin 向けの設定が無い |
+| `android-config-object` | build ファイルに SDK・JVM の版が直接書かれている |
+| `kotest` | build ファイルと version catalog に kotest の依存が無い |
+
+レビューのときにも知らせる。まだレポートを出していないプロジェクトに足りないものがあれば、レビューの報告の最後に 1 文で伝える。
+skill が更新されて項目や同梱の一式が変わったときも、もう一度伝える。
+
+レポートを出した skill の版と「要らない」にした項目は、プロジェクトの `.claude/kotlin-style-setup.json` に残る。
+
+## `PreviewRoot`
+
+Compose の Preview を、interactive preview の画面から操作できるようにする部品一式である。
+Preview を `= PreviewRoot { }` で包み、引数を `stringParameter` などで渡すと、Preview の下に操作パネルが出る。
+パネルで値を変えると、その場で Composable が描き直される。静的な Preview は `default` の値で描かれる。
+
+```kotlin
+@Preview
+@Composable
+private fun MyButtonPreview() = PreviewRoot {
+    MyButton(
+        text = stringParameter(
+            default = "Click me",
+            hints = listOf("Emoji" to "🎉🎉🎉"),
+        ),
+        enabled = booleanParameter(name = "enabled"),
+        badge = stringParameter.nullable(name = "badge"),
+        onClick = event(name = "onClick"),
+    )
+}
+```
+
+| やりたいこと | 書き方 |
+|---|---|
+| 値を変える | `stringParameter(default = ...)`・`intParameter(default = 3, range = 0..5)` など |
+| 崩れやすい値をすぐ試す | `hints = listOf("名前" to 値)` |
+| null を取りうる引数に渡す | `stringParameter.nullable(...)` |
+| 値と `onValueChange` の組に渡す | `stringParameter.state(...)` |
+| 見せ方を選ぶ | 数値は `.slider` / `.field` / `.stepper`、候補は `.row` / `.dropdown` / `.radio` |
+| コールバックが呼ばれたことを見る | `event(name = "onClick")`。引数があるものは `valueEvent(...)`・`valueEvent2(...)`・`valueEvent3(...)` |
+| 呼ばれたときに Preview の状態も変える | `event(name = "onDismiss") { visible = false }` |
+| 種別が無い型に渡す | `choiceParameter(default = ..., hints = ...)`・`enumParameter(default = ...)` |
+
+density・fontScale・RTL・背景色・文字色などは、何も書かなくてもパネルの Environment から切り替えられる。Android ではダークテーマも切り替えられる。
+
+`@PreviewParameter` に渡す provider も一緒に入る。
+
+| やりたいこと | 書き方 |
+|---|---|
+| 値に名前を付けて並べる | `NamedPreviewParameterProvider` を継承し、`"名前" to 値` を並べる |
+| enum の `entries` や List をそのまま並べる | `NamedCollectionPreviewParameterProvider` を継承し、`collection` を渡す |
+| いくつかの provider を 1 つにまとめる | builder の中で `addAll(provider = ...)` |
+| 2 つ (3 つ) の provider の全部の組み合わせを作る | builder の中で `addCombinations(first = ..., second = ...) { a, b -> ... }` |
+
+### 入れ方
+
+```text
+このプロジェクトに PreviewRoot を入れて
+```
+
+`xxxParameter` (種別) は tier に分かれている。
+`scripts/preview_root.py scan` がプロジェクトの Composable の引数の型を数え、使われている型がある tier までを勧める。
+
+| tier | 渡せる型 |
+|---|---|
+| 0 (必ず入る) | `PreviewRoot` 本体、コールバック (`event` / `valueEvent`)、`choiceParameter`、Environment、`NamedPreviewParameterProvider` とその仲間 |
+| 1 | String・Boolean・Int・Long・Float・Double・enum・List |
+| 2 | Dp・TextUnit・Color・slot (`@Composable () -> Unit`)・Shape・TextStyle・PaddingValues・Modifier |
+| 3 | Alignment・Arrangement・TextAlign・FontWeight・ContentScale・Painter・Duration・DpSize |
+
+`scripts/preview_root.py install` が、package の宣言とプロジェクトのテーマの呼び出しを差し込んでファイルを置く。
+パネルは、Material 2 と Material 3 のうちプロジェクトが使っている方で作る。
+
+- tier を上げてもう一度実行すると、足りない種別だけが足される
+- プロジェクトで編集したファイルは上書きしない
+- プロジェクト独自の型の種別や、プロジェクトの CompositionLocal の切り替えも足せる
+
+同梱の一式は、CI が Compose Multiplatform (desktop) と Android (Robolectric) の両方で UI テストを回して確かめている。
 
 ## コンテキストを節約する仕組み
 
@@ -110,19 +215,34 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、55 ルールのうち 22 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、56 ルールのうち 23 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 
 | ファイル | 役割 |
 |---|---|
-| `SKILL.md` | レビューの手順 |
+| `SKILL.md` | レビューの手順と、setup への入口 |
 | `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・検出方法・要約を持つ |
 | `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
 | `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
+| `references/setup/report.md` | setup レポートを作り、選ばれたものを入れる手順 |
+| `references/setup/<項目>.md` | 項目ごとの入れ方 |
+| `scripts/setup_report.py` | 足りないものを調べてレポートを書く (`report`)。ほかに `dismiss`・`restore`・`apply`・`notice` がある |
+| `scripts/test_setup_report.py` | 上の script のテスト |
+| `assets/setup/items.json` | レポートに出す項目の一覧 |
+| `assets/setup/report.html` | レポートの HTML のひな形 |
+| `references/preview-root/setup.md` | `PreviewRoot` をプロジェクトに入れる手順 |
+| `references/preview-root/add-parameter.md` | 種別と Environment の足し方 |
+| `references/preview-root/generate-proposal.md` | 同じ形の Preview を自動生成する案 |
+| `scripts/preview_root.py` | 入れる tier を勧め (`scan`)、一式をプロジェクトに置く (`install`) |
+| `scripts/test_preview_root.py` | 上の script のテスト |
+| `assets/preview-root/manifest.json` | tier と種別、種別が受け持つ型の一覧 |
+| `assets/preview-root/kotlin/` | `PreviewRoot` 一式の Kotlin ファイル。本体・tier ごとの種別・Material 2 / 3 用・Android 用に分かれている |
 
 ## 既知の制約
 
 - script は正規表現で読むので、型は分からない。型が要るルールは候補として出し、AI が確かめる
 - `launched-effect-without-suspend` は、既知の suspend 関数の名前で判断する。プロジェクト独自の suspend 関数だけを呼ぶ `LaunchedEffect` も候補に出る
 - プロジェクトの CLAUDE.md や `.claude/rules/` と食い違うときは、プロジェクトの規約を優先する
+- `preview_root.py scan` も正規表現で引数の型を読む。typealias や別名 import の型は「種別が無い型」に数える
+- `PreviewRoot` のダークテーマの切り替えは Android だけにある。ほかの環境では、テーマが読むシステムの設定を差し替える公開 API が無い

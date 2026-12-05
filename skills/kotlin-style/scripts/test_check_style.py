@@ -141,6 +141,39 @@ class CheckStyleTest(unittest.TestCase):
         src = "fun f(p: Pair<Int, Int>) {}\nval t = Triple(1, 2, 3)\nval m = mapOf(1 to 2)\n"
         self.assertEqual(self.only(src, "no-pair-triple"), [1, 2])
 
+    def test_no_pair_triple_skips_preview_parameter_provider(self):
+        src = (
+            "class P : NamedPreviewParameterProvider<Int>(\n    \"a\" to 1,\n)\n"
+            "abstract class NamedPreviewParameterProvider<T>(\n    private vararg val namesAndValues: Pair<String, T>,\n) : PreviewParameterProvider<T>\n"
+        )
+        self.assertEqual(self.only(src, "no-pair-triple"), [])
+
+    def test_one_argument_per_line_ignores_type_arguments(self):
+        src = (
+            "fun f(\n    p: Pair<String, T>,\n    b: MutableList<Pair<String, T>>.() -> Unit,\n    c: (Map<String, Int>) -> Unit,\n) = 1\n"  # ok
+            "fun g(p: Map<String, Int>, q: Int) = 1\n"   # 6
+            "val x = if (a<b) f(a, b) else 0\n"          # 7
+        )
+        self.assertEqual(self.only(src, "one-argument-per-line"), [6, 7])
+
+    def test_positive_condition_skips_toggle(self):
+        src = "fun a() { expanded = !expanded }\nfun b() { state.on = !state.on }\nfun c() { x = !y }\nfun d() { if (!ok) x = !x }\n"
+        self.assertEqual(self.only(src, "positive-condition"), [3, 4])
+
+    def test_named_preview_parameter_provider(self):
+        src = (
+            "class A : PreviewParameterProvider<Int> {\n    override val values = sequenceOf(1)\n}\n"  # 1
+            "class B : CollectionPreviewParameterProvider<Mode>(Mode.entries)\n"                      # 4
+            "object C : Base(), PreviewParameterProvider<Int>\n"                                     # 5
+            "class D<T>(\n    val a: Int,\n) : PreviewParameterProvider<T>\n"                         # 6
+            "abstract class E<T> : PreviewParameterProvider<T>\n"                                    # ok
+            "class F : NamedPreviewParameterProvider<Int>(\"a\" to 1)\n"                              # ok
+            "class G : NamedCollectionPreviewParameterProvider<Mode>(collection = Mode.entries)\n"     # ok
+            "class H(p: PreviewParameterProvider<Int>)\n"                                            # ok
+            "fun dump(p: PreviewParameterProvider<*>) = 1\n"                                         # ok
+        )
+        self.assertEqual(self.only(src, "named-preview-parameter-provider"), [1, 4, 5, 6])
+
     def test_usecase_fun_interface(self):
         src = (
             "interface GetUserUseCase {\n    suspend operator fun invoke(): User\n}\n"
@@ -270,18 +303,22 @@ class CheckStyleTest(unittest.TestCase):
             "fun B(onLong: (() -> Unit)? = null) = 1\n"                 # 2
             "fun C(block: Scope.() -> Unit = {}) = 1\n"                 # DSL: ok (empty lambda instead)
             "fun D(map: Map<String, Int> = emptyMap()) = 1\n"           # ok
+            "private val Empty: () -> Unit = { /* the empty state of a slot */ }\n"  # a property, not a parameter: ok
+            "class E(\n    val onClick: () -> Unit = {},\n)\n"           # 7
+            "class F(val onClick: () -> Unit = {})\n"                   # 9
         )
-        self.assertEqual(self.only(src, "no-callback-default"), [1, 2])
+        self.assertEqual(self.only(src, "no-callback-default"), [1, 2, 7, 9])
         self.assertEqual(self.only(src, "empty-lambda-reason"), [3])
 
-    def test_preview_scope(self):
+    def test_preview_root(self):
         src = (
-            "@Preview\n@Composable\nprivate fun A() = PreviewScope {\n    Card()\n}\n"          # ok
+            "@Preview\n@Composable\nprivate fun A() = PreviewRoot {\n    Card()\n}\n"          # ok
             "@PreviewLightDark\n@Composable\nprivate fun B() {\n    Card()\n}\n"               # 8
-            "@Preview\n@Composable\nprivate fun C() = PreviewScope {\n    AppTheme {\n        Card()\n    }\n}\n"  # 14
+            "@Preview\n@Composable\nprivate fun C() = PreviewRoot {\n    AppTheme {\n        Card()\n    }\n}\n"  # 14
             "@Preview\nannotation class MyPreviews\n"                                             # ok
+            "@Preview\n@Composable\nprivate fun D(\n    @PreviewParameter(P::class) p: Param,\n) = MyButtonPreviewTemplate(\n    parameter = p,\n)\n"  # ok
         )
-        self.assertEqual(self.only(src, "preview-scope"), [8, 14])
+        self.assertEqual(self.only(src, "preview-root"), [8, 14])
 
     def test_ja_ascii_space(self):
         src = (
