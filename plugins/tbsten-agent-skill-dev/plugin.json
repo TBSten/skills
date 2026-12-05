@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tbsten-agent-skill-dev",
+  "version": "1.0.16",
+  "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps.",
+  "author": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "homepage": "https://github.com/TBSten/skills",
+  "repository": "https://github.com/TBSten/skills",
+  "keywords": [
+    "tbsten",
+    "development"
+  ]
+}

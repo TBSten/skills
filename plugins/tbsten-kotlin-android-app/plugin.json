@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tbsten-kotlin-android-app",
+  "version": "1.0.44",
+  "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing).",
+  "author": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "homepage": "https://github.com/TBSten/skills",
+  "repository": "https://github.com/TBSten/skills",
+  "keywords": [
+    "tbsten",
+    "development"
+  ]
+}

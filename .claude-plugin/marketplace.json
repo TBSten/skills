@@ -1,0 +1,108 @@
+{
+  "name": "tbsten-agent-plugins",
+  "owner": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "metadata": {
+    "description": "TBSten skills packaged as Agent Plugins 1.0, one plugin per group. Built from the main branch; do not edit."
+  },
+  "plugins": [
+    {
+      "name": "tbsten-task-management",
+      "displayName": "TBSten Task Management",
+      "description": "Local Markdown ticket system, a status board for tracking tasks, and project management advice with PM document templates.",
+      "version": "1.0.51",
+      "source": "./plugins/tbsten-task-management",
+      "category": "productivity",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-kotlin-android-app",
+      "displayName": "TBSten Kotlin / Android App Development",
+      "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing).",
+      "version": "1.0.44",
+      "source": "./plugins/tbsten-kotlin-android-app",
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-kotlin-library-dev",
+      "displayName": "TBSten Kotlin Library / Tool Development",
+      "description": "Kotlin library and tooling development (Compiler Plugin, KSP, Maven Central publish, IntelliJ plugin).",
+      "version": "1.0.62",
+      "source": "./plugins/tbsten-kotlin-library-dev",
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-web-frontend",
+      "displayName": "TBSten Web Frontend",
+      "description": "Web frontend scaffolding (React + Vite + Supabase).",
+      "version": "1.0.20",
+      "source": "./plugins/tbsten-web-frontend",
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-git-github",
+      "displayName": "TBSten Git / GitHub",
+      "description": "GitHub PR workflows (PR fix loop, exploratory PR / nightly verification, visual explanations).",
+      "version": "1.0.30",
+      "source": "./plugins/tbsten-git-github",
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-testing-verification",
+      "displayName": "TBSten Testing / Verification",
+      "description": "Verification method scoring and in-app feedback mode loops.",
+      "version": "1.0.58",
+      "source": "./plugins/tbsten-testing-verification",
+      "category": "testing",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-agent-skill-dev",
+      "displayName": "TBSten Agent / Skill Development",
+      "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps.",
+      "version": "1.0.16",
+      "source": "./plugins/tbsten-agent-skill-dev",
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    },
+    {
+      "name": "tbsten-contribute",
+      "displayName": "TBSten Contribute",
+      "description": "Skills for contributing new skills / rules / prompts to TBSten/skills via pull requests.",
+      "version": "1.0.48",
+      "source": "./plugins/tbsten-contribute",
+      "category": "development",
+      "author": {
+        "name": "TBSten"
+      },
+      "homepage": "https://github.com/TBSten/skills"
+    }
+  ]
+}

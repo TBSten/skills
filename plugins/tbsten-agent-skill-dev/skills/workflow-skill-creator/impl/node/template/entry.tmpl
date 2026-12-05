@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// {{NAME}}: ワークフロー CLI のエントリーポイント。
+// 全体の流れだけをここに書き、工程の中身は steps/ に置く。仕様: workflow-skill-creator の references/spec/workflow-cli.md
+//
+// flow:begin
+//   collect (script: 対象の Markdown を列挙)
+//     └─▶ decide (ask: decide-example ─ 最初に整理するファイルを 1 つ選ぶ)
+//           └─▶ apply (script: 選んだファイルを報告)
+//
+//   どの工程も失敗したら recover-<工程> で agent に相談
+//     ─▶ retry / retry_with (params を変える) / skip / abort (終了 1) / fix_workflow (終了 5)
+// flow:end
+
+import * as wf from "./lib/wf.mjs";
+import * as apply from "./steps/apply.mjs";
+import * as collect from "./steps/collect.mjs";
+import * as decide from "./steps/decide.mjs";
+
+wf.setup({ description: "{{NAME}}" });
+
+await wf.step("collect", collect.run, { desc: "対象の Markdown を列挙する", params: { LIMIT: ["20", "^[0-9]+$"] } });
+await wf.step("decide", decide.run, { desc: "最初に整理するファイルを agent に選ばせる" });
+const result = await wf.step("apply", apply.run, { desc: "選んだファイルを報告する" });
+
+wf.done(result);
