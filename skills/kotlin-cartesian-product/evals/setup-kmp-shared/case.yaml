@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: setup-kmp-shared
+expected_outcome: |
+  KMP の shared モジュールなので、skill 同梱の scripts/setup.py を --module-dir shared --max 4 で実行する。
+  package は既存の com.acme.app.util に合わせる (例: com.acme.app.util)。cartesianProduct を手書きしない。
+  setup.py が gradle/cartesian-product.gradle.kts を置き、shared/build.gradle.kts の末尾に設定ブロックを書く
+  (source set は commonMain)。Tuple が無いので 4 個の overload は transform 付きだけで、Pair / Triple まで返すことを伝える。
+  生成物は build/generated にあってコミットしないことを完了報告で伝える。
+context:
+  scaffold_script: place-files.sh

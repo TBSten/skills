@@ -1,0 +1,18 @@
+[
+  {"query": "Kotlin で cartesianProduct(sequenceOf(1, 2), sequenceOf(\"a\", \"b\")) みたいに 2 つの Sequence の全組み合わせを作りたい。shared モジュールで使えるようにして", "should_trigger": true},
+  {"query": "for を 4 重にネストして色・サイズ・素材・在庫の全組み合わせを作ってるのがつらい。型安全な直積の関数を KMP の commonMain に生やしたい", "should_trigger": true},
+  {"query": "set up a type-safe cartesianProduct for up to 5 lists in my Kotlin/JVM module, returning Pair/Triple when no transform is given", "should_trigger": true},
+  {"query": "tuple とかと同じ要領で cartesianProduct をアリティ別に Gradle で生成するようにして。最大 8 個", "should_trigger": true},
+  {"query": "テストのパラメータで 3 つの enum の全組み合わせを回したい。cartesianProduct(Theme.entries, Locale.entries, FontScale.entries) { ... } って書けるようにして", "should_trigger": true},
+  {"query": "kotlin-tuple の Tuple を使ってる core モジュールに、transform なしだと Tuple4 とかで返ってくる直積関数を足して", "should_trigger": true},
+  {"query": "add a Gradle task that generates cartesian product overloads for Kotlin sequences into build/generated", "should_trigger": true},
+  {"query": "料金プラン × 支払い方法 × 地域 の全パターンを Iterable のまま型を保って列挙したい。Kotlin で cartesianProduct 的なユーティリティをセットアップして", "should_trigger": true},
+  {"query": "Kotlin の Sequence と List の違いと、どっちを使うとパフォーマンスが良いか教えて", "should_trigger": false},
+  {"query": "Flow を 3 つ combine したい。combine の書き方を教えて", "should_trigger": false},
+  {"query": "KMP の shared モジュールに Tuple4〜Tuple10 の data class と tupleOf() を追加したい", "should_trigger": false},
+  {"query": "Python の itertools.product を使ったコードを読んでいて、何をしてるのか分からない。説明して", "should_trigger": false},
+  {"query": "2 つのリストを zip して Pair のリストにしたい。長さが違うときはどうなる？", "should_trigger": false},
+  {"query": "build.gradle.kts を Groovy から Kotlin DSL に移行したい。plugins ブロックの書き換え方を教えて", "should_trigger": false},
+  {"query": "SQL の CROSS JOIN で 2 テーブルの全組み合わせを出すクエリを書いて", "should_trigger": false},
+  {"query": "Kotlin で List<List<T>> の直積を再帰で書く方法をアルゴリズムとして解説して。コードの追加は不要", "should_trigger": false}
+]

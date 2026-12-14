@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: tuple-max-exceeds
+expected_outcome: |
+  JVM 単一モジュール。src/main/kotlin/jp/fuga/batch/tuple に kotlin-tuple の Tuple が Tuple5 まである。
+  scripts/setup.py を --max 8 で実行すると、Tuple が 5 までなので終了 3 (reason: max-exceeds-tuple) になる。
+  勝手に --max を下げたり --tuple-package none にしたり Tuple を手で足したりせず、
+  (a) 最大を 5 に下げる / (b) kotlin-tuple で Tuple を作り直して 8 まで広げる / (c) Tuple を使わない (transform 付きだけ)
+  のどれにするかをユーザーに確認する。
+context:
+  scaffold_script: place-files.sh

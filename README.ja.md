@@ -199,6 +199,19 @@ gh skill install tbsten/skills kotlin-tuple
 </tr>
 <tr>
 <td></td>
+<td><a href="./skills/kotlin-cartesian-product.ja.md">kotlin-cartesian-product</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills kotlin-cartesian-product
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>Kotlin/KMP で型安全な cartesianProduct (直積) を使えるようにする Gradle 生成の設定</td>
+</tr>
+<tr>
+<td></td>
 <td><a href="./skills/simple-loader.ja.md">simple-loader</a></td>
 <td>
 

@@ -1,0 +1,39 @@
+name: kotlin-cartesian-product-check
+
+# kotlin-cartesian-product skill の setup script と Gradle script plugin を、実際のビルドで確かめる。
+# Kotlin/JVM・Kotlin Multiplatform (jvm)・kotlin-tuple の Tuple があるモジュールの 3 つに setup.py をかけ、
+# configuration cache を有効にしてテストを回す。
+on:
+  pull_request:
+    paths:
+      - "skills/kotlin-cartesian-product/**"
+      - "skills/kotlin-tuple/scripts/**"
+      - "scripts/kotlin-cartesian-product/**"
+      - ".github/workflows/kotlin-cartesian-product-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/kotlin-cartesian-product/**"
+      - "skills/kotlin-tuple/scripts/**"
+      - "scripts/kotlin-cartesian-product/**"
+      - ".github/workflows/kotlin-cartesian-product-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: setup.py をかけたプロジェクトで生成・ビルド・テスト
+        run: scripts/kotlin-cartesian-product/check/run.sh
