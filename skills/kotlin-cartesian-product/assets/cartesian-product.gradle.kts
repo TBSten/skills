@@ -5,10 +5,14 @@
 //   extra["cartesianProduct.package"] = "com.example.util"       // 生成するコードの package (必須)
 //   extra["cartesianProduct.maxArity"] = 6                        // 何個の Sequence / Iterable まで受けるか (2..20、省略時 6)
 //   extra["cartesianProduct.tuplePackage"] = "com.example.tuple"  // kotlin-tuple の Tuple がある package (任意)
+//   extra["cartesianProduct.sourceSet"] = "main"                  // 生成先の source set (省略時 main)
+//   extra["cartesianProduct.autoGenerate"] = false                // true: compile のたびに build/generated へ生成 (省略時 false)
 //   apply(from = rootProject.file("gradle/cartesian-product.gradle.kts"))
-//   kotlin.sourceSets.getByName("main").kotlin.srcDir(tasks.named("generateCartesianProduct"))
 //
-// 生成物は build/generated/cartesianProduct/kotlin/<package>/CartesianProduct.kt。コミットしない。
+// autoGenerate = false (既定): `./gradlew :<module>:generateCartesianProduct` を叩いたときだけ
+//   src/<sourceSet>/kotlin/<package>/CartesianProduct.kt に書く。生成物はコミットする。
+// autoGenerate = true: build/generated/cartesianProduct/kotlin に書き、build.gradle.kts 側で
+//   kotlin.sourceSets[<sourceSet>].kotlin.srcDir(tasks.named("generateCartesianProduct")) とつなぐ。生成物はコミットしない。
 
 abstract class GenerateCartesianProductTask : DefaultTask() {
     @get:Input
@@ -21,19 +25,33 @@ abstract class GenerateCartesianProductTask : DefaultTask() {
     @get:Optional
     abstract val tuplePackage: Property<String>
 
+    /** autoGenerate = true のときの出力先 (中身はタスクが毎回作り直す)。 */
     @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
+    @get:Optional
+    abstract val generatedDir: DirectoryProperty
+
+    /** autoGenerate = false のときの出力先 (src の中の 1 ファイルだけを書く)。 */
+    @get:OutputFile
+    @get:Optional
+    abstract val sourceFile: RegularFileProperty
 
     @TaskAction
     fun generate() {
         val pkg = packageName.get()
         val max = maxArity.get()
         require(max in 2..20) { "cartesianProduct.maxArity must be in 2..20 (was $max)" }
-        val root = outputDir.get().asFile
-        root.deleteRecursively()
-        val dir = root.resolve(pkg.replace('.', '/'))
-        dir.mkdirs()
-        dir.resolve("CartesianProduct.kt").writeText(render(pkg, max, tuplePackage.orNull))
+        val code = render(pkg, max, tuplePackage.orNull)
+        val file = when {
+            generatedDir.isPresent -> {
+                val root = generatedDir.get().asFile
+                root.deleteRecursively()
+                root.resolve(pkg.replace('.', '/')).resolve("CartesianProduct.kt")
+            }
+            sourceFile.isPresent -> sourceFile.get().asFile
+            else -> throw GradleException("generateCartesianProduct has no output (set generatedDir or sourceFile)")
+        }
+        file.parentFile.mkdirs()
+        file.writeText(code)
     }
 
     private fun render(pkg: String, max: Int, tuplePkg: String?): String = buildString {
@@ -50,11 +68,9 @@ abstract class GenerateCartesianProductTask : DefaultTask() {
     }.trimEnd() + "\n"
 
     private fun StringBuilder.appendFunctions(n: Int, tuplePkg: String?) {
-        val idx = 0 until n
+        val idx = 1..n
         val types = idx.joinToString(", ") { "A$it" }
         val vars = idx.joinToString(", ") { "a$it" }
-        val names = idx.map { ORDINALS[it] }
-        val refs = names.joinToString(", ") { "[$it]" }
         val tupleType = when {
             n == 2 -> "Pair<$types>"
             n == 3 -> "Triple<$types>"
@@ -68,66 +84,73 @@ abstract class GenerateCartesianProductTask : DefaultTask() {
         }
 
         for (kind in listOf("Sequence", "Iterable")) {
+            val prefix = kind.replaceFirstChar { it.lowercase() }
+            val names = idx.map { "$prefix$it" }
+            val refs = names.joinToString(", ") { "[$it]" }
             val result = if (kind == "Sequence") "Sequence" else "List"
             val builder = if (kind == "Sequence") "sequence" else "buildList"
             val emit = if (kind == "Sequence") "yield" else "add"
+            val shape = if (kind == "Sequence") "a lazy [Sequence]" else "a [List]"
 
             appendLine("/**")
-            appendLine(" * Returns the cartesian product of $refs as ${if (kind == "Sequence") "a lazy [Sequence]" else "a [List]"},")
-            appendLine(" * applying [transform] to each combination.")
+            appendLine(" * Returns the cartesian product of $refs as $shape,")
+            appendLine(" * combining each combination with [combine].")
             appendLine(" *")
             appendLine(" * Combinations are emitted in lexicographic order: the last argument varies fastest.")
             if (kind == "Sequence") {
-                appendLine(" * Each argument except [first] is iterated once per combination of the preceding ones,")
+                appendLine(" * Each argument except [${names.first()}] is iterated once per combination of the preceding ones,")
                 appendLine(" * so it must be re-iterable (a constrained-once sequence throws).")
             } else {
-                appendLine(" * Each argument except [first] is iterated once per combination of the preceding ones.")
+                appendLine(" * Each argument except [${names.first()}] is iterated once per combination of the preceding ones.")
             }
             appendLine(" */")
             appendLine("fun <$types, R> cartesianProduct(")
-            idx.forEach { appendLine("    ${names[it]}: $kind<A$it>,") }
-            appendLine("    transform: ($types) -> R,")
+            idx.forEach { appendLine("    ${names[it - 1]}: $kind<A$it>,") }
+            appendLine("    combine: ($types) -> R,")
             appendLine("): $result<R> = $builder {")
-            idx.forEach { appendLine("    ".repeat(it + 1) + "for (a$it in ${names[it]}) {") }
-            appendLine("    ".repeat(n + 1) + "$emit(transform($vars))")
-            idx.reversed().forEach { appendLine("    ".repeat(it + 1) + "}") }
+            idx.forEach { appendLine("    ".repeat(it) + "for (a$it in ${names[it - 1]}) {") }
+            appendLine("    ".repeat(n + 1) + "$emit(combine($vars))")
+            idx.reversed().forEach { appendLine("    ".repeat(it) + "}") }
             appendLine("}")
             appendLine()
 
             if (tupleType != null) {
                 appendLine("/**")
-                appendLine(" * Returns the cartesian product of $refs as ${if (kind == "Sequence") "a lazy [Sequence]" else "a [List]"} of [${tupleType.substringBefore('<')}].")
+                appendLine(" * Returns the cartesian product of $refs as $shape of [${tupleType.substringBefore('<')}].")
                 appendLine(" *")
-                appendLine(" * See the overload with `transform` for the iteration order.")
+                appendLine(" * See the overload with `combine` for the iteration order.")
                 appendLine(" */")
                 appendLine("fun <$types> cartesianProduct(")
-                idx.forEach { appendLine("    ${names[it]}: $kind<A$it>,") }
+                names.forEachIndexed { i, name -> appendLine("    $name: $kind<A${i + 1}>,") }
                 appendLine("): $result<$tupleType> = cartesianProduct(${names.joinToString(", ")}) { $vars -> $tupleCtor($vars) }")
                 appendLine()
             }
         }
     }
-
-    private companion object {
-        val ORDINALS = listOf(
-            "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
-            "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth",
-        )
-    }
 }
 
 fun cartesianProductSetting(key: String): Any? = extra.properties["cartesianProduct.$key"]
 
+val cartesianProductPackage: String = cartesianProductSetting("package")?.toString()
+    ?: throw GradleException(
+        "extra[\"cartesianProduct.package\"] is not set. Set it in build.gradle.kts before apply(from = .../cartesian-product.gradle.kts).",
+    )
+val cartesianProductAutoGenerate: Boolean = cartesianProductSetting("autoGenerate")?.toString()?.toBoolean() ?: false
+val cartesianProductSourceSet: String = cartesianProductSetting("sourceSet")?.toString() ?: "main"
+
 tasks.register<GenerateCartesianProductTask>("generateCartesianProduct") {
     group = "build"
     description = "Generates cartesianProduct(...) overloads for 2..maxArity Sequences / Iterables."
-    packageName.set(
-        cartesianProductSetting("package")?.toString()
-            ?: throw GradleException(
-                "extra[\"cartesianProduct.package\"] is not set. Set it in build.gradle.kts before apply(from = .../cartesian-product.gradle.kts).",
-            ),
-    )
+    packageName.set(cartesianProductPackage)
     maxArity.set(cartesianProductSetting("maxArity")?.toString()?.toInt() ?: 6)
     tuplePackage.set(cartesianProductSetting("tuplePackage")?.toString())
-    outputDir.set(layout.buildDirectory.dir("generated/cartesianProduct/kotlin"))
+    if (cartesianProductAutoGenerate) {
+        generatedDir.set(layout.buildDirectory.dir("generated/cartesianProduct/kotlin"))
+    } else {
+        sourceFile.set(
+            layout.projectDirectory.file(
+                "src/$cartesianProductSourceSet/kotlin/${cartesianProductPackage.replace('.', '/')}/CartesianProduct.kt",
+            ),
+        )
+    }
 }

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # kotlin-cartesian-product skill の setup script と Gradle script plugin を、実際のビルドで確かめる。
 # このディレクトリを作業用ディレクトリに写し、3 つのモジュールに setup.py をかけてから test を回す。
-#   jvm   : Kotlin/JVM、Tuple なし (Pair / Triple まで)
-#   kmp   : Kotlin Multiplatform (jvm target)、commonMain に生成
-#   tuple : kotlin-tuple の generate.py で Tuple を置いたモジュール。Tuple を返す overload まで出る
+#   jvm   : Kotlin/JVM、Tuple なし (Pair / Triple まで)。既定の手動生成 (タスクで src に書く)
+#   kmp   : Kotlin Multiplatform (jvm target)、--auto-generate (compile のたびに build/generated へ)
+#   tuple : kotlin-tuple の generate.py で Tuple を置いたモジュール。Tuple を返す overload まで出る。手動生成
 # configuration cache を有効にして回し、setup.py の 2 回目が何も変えない (冪等) ことも見る。
 #
 # usage: scripts/kotlin-cartesian-product/check/run.sh [--keep]
@@ -26,7 +26,7 @@ python3 "$tuple_gen" --package com.example.tuple --max 8 --parts tuple,factory \
   --out "$work/tuple/src/main/kotlin/com/example/tuple" > /dev/null
 
 python3 "$setup" --module-dir "$work/jvm" --package com.example.util > /dev/null
-python3 "$setup" --module-dir "$work/kmp" --package com.example.shared --max 3 > /dev/null
+python3 "$setup" --module-dir "$work/kmp" --package com.example.shared --max 3 --auto-generate > /dev/null
 out="$(python3 "$setup" --module-dir "$work/tuple" --package com.example.util --max 8)"
 echo "$out" | grep -q '"tuplePackage": "com.example.tuple"' ||
   { echo "ERROR check: tuple モジュールで kotlin-tuple の Tuple を見つけられなかった — $out" >&2; exit 1; }
@@ -41,12 +41,27 @@ set -e
 before="$(cat "$work"/*/build.gradle.kts "$work/gradle/cartesian-product.gradle.kts" | sha256sum)"
 python3 "$setup" --module-dir "$work/jvm" --package com.example.util | grep -q '"state": "unchanged"' ||
   { echo "ERROR check: 2 回目の setup.py が jvm/build.gradle.kts を変えた (冪等でない)" >&2; exit 1; }
-python3 "$setup" --module-dir "$work/kmp" --package com.example.shared --max 3 > /dev/null
+python3 "$setup" --module-dir "$work/kmp" --package com.example.shared --max 3 --auto-generate > /dev/null
 python3 "$setup" --module-dir "$work/tuple" --package com.example.util --max 8 > /dev/null
 after="$(cat "$work"/*/build.gradle.kts "$work/gradle/cartesian-product.gradle.kts" | sha256sum)"
 [ "$before" = "$after" ] || { echo "ERROR check: 2 回目の setup.py でファイルが変わった (冪等でない)" >&2; exit 1; }
 
+# 手動生成のモジュールは、タスクを叩くまで src に何も無い
+jvm_src="$work/jvm/src/main/kotlin/com/example/util/CartesianProduct.kt"
+[ ! -e "$jvm_src" ] || { echo "ERROR check: タスクを叩く前に $jvm_src がある" >&2; exit 1; }
+"$here/gradlew" -p "$work" --no-daemon :jvm:generateCartesianProduct :tuple:generateCartesianProduct
+[ -f "$jvm_src" ] || { echo "ERROR check: generateCartesianProduct が $jvm_src を書かなかった" >&2; exit 1; }
+# 生成したファイルを「既存の手書き cartesianProduct」と見なさない
+python3 "$setup" --module-dir "$work/jvm" --package com.example.util | grep -q '"existingFunctions": \[\]' ||
+  { echo "ERROR check: 生成したファイルが existingFunctions に入った" >&2; exit 1; }
+
 "$here/gradlew" -p "$work" --no-daemon :jvm:test :kmp:jvmTest :tuple:test
+# 自動生成の kmp だけが compile で generateCartesianProduct を呼ぶ
+"$here/gradlew" -p "$work" --no-daemon :jvm:test :kmp:jvmTest --dry-run > "$work/dry.log"
+grep -q ":kmp:generateCartesianProduct" "$work/dry.log" ||
+  { echo "ERROR check: 自動生成の kmp で compile が generateCartesianProduct を呼ばない" >&2; exit 1; }
+! grep -q ":jvm:generateCartesianProduct" "$work/dry.log" ||
+  { echo "ERROR check: 手動生成の jvm で test が generateCartesianProduct を呼んだ" >&2; exit 1; }
 # configuration cache の再利用でも通ること
 "$here/gradlew" -p "$work" --no-daemon :jvm:test :kmp:jvmTest :tuple:test --rerun-tasks 2>&1 | tee "$work/second.log" | tail -n 5
 grep -q "Reusing configuration cache" "$work/second.log" ||
@@ -63,6 +78,7 @@ ran kmp jvmTest 2
 ran tuple test 2
 
 # Tuple を使わないモジュールには Tuple を返す overload が出ない
-gen="$work/jvm/build/generated/cartesianProduct/kotlin/com/example/util/CartesianProduct.kt"
-! grep -q "Tuple" "$gen" || { echo "ERROR check: Tuple の無い jvm モジュールに Tuple を使うコードが生成された — $gen" >&2; exit 1; }
+! grep -q "Tuple" "$jvm_src" || { echo "ERROR check: Tuple の無い jvm モジュールに Tuple を使うコードが生成された — $jvm_src" >&2; exit 1; }
+[ -f "$work/kmp/build/generated/cartesianProduct/kotlin/com/example/shared/CartesianProduct.kt" ] ||
+  { echo "ERROR check: 自動生成の kmp で build/generated に生成されていない" >&2; exit 1; }
 echo "OK cartesian-product-check: jvm=6 kmp=2 tuple=2"
