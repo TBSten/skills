@@ -1,13 +1,17 @@
 ---
 name: contribute-skill
-description: >
-  現在のプロジェクトで得た知見・パターン・ワークフローを TBSten/skills リポジトリに
-  skill として登録するための PR を自動作成する。
-  プロジェクトの CLAUDE.md、.claude/rules/、.claude/skills/、コードベースから知見を収集し、
-  再利用可能な skill としてパッケージングして PR を作成するまでを一貫して行う。
-  Use when requested: "知見をスキルリポジトリに登録", "contribute skill", "この知見を共有",
-  "スキルとして登録", "知見をまとめて PR", "このパターンをスキル化".
-  gh CLI と git がインストールされている必要がある。
+description: >-
+  Use this skill when the user wants to publish knowledge from the current project (a workflow, coding pattern, utility, or procedure from CLAUDE.md, .claude/skills/, or the codebase) as a new reusable **skill** in the TBSten/skills repository. A skill here means an on-demand procedure that Claude invokes when a matching request comes in. The skill generalizes the knowledge, removes project-specific details, adds docs and examples, and opens a PR. Typical phrasing: "スキル化して TBSten/skills に出す", "スキルとして登録", "contribute skill", "package this as a reusable skill".
+
+
+  Do NOT use it when the user asks for a different artifact type, even if the target is TBSten/skills:
+
+  - a **rule**: always-on guidance such as conventions or naming rules
+
+  - a **prompt**: a one-shot or one-time setup prompt
+
+
+  Also do not use it for editing, reviewing, tuning, or changing the status of skills that already exist in the repo, or for creating local skills in the current project only. Requires git and the gh CLI.
 metadata:
   status: Active
 ---
