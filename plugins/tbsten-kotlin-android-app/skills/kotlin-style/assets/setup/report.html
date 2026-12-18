@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kotlin-style setup レポート</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1c2024; --sub: #5b6570; --line: #dfe3e8;
+    --accent: #6d4aff; --accent-text: #ffffff; --code: #f0f2f5;
+    --missing: #c62828; --partial: #b26a00; --update: #1565c0; --ok: #2e7d32; --na: #6b7280;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --card: #1b2026; --text: #e8ebee; --sub: #9aa4af; --line: #2c333b;
+      --accent: #9f8bff; --accent-text: #14101f; --code: #242a31;
+      --missing: #ff8a80; --partial: #ffc266; --update: #82b1ff; --ok: #81c784; --na: #9aa4af;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 220px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; color: var(--sub); font-weight: 600; }
+  .lead { color: var(--sub); margin: 0 0 4px; }
+  .project { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; color: var(--sub); word-break: break-all; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 12px; }
+  .card.picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .title { font-weight: 700; font-size: 16px; }
+  .pill { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .missing { color: var(--missing); } .partial { color: var(--partial); } .update { color: var(--update); }
+  .ok { color: var(--ok); } .na { color: var(--na); }
+  .why { margin: 6px 0 8px; }
+  .detail { margin: 0 0 12px; padding: 8px 12px; background: var(--code); border-radius: 8px; font-size: 13px; color: var(--sub); }
+  .detail div { overflow-wrap: anywhere; }
+  .rule { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .row .label { font-size: 13px; color: var(--sub); min-width: 5em; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    font: inherit; font-size: 13px; padding: 5px 14px; border: 0; border-right: 1px solid var(--line);
+    background: transparent; color: var(--text); cursor: pointer;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+  .seg button:focus-visible, .bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .quiet { display: flex; align-items: baseline; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .quiet .note { color: var(--sub); font-size: 13px; flex: 1 1 240px; overflow-wrap: anywhere; }
+  .quiet label { font-size: 13px; color: var(--sub); white-space: nowrap; }
+  .empty { color: var(--sub); padding: 12px 4px; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+    padding: 12px 16px; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08);
+  }
+  .bar .inner { max-width: 860px; margin: 0 auto; }
+  .bar .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .bar .count { flex: 1 1 auto; font-size: 13px; color: var(--sub); }
+  .bar button { font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .bar button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
+  .bar button:disabled { opacity: .45; cursor: not-allowed; }
+  #prompt {
+    width: 100%; margin: 10px 0 0; padding: 10px 12px; height: 104px; resize: vertical; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--code); color: var(--text);
+    font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>kotlin-style setup レポート</h1>
+  <p class="lead">入れたいものを選び、下の「プロンプトをコピー」を押して、AI にそのまま渡す。</p>
+  <p class="project" id="project"></p>
+
+  <h2 id="due-heading">足りないもの</h2>
+  <div id="due"></div>
+
+  <h2>入っているもの・対象外</h2>
+  <div id="rest"></div>
+</main>
+
+<div class="bar">
+  <div class="inner">
+    <div class="actions">
+      <span class="count" id="count"></span>
+      <button type="button" id="all">足りないものをすべて選ぶ</button>
+      <button type="button" class="primary" id="copy" disabled>プロンプトをコピー</button>
+    </div>
+    <textarea id="prompt" readonly aria-label="AI に渡すプロンプト"></textarea>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("data").textContent);
+  var DUE = ["missing", "partial", "update"];
+  var CHOICES = [["add", "入れる"], ["later", "あとで"], ["dismiss", "要らない"]];
+  // item id -> { choice: "add" | "later" | "dismiss", option: string | null, restore: boolean }
+  var picks = {};
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function isDue(item) {
+    return DUE.indexOf(item.state) !== -1 && !item.dismissed;
+  }
+
+  function segment(buttons, pressed, onPick) {
+    var seg = el("div", "seg");
+    buttons.forEach(function (pair) {
+      var button = el("button", "", pair[1]);
+      button.type = "button";
+      button.dataset.value = pair[0];
+      button.setAttribute("aria-pressed", String(pair[0] === pressed));
+      button.addEventListener("click", function () { onPick(pair[0]); });
+      seg.appendChild(button);
+    });
+    return seg;
+  }
+
+  function header(item) {
+    var head = el("div", "head");
+    head.appendChild(el("span", "pill " + item.state, item.stateLabel));
+    head.appendChild(el("span", "title", item.title));
+    head.appendChild(el("span", "rule", item.id));
+    return head;
+  }
+
+  function dueCard(item) {
+    var pick = picks[item.id];
+    var card = el("section", "card" + (pick.choice === "add" ? " picked" : ""));
+    card.dataset.item = item.id;
+    card.appendChild(header(item));
+    card.appendChild(el("p", "why", item.why));
+    var detail = el("div", "detail");
+    item.detail.forEach(function (line) { detail.appendChild(el("div", "", line)); });
+    card.appendChild(detail);
+    if (item.option) {
+      var optionRow = el("div", "row");
+      optionRow.appendChild(el("span", "label", item.option.label));
+      var options = item.option.choices.map(function (choice) { return [choice.value, choice.label]; });
+      optionRow.appendChild(segment(options, pick.option, function (value) {
+        pick.option = value;
+        pick.choice = "add";
+        render();
+      }));
+      card.appendChild(optionRow);
+    }
+    var choiceRow = el("div", "row");
+    choiceRow.appendChild(el("span", "label", "どうする"));
+    choiceRow.appendChild(segment(CHOICES, pick.choice, function (value) {
+      pick.choice = value;
+      render();
+    }));
+    card.appendChild(choiceRow);
+    return card;
+  }
+
+  function quietRow(item) {
+    var row = el("div", "quiet");
+    row.dataset.item = item.id;
+    row.appendChild(el("span", "pill " + item.state, item.dismissed ? "出さない設定" : item.stateLabel));
+    row.appendChild(el("span", "title", item.title));
+    row.appendChild(el("span", "note", item.detail[0] || ""));
+    if (item.dismissed) {
+      var label = el("label");
+      var box = el("input");
+      box.type = "checkbox";
+      box.checked = picks[item.id].restore;
+      box.addEventListener("change", function () {
+        picks[item.id].restore = box.checked;
+        render();
+      });
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(" また出す"));
+      row.appendChild(label);
+    }
+    return row;
+  }
+
+  function buildPrompt() {
+    var add = [], dismiss = [], restore = [];
+    data.items.forEach(function (item) {
+      var pick = picks[item.id];
+      if (isDue(item) && pick.choice === "add") {
+        add.push("- " + item.id + (item.option ? " (" + item.option.name + "=" + pick.option + ")" : ""));
+      }
+      if (isDue(item) && pick.choice === "dismiss") dismiss.push("- " + item.id);
+      if (item.dismissed && pick.restore) restore.push("- " + item.id);
+    });
+    if (add.length + dismiss.length + restore.length === 0) return "";
+    var lines = ["kotlin-style skill の setup を実行して。", "", "プロジェクト: " + data.project];
+    if (add.length) lines = lines.concat(["入れるもの:"], add);
+    if (dismiss.length) lines = lines.concat(["今後は出さないもの:"], dismiss);
+    if (restore.length) lines = lines.concat(["また出すもの:"], restore);
+    return lines.join("\n") + "\n";
+  }
+
+  function render() {
+    var due = document.getElementById("due");
+    var rest = document.getElementById("rest");
+    due.textContent = "";
+    rest.textContent = "";
+    var dueItems = data.items.filter(isDue);
+    dueItems.forEach(function (item) { due.appendChild(dueCard(item)); });
+    if (dueItems.length === 0) due.appendChild(el("p", "empty", "足りないものは無い。"));
+    data.items.filter(function (item) { return !isDue(item); }).forEach(function (item) {
+      rest.appendChild(quietRow(item));
+    });
+    document.getElementById("due-heading").textContent = "足りないもの (" + dueItems.length + ")";
+    var prompt = buildPrompt();
+    var adding = dueItems.filter(function (item) { return picks[item.id].choice === "add"; }).length;
+    document.getElementById("prompt").value = prompt;
+    document.getElementById("copy").disabled = prompt === "";
+    document.getElementById("count").textContent = prompt === ""
+      ? "入れたいものを選ぶと、ここにプロンプトができる"
+      : adding + " 件を入れるプロンプト";
+    document.getElementById("all").disabled = dueItems.length === 0;
+  }
+
+  function copyPrompt() {
+    var area = document.getElementById("prompt");
+    var button = document.getElementById("copy");
+    function done() {
+      button.textContent = "コピーした";
+      setTimeout(function () { button.textContent = "プロンプトをコピー"; }, 1600);
+    }
+    function fallback() {
+      // file:// で開くと clipboard API が使えないブラウザがある
+      area.focus();
+      area.select();
+      document.execCommand("copy");
+      done();
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(area.value).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  data.items.forEach(function (item) {
+    picks[item.id] = { choice: "later", option: item.option ? item.option.default : null, restore: false };
+  });
+  document.getElementById("project").textContent = data.project;
+  document.getElementById("copy").addEventListener("click", copyPrompt);
+  document.getElementById("all").addEventListener("click", function () {
+    data.items.filter(isDue).forEach(function (item) { picks[item.id].choice = "add"; });
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

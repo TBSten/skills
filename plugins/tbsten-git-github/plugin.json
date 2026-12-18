@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tbsten-git-github",
+  "version": "1.0.30",
+  "description": "GitHub PR workflows (PR fix loop, exploratory PR / nightly verification, visual explanations).",
+  "author": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "homepage": "https://github.com/TBSten/skills",
+  "repository": "https://github.com/TBSten/skills",
+  "keywords": [
+    "tbsten",
+    "development"
+  ]
+}

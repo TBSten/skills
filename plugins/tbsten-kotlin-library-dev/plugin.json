@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tbsten-kotlin-library-dev",
+  "version": "1.0.62",
+  "description": "Kotlin library and tooling development (Compiler Plugin, KSP, Maven Central publish, IntelliJ plugin).",
+  "author": {
+    "name": "TBSten",
+    "url": "https://github.com/TBSten"
+  },
+  "homepage": "https://github.com/TBSten/skills",
+  "repository": "https://github.com/TBSten/skills",
+  "keywords": [
+    "tbsten",
+    "development"
+  ]
+}
