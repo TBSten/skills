@@ -1,6 +1,7 @@
 ---
 id: kotest-free-spec
 tags: [test]
+category: test
 detect: review
 summary: テストは kotest FreeSpec、日本語の名前、連番なし
 ---

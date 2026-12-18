@@ -2,6 +2,7 @@
 id: file-long
 aliases: [file-too-long]
 tags: [general]
+category: format
 detect: script
 summary: 300 行で分割を検討、500 行で分割
 ---

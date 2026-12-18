@@ -2,6 +2,7 @@
 id: preview-root
 aliases: [preview-scope]
 tags: [compose]
+category: compose
 detect: review
 summary: Preview は = PreviewRoot { } で包み、中でテーマを包まない。引数は stringParameter などで interactive preview から変えられるようにする
 ---

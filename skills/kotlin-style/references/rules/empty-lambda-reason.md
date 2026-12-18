@@ -1,6 +1,7 @@
 ---
 id: empty-lambda-reason
 tags: [general]
+category: comments
 detect: script
 summary: 空のラムダには、何もしない理由をコメントで書く
 ---

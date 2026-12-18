@@ -1,6 +1,7 @@
 ---
 id: no-crashing-collection-api
 tags: [general]
+category: errors
 detect: script
 summary: first() のようにクラッシュしうる API を避け、find { }?.let { } を使う
 ---

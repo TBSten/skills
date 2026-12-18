@@ -1,6 +1,7 @@
 ---
 id: state-as-sealed-interface
 tags: [general]
+category: types
 detect: review
 summary: null と Boolean の組み合わせで状態を表さず、sealed interface にする
 ---

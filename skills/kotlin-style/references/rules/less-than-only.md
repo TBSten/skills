@@ -1,6 +1,7 @@
 ---
 id: less-than-only
 tags: [general]
+category: control-flow
 detect: script
 summary: 比較演算子は < と <= だけを使い、数直線の順に並べる
 ---

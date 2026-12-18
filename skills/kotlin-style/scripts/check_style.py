@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer.
@@ -22,7 +22,7 @@ PATH may be a file or a directory (searched for *.kt / *.kts).
 --diff reports only findings on lines added since BASE (git diff BASE).
 --library adds the library tag even when no build file with explicitApi() is found.
 --show-rules prints the bodies of those rules instead of their paths (one call, no extra reads).
---list-rules prints every rule (id, tags, detect, summary) and exits.
+--list-rules prints every rule (id, category, tags, detect, summary) grouped by category and exits.
 A `SETUP kotlin-style: due=N (...)` line before the last line means the project was never given a setup
 report (or the skill changed since) and lacks things the style expects; see setup_report.py.
 Exit code: 0 when the check ran (with or without findings), 2 on usage errors.
@@ -239,6 +239,15 @@ RULES_ON_CODE = [
             r"|(?<![\w.])fun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?\w+IfNeeded\s*\("
         ),
         "A redundant suffix (`...Value` type, `...IfNeeded` function). Drop it, or nest the name (`DeepLink.Destination`).",
+    ),
+    (
+        "coroutine-scope-name",
+        re.compile(
+            r"(?<![\w.])scope\s*:\s*CoroutineScope\b"
+            r"|(?<![\w.])(?:val|var)\s+scope\s*=\s*(?:rememberCoroutineScope|CoroutineScope|MainScope)\s*\("
+        ),
+        "Do not name a CoroutineScope `scope`: it drops too much. Name it `coroutineScope`, "
+        "or by its role (`applicationScope`, `screenScope`).",
     ),
     (
         "no-println",
@@ -808,6 +817,22 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
     return findings
 
 
+# What a rule is about, in the order the rule list shows them. `tags` decide which rules are read;
+# `category` only groups them for people. Keep in sync with the rule tables in skills/kotlin-style(.ja).md.
+CATEGORIES = {
+    "naming": "命名",
+    "types": "null と型",
+    "control-flow": "条件と分岐",
+    "errors": "例外とエラー",
+    "functions": "関数と API の形",
+    "comments": "コメントと KDoc",
+    "format": "書式とファイル",
+    "project": "プロジェクトと保守",
+    "compose": "Compose の UI",
+    "test": "テスト",
+}
+
+
 def load_rules() -> list[dict]:
     """Read the frontmatter of every references/rules/*.md."""
     rules = []
@@ -829,6 +854,11 @@ def load_rules() -> list[dict]:
             else:
                 meta[key.strip()] = value
         meta.setdefault("aliases", [])
+        if meta.get("category") not in CATEGORIES:
+            raise ValueError(
+                f"{path}: frontmatter `category` must be one of {', '.join(CATEGORIES)} "
+                f"(got {meta.get('category')!r}). Add `category: <one of them>` under `tags`."
+            )
         rules.append(meta)
     return rules
 
@@ -1094,8 +1124,9 @@ def main(argv: list[str]) -> int:
 
     rules = load_rules()
     if args.list_rules:
-        for r in rules:
-            print(f"{r['id']}\t[{', '.join(r['tags'])}]\t{r['detect']}\t{r['summary']}")
+        order = list(CATEGORIES)
+        for r in sorted(rules, key=lambda r: (order.index(r["category"]), r["id"])):
+            print(f"{r['id']}\t{r['category']}\t[{', '.join(r['tags'])}]\t{r['detect']}\t{r['summary']}")
         return 0
 
     if bool(args.paths) == bool(args.diff):

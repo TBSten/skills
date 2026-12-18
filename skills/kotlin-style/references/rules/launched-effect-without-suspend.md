@@ -1,6 +1,7 @@
 ---
 id: launched-effect-without-suspend
 tags: [compose]
+category: compose
 detect: candidate
 summary: suspend しないなら LaunchedEffect を使わない
 ---

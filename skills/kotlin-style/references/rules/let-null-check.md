@@ -1,6 +1,7 @@
 ---
 id: let-null-check
 tags: [general]
+category: types
 detect: candidate
 summary: null チェックは基本 if で書き、?.let { } ?: run { } を使わない
 ---

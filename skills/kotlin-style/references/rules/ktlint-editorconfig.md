@@ -1,6 +1,7 @@
 ---
 id: ktlint-editorconfig
 tags: [general]
+category: project
 detect: review
 summary: 書式は ktlint と .editorconfig に任せる。足りない設定を提案する
 ---

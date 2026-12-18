@@ -1,6 +1,7 @@
 ---
 id: no-unsafe-cast
 tags: [general]
+category: types
 detect: script
 summary: as を使わず as? ?: throw にする
 ---

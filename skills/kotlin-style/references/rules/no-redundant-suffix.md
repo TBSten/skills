@@ -1,6 +1,7 @@
 ---
 id: no-redundant-suffix
 tags: [general]
+category: naming
 detect: candidate
 summary: XxxValue・XxxIfNeeded のような冗長な接尾辞を付けず、必要なら入れ子の名前にする
 ---

@@ -1,6 +1,7 @@
 ---
 id: all-warnings-as-errors
 tags: [general]
+category: project
 detect: script
 summary: ビルド設定で kotlin.compilerOptions.allWarningsAsErrors = true を強く推奨する
 ---

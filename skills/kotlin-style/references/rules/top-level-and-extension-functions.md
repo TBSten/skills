@@ -1,6 +1,7 @@
 ---
 id: top-level-and-extension-functions
 tags: [general]
+category: functions
 detect: review
 summary: 処理はトップレベル関数・拡張関数で書く
 ---

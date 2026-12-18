@@ -1,6 +1,7 @@
 ---
 id: operator-plus-minus
 tags: [general]
+category: functions
 detect: review
 summary: plus / minus にできる拡張は operator fun にする
 ---

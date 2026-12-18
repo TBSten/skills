@@ -1,6 +1,7 @@
 ---
 id: kdoc-writing
 tags: [general]
+category: comments
 detect: review
 summary: KDoc はメソッドごとに書き、すぐ嘘になる説明を書かず、リネームで直し、図は ```txt に書く
 ---

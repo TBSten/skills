@@ -1,6 +1,7 @@
 ---
 id: prefer-sealed-interface
 tags: [general]
+category: types
 detect: review
 summary: 閉じた分類は sealed interface + data object
 ---

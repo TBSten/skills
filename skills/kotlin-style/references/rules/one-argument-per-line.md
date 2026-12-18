@@ -1,6 +1,7 @@
 ---
 id: one-argument-per-line
 tags: [general]
+category: format
 detect: script
 summary: 引数・パラメータが 2 つ以上なら 1 行に 1 つずつ書く
 ---

@@ -1,6 +1,7 @@
 ---
 id: no-not-null-assertion
 tags: [general]
+category: types
 detect: script
 summary: !! を使わない
 ---

@@ -1,6 +1,7 @@
 ---
 id: context-parameters
 tags: [general]
+category: functions
 detect: review
 summary: 引き回す依存は context parameters で渡す
 ---

@@ -112,7 +112,7 @@ private fun FeedbackOverlay(
     snapshot: suspend () -> androidx.compose.ui.graphics.ImageBitmap,
 ) {
     val density = LocalDensity.current.density
-    val scope = rememberCoroutineScope()
+    val coroutineScope = rememberCoroutineScope()
     var candidates by remember { mutableStateOf<List<FbEntry>?>(null) } // null = まだ選んでいない、空 = 画面全体
     var index by remember { mutableIntStateOf(0) }
     var tap by remember { mutableStateOf(Offset.Zero) }
@@ -193,7 +193,7 @@ private fun FeedbackOverlay(
                         if (sending) return@Chip
                         sending = true
                         error = null
-                        scope.launch {
+                        coroutineScope.launch {
                             val result = runCatching {
                                 val shots = config.encodePng?.let { encode ->
                                     runCatching { renderShots(config.prepareShot(snapshot()), local, density) }

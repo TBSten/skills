@@ -45,59 +45,114 @@ It only changes code when the user asks for it.
 
 ## The style
 
-The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/rules/), one file per rule. `python3 scripts/check_style.py --list-rules` prints the list. The main rules are:
+The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/rules/), one file per rule. Each rule has a `category` in its frontmatter, and `python3 scripts/check_style.py --list-rules` prints them grouped by category.
+
+### Naming
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `const-pascal-case` | Name `const val` in PascalCase (`MaxRetryCount`) | script |
+| `consistent-terms` | Use one word per meaning, and do not reuse a word for two unrelated things | review |
+| `conditional-transform-if` | Name conditional transform extensions after the standard function plus `If` (`mapIf`) | review |
+| `coroutine-scope-name` | Do not name a `CoroutineScope` `scope`; use `coroutineScope` or a role name (`applicationScope`) | script |
+| `extension-file-name` | Name extension files `XxxExt.kt`, never `Extension` | script |
+| `no-redundant-suffix` | No redundant suffixes such as `XxxValue` or `XxxIfNeeded` | script (candidate) |
+
+### Null and types
 
 | Rule ID | What it says | Detected by |
 |---|---|---|
 | `no-unsafe-cast` | Do not use `as`; use `as? ?: throw <dedicated exception>` | script |
 | `no-not-null-assertion` | Do not use `!!` | script |
-| `no-std-precondition` | Do not use the standard `check` / `require` / `error`. A `require` the project defines inside a scope is fine | script |
-| `no-newline-concat` | Write multi-line strings with `trimIndent()` or `buildString` | script |
-| `no-star-import` | Do not use star imports | script |
-| `final-newline` | End every file with a newline | script |
-| `const-pascal-case` | Name `const val` in PascalCase (`MaxRetryCount`) | script |
-| `file-long` / `file-too-long` | Consider splitting at 300 lines, split at 500 | script |
-| `no-else-on-sealed-when` | No `else` in a `when` over a sealed type or enum | script (candidate) |
-| `launched-effect-without-suspend` | Do not use `LaunchedEffect` when nothing in it suspends | script (candidate) |
-| `named-arguments` | Use named arguments by default; when in doubt, name them | review |
-| `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
+| `no-pair-triple` | Do not pass several values as `Pair` / `Triple` | script |
+| `prefer-sealed-interface` | Write a closed set of kinds as a `sealed interface` with `data object`s | review |
 | `state-as-sealed-interface` | Represent state with a `sealed interface`, not a combination of nulls and `Boolean`s | review |
-| `one-argument-per-line` | With 2 or more arguments / parameters, put one per line | script |
-| `prefer-function-reference` | A lambda that only passes its value on becomes a function reference (`map(::toEntity)`) | script |
+| `duration-literal` | Write time as a Duration literal (`2.seconds`) | script |
+| `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
+| `take-if-only-for-null` | Use `takeIf` only in place of `if (cond) x else null` | script (candidate) |
+
+### Conditions and branching
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `and-only-condition` | Shape compound conditions so they read with `&&` | script (candidate) |
 | `less-than-only` | Use only `<` and `<=`, ordered as on a number line | script |
 | `positive-condition` | Avoid negated conditions (`!x`); write them in positive form | script |
-| `no-crashing-collection-api` | Avoid APIs that can crash such as `first()`; use `find { }?.let { }` | script |
-| `duration-literal` | Write time as a Duration literal (`2.seconds`) | script |
-| `no-pair-triple` | Do not pass several values as `Pair` / `Triple` | script |
-| `no-explicit-invoke` | Call a UseCase as `useCase(arg = x)`, without `.invoke()` | script (candidate) |
+| `no-else-on-sealed-when` | No `else` in a `when` over a sealed type or enum | script (candidate) |
 | `when-for-closed-types` | Branch on an enum / sealed type with `when`, not `if` | script (candidate) |
-| `and-only-condition` | Shape compound conditions so they read with `&&` | script (candidate) |
-| `take-if-only-for-null` | Use `takeIf` only in place of `if (cond) x else null` | script (candidate) |
+| `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
+| `early-return` | Leave early with `?: return` / `?: throw` | review |
+
+### Exceptions and errors
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `no-std-precondition` | Do not use the standard `check` / `require` / `error`. A `require` the project defines inside a scope is fine | script |
+| `dedicated-exception` | Library exceptions get their own class and take no message argument | review (library) |
+| `runcatching-rethrow-fatal` | `runCatching` rethrows fatal exceptions | review |
+| `no-crashing-collection-api` | Avoid APIs that can crash such as `first()`; use `find { }?.let { }` | script |
+
+### Functions and API shape
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `named-arguments` | Use named arguments by default; when in doubt, name them | review |
+| `expression-body` | A function that fits in one expression uses an expression body | review |
 | `extract-private-functions` | Move long steps into `private fun`s; split `onCreate` into `setupXxx()` | script (candidate) |
-| `usecase-fun-interface` | A one-method UseCase is a `fun interface`; its mock is a SAM value | script (candidate) |
+| `top-level-and-extension-functions` | Write logic as top-level and extension functions | review |
+| `prefer-function-reference` | A lambda that only passes its value on becomes a function reference (`map(::toEntity)`) | script |
 | `operator-plus-minus` | Extensions that can be plus / minus are `operator fun`s | review |
-| `empty-lambda-reason` | Give an empty lambda a comment that says why it does nothing (`no-op` alone is not enough) | script |
+| `no-explicit-invoke` | Call a UseCase as `useCase(arg = x)`, without `.invoke()` | script (candidate) |
+| `usecase-fun-interface` | A one-method UseCase is a `fun interface`; its mock is a SAM value | script (candidate) |
 | `no-callback-default` | Do not give callbacks a default value. Callers state "do nothing" explicitly | script |
-| `no-println` | Do not leave `println`; log through the app's own logger interface | script |
-| `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
 | `minimal-visibility` | Keep visibility as narrow as truly needed; doubt constructors most | script (candidate) |
+| `context-parameters` | Pass dependencies that travel through many calls as context parameters | review |
+
+### Comments and KDoc
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
+| `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
+| `kdoc-public` | Public declarations get KDoc with an `## Example` | review (library) |
+| `empty-lambda-reason` | Give an empty lambda a comment that says why it does nothing (`no-op` alone is not enough) | script |
+| `ja-ascii-space` | Put a half-width space between Japanese and ASCII letters / digits in comments and strings | script |
+
+### Formatting and files
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `one-argument-per-line` | With 2 or more arguments / parameters, put one per line | script |
+| `no-star-import` | Do not use star imports | script |
+| `final-newline` | End every file with a newline | script |
+| `file-long` / `file-too-long` | Consider splitting at 300 lines, split at 500 | script |
+| `no-newline-concat` | Write multi-line strings with `trimIndent()` or `buildString` | script |
+
+### Project and maintenance
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `all-warnings-as-errors` | Strongly recommend `allWarningsAsErrors = true` in the build | script |
+| `android-config-object` | Move settings that change every few years (`minSdk`, `targetSdk`, ...) into an `AndroidConfig`-like object | script |
+| `ktlint-editorconfig` | Leave formatting to ktlint and `.editorconfig`, and suggest the missing settings | review |
+| `no-println` | Do not leave `println`; log through the app's own logger interface | script |
+| `unused-after-change` | After removing or changing a call or reference, check for declarations it left unused (with `--diff`) | script (candidate) |
+
+### Compose
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `launched-effect-without-suspend` | Do not use `LaunchedEffect` when nothing in it suspends | script (candidate) |
 | `common-composable-params` | Do not expose unused parameters on a shared Composable; share only the layout | review |
 | `preview-root` | Write previews as `= PreviewRoot { }`, do not wrap the theme again inside, and expose values to interactive preview with `stringParameter` and friends | script, review |
 | `named-preview-parameter-provider` | Extend `NamedPreviewParameterProvider` / `NamedCollectionPreviewParameterProvider` instead of implementing `PreviewParameterProvider` directly | script (candidate) |
 | `theme-semantic-grouping` | Group the theme by design meaning, not as a bag of constants | review |
-| `comment-why-only` | Comments say why (workarounds, early returns, unusual APIs, init order, branches that do nothing) | review |
-| `kdoc-writing` | Document each method in its own KDoc, avoid text that goes stale, fix it on rename, draw diagrams in `txt` blocks | review |
-| `ja-ascii-space` | Put a half-width space between Japanese and ASCII letters / digits in comments and strings | script |
-| `android-config-object` | Move settings that change every few years (`minSdk`, `targetSdk`, ...) into an `AndroidConfig`-like object | script |
-| `unused-after-change` | After removing or changing a call or reference, check for declarations it left unused (with `--diff`) | script (candidate) |
-| `all-warnings-as-errors` | Strongly recommend `allWarningsAsErrors = true` in the build | script |
-| `extension-file-name` | Name extension files `XxxExt.kt`, never `Extension` | script |
-| `no-redundant-suffix` | No redundant suffixes such as `XxxValue` or `XxxIfNeeded` | script (candidate) |
-| `consistent-terms` | Use one word per meaning, and do not reuse a word for two unrelated things | review |
-| `conditional-transform-if` | Name conditional transform extensions after the standard function plus `If` (`mapIf`) | review |
-| `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
-It also covers expression bodies, early returns, and dedicated exceptions and KDoc for libraries.
+### Tests
+
+| Rule ID | What it says | Detected by |
+|---|---|---|
+| `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
 "script (candidate)" marks rules that cannot be decided without types or call targets. The script reports them as candidates, and the AI confirms them before reporting.
 For example, an `else` is only a violation when the subject of the `when` is a sealed type or an enum.
@@ -222,7 +277,7 @@ For example, for the Compose screen used in the evals (2 files), only 23 of the 
 | File | Role |
 |---|---|
 | `SKILL.md` | The review steps, and the entry to the setup |
-| `references/rules/<rule ID>.md` | One rule, with its tags, detection method and summary in the frontmatter |
+| `references/rules/<rule ID>.md` | One rule, with its tags, category, detection method and summary in the frontmatter |
 | `scripts/check_style.py` | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
 | `scripts/test_check_style.py` | Tests for the script (`python3 -m unittest`) |
 | `references/setup/report.md` | The steps to make the setup report and to add what was chosen |

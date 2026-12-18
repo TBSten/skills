@@ -1,6 +1,7 @@
 ---
 id: conditional-transform-if
 tags: [general]
+category: naming
 detect: review
 summary: 条件付きで変換する拡張は、標準関数名に If を付けた名前にする (mapIf・mapValuesIf)
 ---

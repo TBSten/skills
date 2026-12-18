@@ -1,6 +1,7 @@
 ---
 id: const-pascal-case
 tags: [general]
+category: naming
 detect: script
 summary: const val は PascalCase
 ---

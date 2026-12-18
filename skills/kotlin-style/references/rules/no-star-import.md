@@ -1,6 +1,7 @@
 ---
 id: no-star-import
 tags: [general]
+category: format
 detect: script
 summary: star import を使わない
 ---

@@ -1,6 +1,7 @@
 ---
 id: when-for-closed-types
 tags: [general]
+category: control-flow
 detect: candidate
 summary: enum / sealed の分岐は if ではなく網羅性の効く when で書く
 ---

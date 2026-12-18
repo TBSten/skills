@@ -1,6 +1,7 @@
 ---
 id: duration-literal
 tags: [general]
+category: types
 detect: script
 summary: 時間は Duration リテラル (2.seconds) で書く
 ---

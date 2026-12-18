@@ -1,6 +1,7 @@
 ---
 id: runcatching-rethrow-fatal
 tags: [general]
+category: errors
 detect: review
 summary: runCatching は致命的な例外を投げ直す
 ---
