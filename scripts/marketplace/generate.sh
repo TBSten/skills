@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code plugin marketplace の定義 .claude-plugin/marketplace.json を生成する。
 # 入力 (SSoT):
-#   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応 (plugin ID の name、UI 表示名の displayName と先頭に付ける emoji、旧 ID の renamedFrom)
+#   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応 (plugin ID の name、UI 表示名の displayName、旧 ID の renamedFrom)
 #   - skills/<name>/SKILL.md frontmatter : metadata.group / metadata.status
 # skill の追加・削除・group / status 変更をしたら必ず実行して、生成結果をコミットする。
 #
@@ -121,13 +121,6 @@ no_display="$(jq -r '.plugins[] | select((.displayName // "") | startswith("TBSt
     "/plugin の UI では displayName が表示名になる。他の marketplace の plugin と並んでも TBSten のものと分かるようにする" \
     "scripts/marketplace/plugins.json の該当 plugin に \"displayName\": \"TBSten <英語グループ名>\" を書く"
 
-# emoji は表示名の先頭に付ける。自前 marketplace では plugin の icon が UI に出ない (公式ディレクトリ専用) ので、README と同じグループ絵文字で見分ける
-no_emoji="$(jq -r '.plugins[] | select((.emoji // "") == "" or ((.emoji // "") | test("[ A-Za-z0-9]"))) | .name' <<<"$config_json")"
-[ -z "$no_emoji" ] ||
-  die "emoji が無い、または絵文字以外を含む plugin がある: $(echo "$no_emoji" | paste -sd, -)" \
-    "displayName の先頭に付けて、icon の代わりに plugin を見分ける目印にする" \
-    "scripts/marketplace/plugins.json の該当 plugin に README の Group 列と同じ絵文字を \"emoji\" として書く"
-
 generated="$(jq -n --argjson c "$config_json" --argjson s "$skills_json" '
   {
     "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
@@ -142,7 +135,7 @@ generated="$(jq -n --argjson c "$config_json" --argjson s "$skills_json" '
       | select($skills | length > 0)
       | {
           name: $p.name,
-          displayName: ($p.emoji + " " + $p.displayName),
+          displayName: $p.displayName,
           description: $p.description,
           source: "./",
           strict: false,
