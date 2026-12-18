@@ -12,7 +12,7 @@ libraries:
   - repo: TBSten/cream
     skills: [ksp-plugin-setup, kotlin-library-bootup]
     paths: ["*.gradle.kts", gradle.properties, gradle/, buildLogic/, .github/, .claude/, CLAUDE.md, doc/]
-    last_commit: 2162ec8d5261e3cb047de6825545f589102caab5
+    last_commit: 65badbb8345e95166b52b562c9cafc3c7f26e516
   - repo: TBSten/kotlin-args-info
     skills: [ksp-plugin-setup, kotlin-library-bootup]
     paths: ["*.gradle.kts", gradle.properties, gradle/, .github/, .claude/, CLAUDE.md]
@@ -24,7 +24,7 @@ libraries:
   - repo: TBSten/katachi
     skills: [kotlin-library-bootup, kotlin-maven-central-publish]
     paths: ["*.gradle.kts", gradle.properties, gradle/, buildSrc/, .github/, .claude/, CLAUDE.md, docs/, architecture-test/]
-    last_commit: 1ba9b3627ab3c327a0b4cd2da331a32835fee409
+    last_commit: 6d6baca7ac5d075b535781b98b316a33f3732638
   - repo: TBSten/compose-preview-lab
     skills: [kotlin-library-bootup, kotlin-compiler-plugin, exploratory-nightly-verification, exploratory-pr-verification, pr-fix-loop]
     paths: ["*.gradle.kts", gradle.properties, gradle/, buildLogic/, .github/, .claude/, CLAUDE.md, docs/, scripts/]
@@ -41,6 +41,10 @@ libraries:
     skills: ["kotlin-compiler-plugin", "kotlin-maven-central-publish"]
     paths: ["*.gradle.kts", "gradle.properties", "gradle/", "buildSrc/", ".github/", ".claude/", ".agents/"]
     last_commit: 5363d90dbe7fc050ab0d505a082543def4a2c35e
+  - repo: TBSten/analysis-code-gen
+    skills: ["ksp-plugin-setup", "kotlin-library-bootup"]
+    paths: ["*.gradle.kts", "gradle.properties", "gradle/", "build-logic/", ".github/", ".claude/", "CLAUDE.md"]
+    last_commit: 04338ad13928edf1297c3dde983ea2095aa9a798
 ignored:
   - repo: TBSten/triple-triad-android
     reason: 個人 Android アプリ。再利用できる技法は見当たらない
@@ -100,3 +104,31 @@ ignored:
     reason: 2024 年以降更新が無い、description/topics 無しの練習・サンプル repo
   - repo: TBSten/step-counter-prac
     reason: 2024 年以降更新が無い、description/topics 無しの練習・サンプル repo
+  - repo: TBSten/foreground-service-prac
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/compose-3d
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/toryumon-hackathon-template
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/ASPluginPractice
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/coroutine-study-template
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/lintpractice
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/roborazzi-prac
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/kotlin-version-test
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/gachagachazamurai
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/yumemi-android-engineer-codecheck-202307
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/android-test-practice
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/yumemi-android-to-compose
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/compose-notification
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
+  - repo: TBSten/compose-todo
+    reason: 練習・サンプル・課題用の repo で、長く更新が無い
