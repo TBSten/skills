@@ -66,6 +66,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - 新グループを追加したら `scripts/marketplace/plugins.json` に plugin を足し、README の「🧩 Plugin としてインストール」表にも行を足す
 - plugin の `name` は ID で、`<plugin>@tbsten-skills` や `/<plugin>:<skill>` の接頭辞になる。`tbsten-<名前>` (例: `tbsten-kotlin-android-app`) にする。改名するときは旧 name を `renamedFrom` に足す (marketplace.json の `renames` になり、旧名で入れた人の設定が新名に移る。追記のみで消さない)
 - UI に出る表示名は `displayName` で、`TBSten <英語グループ名>` (例: `TBSten Task Management`) にする。`generate.sh` が `tbsten-` / `TBSten ` で始まらないものを弾く
+- 表示名の先頭には plugins.json の `emoji` (README の Group 列と同じ絵文字。contribute は 🤝) が付く (例: `🔴 TBSten Task Management`)。plugin の `icon` は Anthropic 公式ディレクトリ専用で、自前 marketplace では Claude Code / Desktop / Cowork のどれにも表示されないため、絵文字で見分ける
 - CI `.github/workflows/marketplace-check.yml` が `generate.sh --check` と `claude plugin validate . --strict` で再生成漏れ・スキーマ違反を検出する
 
 ## Agent Plugins (Codex / Copilot など向け)

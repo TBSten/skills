@@ -21,7 +21,7 @@
   "plugins": [
     {
       "name": "tbsten-task-management",
-      "displayName": "TBSten Task Management",
+      "displayName": "🔴 TBSten Task Management",
       "description": "Local Markdown ticket system, a status board for tracking tasks, and project management advice with PM document templates.",
       "source": "./",
       "strict": false,
@@ -38,7 +38,7 @@
     },
     {
       "name": "tbsten-kotlin-android-app",
-      "displayName": "TBSten Kotlin / Android App Development",
+      "displayName": "🟢 TBSten Kotlin / Android App Development",
       "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing).",
       "source": "./",
       "strict": false,
@@ -57,7 +57,7 @@
     },
     {
       "name": "tbsten-kotlin-library-dev",
-      "displayName": "TBSten Kotlin Library / Tool Development",
+      "displayName": "🟣 TBSten Kotlin Library / Tool Development",
       "description": "Kotlin library and tooling development (Compiler Plugin, KSP, Maven Central publish, IntelliJ plugin).",
       "source": "./",
       "strict": false,
@@ -76,7 +76,7 @@
     },
     {
       "name": "tbsten-web-frontend",
-      "displayName": "TBSten Web Frontend",
+      "displayName": "🔵 TBSten Web Frontend",
       "description": "Web frontend scaffolding (React + Vite + Supabase).",
       "source": "./",
       "strict": false,
@@ -91,7 +91,7 @@
     },
     {
       "name": "tbsten-git-github",
-      "displayName": "TBSten Git / GitHub",
+      "displayName": "⚫️ TBSten Git / GitHub",
       "description": "GitHub PR workflows (PR fix loop, exploratory PR / nightly verification, visual explanations).",
       "source": "./",
       "strict": false,
@@ -109,7 +109,7 @@
     },
     {
       "name": "tbsten-testing-verification",
-      "displayName": "TBSten Testing / Verification",
+      "displayName": "🟡 TBSten Testing / Verification",
       "description": "Verification method scoring and in-app feedback mode loops.",
       "source": "./",
       "strict": false,
@@ -125,7 +125,7 @@
     },
     {
       "name": "tbsten-agent-skill-dev",
-      "displayName": "TBSten Agent / Skill Development",
+      "displayName": "🟠 TBSten Agent / Skill Development",
       "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps.",
       "source": "./",
       "strict": false,
@@ -140,7 +140,7 @@
     },
     {
       "name": "tbsten-contribute",
-      "displayName": "TBSten Contribute",
+      "displayName": "🤝 TBSten Contribute",
       "description": "Skills for contributing new skills / rules / prompts to TBSten/skills via pull requests.",
       "source": "./",
       "strict": false,

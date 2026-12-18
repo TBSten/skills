@@ -13,6 +13,7 @@
       "name": "tbsten-task-management",
       "renamedFrom": ["task-management"],
       "displayName": "TBSten Task Management",
+      "emoji": "🔴",
       "category": "productivity",
       "description": "Local Markdown ticket system, a status board for tracking tasks, and project management advice with PM document templates."
     },
@@ -21,6 +22,7 @@
       "name": "tbsten-kotlin-android-app",
       "renamedFrom": ["kotlin-android-app"],
       "displayName": "TBSten Kotlin / Android App Development",
+      "emoji": "🟢",
       "category": "development",
       "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing)."
     },
@@ -29,6 +31,7 @@
       "name": "tbsten-kotlin-library-dev",
       "renamedFrom": ["kotlin-library-dev"],
       "displayName": "TBSten Kotlin Library / Tool Development",
+      "emoji": "🟣",
       "category": "development",
       "description": "Kotlin library and tooling development (Compiler Plugin, KSP, Maven Central publish, IntelliJ plugin)."
     },
@@ -37,6 +40,7 @@
       "name": "tbsten-web-frontend",
       "renamedFrom": ["web-frontend"],
       "displayName": "TBSten Web Frontend",
+      "emoji": "🔵",
       "category": "development",
       "description": "Web frontend scaffolding (React + Vite + Supabase)."
     },
@@ -45,6 +49,7 @@
       "name": "tbsten-git-github",
       "renamedFrom": ["git-github"],
       "displayName": "TBSten Git / GitHub",
+      "emoji": "⚫️",
       "category": "development",
       "description": "GitHub PR workflows (PR fix loop, exploratory PR / nightly verification, visual explanations)."
     },
@@ -53,6 +58,7 @@
       "name": "tbsten-testing-verification",
       "renamedFrom": ["testing-verification"],
       "displayName": "TBSten Testing / Verification",
+      "emoji": "🟡",
       "category": "testing",
       "description": "Verification method scoring and in-app feedback mode loops."
     },
@@ -61,6 +67,7 @@
       "name": "tbsten-agent-skill-dev",
       "renamedFrom": ["agent-skill-dev"],
       "displayName": "TBSten Agent / Skill Development",
+      "emoji": "🟠",
       "category": "development",
       "description": "Building agent skills whose workflow is driven by a script that asks the agent only at judgment steps."
     },
@@ -69,6 +76,7 @@
       "name": "tbsten-contribute",
       "renamedFrom": ["contribute"],
       "displayName": "TBSten Contribute",
+      "emoji": "🤝",
       "category": "development",
       "description": "Skills for contributing new skills / rules / prompts to TBSten/skills via pull requests."
     }
