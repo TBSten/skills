@@ -343,6 +343,20 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "android-config-object"), [2, 5])
 
+    def test_coroutine_scope_name(self):
+        src = (
+            "val scope = rememberCoroutineScope()\n"
+            "class A(private val scope: CoroutineScope)\n"
+            "fun f(scope: CoroutineScope) {}\n"
+            "var scope = CoroutineScope(Dispatchers.IO)\n"
+            "val scope = MainScope()\n"
+            "val coroutineScope = rememberCoroutineScope()\n"
+            "fun g(applicationScope: CoroutineScope, scope: Scope) {}\n"
+            "val scope = getKoin().createScope(id)\n"
+            "val x = viewModel.scope\n"
+        )
+        self.assertEqual(self.only(src, "coroutine-scope-name"), [1, 2, 3, 4, 5])
+
     def test_no_redundant_suffix(self):
         src = (
             "class PriceValue(val v: Int)\n"              # 1

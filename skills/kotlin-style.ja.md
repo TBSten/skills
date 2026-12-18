@@ -95,6 +95,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `no-redundant-suffix` | `XxxValue`・`XxxIfNeeded` のような冗長な接尾辞を付けない | script (候補) |
 | `consistent-terms` | 同じ意味の語は 1 つにまとめ、無関係な 2 か所で同じ語を使い回さない | レビュー |
 | `conditional-transform-if` | 条件付きで変換する拡張は `mapIf` のように標準関数名に `If` を付ける | レビュー |
+| `coroutine-scope-name` | `CoroutineScope` を `scope` と名付けず、`coroutineScope` か役割の名前 (`applicationScope`) にする | script |
 | `kotest-free-spec` | テストは kotest の FreeSpec。テスト名は日本語で何を保証するか | レビュー |
 
 ほかに、式本体・早期 return・ライブラリの専用例外と KDoc などがある。

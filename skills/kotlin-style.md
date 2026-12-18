@@ -95,6 +95,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `no-redundant-suffix` | No redundant suffixes such as `XxxValue` or `XxxIfNeeded` | script (candidate) |
 | `consistent-terms` | Use one word per meaning, and do not reuse a word for two unrelated things | review |
 | `conditional-transform-if` | Name conditional transform extensions after the standard function plus `If` (`mapIf`) | review |
+| `coroutine-scope-name` | Do not name a `CoroutineScope` `scope`; use `coroutineScope` or a role name (`applicationScope`) | script |
 | `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
 It also covers expression bodies, early returns, and dedicated exceptions and KDoc for libraries.

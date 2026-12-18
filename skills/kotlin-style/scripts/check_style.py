@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer.
@@ -239,6 +239,15 @@ RULES_ON_CODE = [
             r"|(?<![\w.])fun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?\w+IfNeeded\s*\("
         ),
         "A redundant suffix (`...Value` type, `...IfNeeded` function). Drop it, or nest the name (`DeepLink.Destination`).",
+    ),
+    (
+        "coroutine-scope-name",
+        re.compile(
+            r"(?<![\w.])scope\s*:\s*CoroutineScope\b"
+            r"|(?<![\w.])(?:val|var)\s+scope\s*=\s*(?:rememberCoroutineScope|CoroutineScope|MainScope)\s*\("
+        ),
+        "Do not name a CoroutineScope `scope`: it drops too much. Name it `coroutineScope`, "
+        "or by its role (`applicationScope`, `screenScope`).",
     ),
     (
         "no-println",
