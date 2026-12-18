@@ -1,5 +1,8 @@
 # Skills
 
+<img src="./.claude-plugin/icon.png" alt="tbsten-skills" width="160" align="right">
+
+
 [日本語](./README.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills and rules collection by TBSten.
