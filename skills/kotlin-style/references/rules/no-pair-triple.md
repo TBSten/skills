@@ -1,6 +1,7 @@
 ---
 id: no-pair-triple
 tags: [general]
+category: types
 detect: script
 summary: 複数の値を Pair / Triple で渡さず、目的に合う型や Action を使う
 ---

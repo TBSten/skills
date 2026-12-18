@@ -1,6 +1,7 @@
 ---
 id: named-preview-parameter-provider
 tags: [compose]
+category: compose
 detect: candidate
 summary: PreviewParameterProvider は直接実装せず、NamedPreviewParameterProvider / NamedCollectionPreviewParameterProvider を継承する。provider をまとめるときは addAll / addCombinations
 ---

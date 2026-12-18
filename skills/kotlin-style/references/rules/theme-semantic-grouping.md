@@ -1,6 +1,7 @@
 ---
 id: theme-semantic-grouping
 tags: [compose]
+category: compose
 detect: review
 summary: Theme は定数の寄せ集めにせず、デザインや UI/UX の設計上意味のあるまとまりでデータをまとめる
 ---

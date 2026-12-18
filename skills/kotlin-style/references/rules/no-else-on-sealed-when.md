@@ -1,6 +1,7 @@
 ---
 id: no-else-on-sealed-when
 tags: [general]
+category: control-flow
 detect: candidate
 summary: sealed / enum の when に else を書かない
 ---

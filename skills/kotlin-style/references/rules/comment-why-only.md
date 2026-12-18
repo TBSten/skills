@@ -1,6 +1,7 @@
 ---
 id: comment-why-only
 tags: [general]
+category: comments
 detect: review
 summary: コメントには「なぜそうしたか」を書く (日本語でよい)
 ---

@@ -1,6 +1,7 @@
 ---
 id: prefer-function-over-sealed-dispatch
 tags: [general]
+category: control-flow
 detect: review
 summary: sealed + when の網羅性を活かさないなら関数にする
 ---

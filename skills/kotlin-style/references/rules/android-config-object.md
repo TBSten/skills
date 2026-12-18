@@ -1,6 +1,7 @@
 ---
 id: android-config-object
 tags: [general]
+category: project
 detect: script
 summary: minSdk・targetSdk など数年で変わりうる設定は AndroidConfig のような object の単体ファイルに切り出す
 ---

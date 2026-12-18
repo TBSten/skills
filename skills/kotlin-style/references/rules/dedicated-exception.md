@@ -1,6 +1,7 @@
 ---
 id: dedicated-exception
 tags: [library]
+category: errors
 detect: review
 summary: ライブラリの例外は専用クラス・message を引数にしない
 ---

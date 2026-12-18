@@ -56,7 +56,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check_style.py --show-rules <パス...>
 python3 ${CLAUDE_SKILL_DIR}/scripts/check_style.py --show-rules --diff <BASE> --repo <リポジトリ>
 ```
 
-- ルールは `references/rules/<ルール ID>.md` に 1 ファイル 1 ルールで置いてあり、frontmatter に `tags` (general / compose / test / library) と `detect` (script / candidate / review) を持つ
+- ルールは `references/rules/<ルール ID>.md` に 1 ファイル 1 ルールで置いてあり、frontmatter に `tags` (general / compose / test / library)・`category` (人が読む一覧用の分類で、どれを読むかには使わない)・`detect` (script / candidate / review) を持つ
 - script は対象のコードからタグを判定し (Compose の import → compose、テストのパス → test、近くの build ファイルに `explicitApi()` → library)、そのタグの `review` ルールと、発火した `candidate` ルールの本文だけを出す。`references/rules/` の他のファイルは読まない
 - 対象がライブラリなのに `library` タグが付かなかったときは、`--library` を付けて再実行する
 - 最終行の手前に `SETUP kotlin-style: due=<数> (<項目>) … project=<path>` が出ることがある。このプロジェクトに setup レポートをまだ出していない (か、skill が更新された) うえで、入れておきたいものが足りないという知らせで、Step 4 で伝える

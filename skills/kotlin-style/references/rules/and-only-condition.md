@@ -1,6 +1,7 @@
 ---
 id: and-only-condition
 tags: [general]
+category: control-flow
 detect: candidate
 summary: 複合条件は && で書ける形にする
 ---

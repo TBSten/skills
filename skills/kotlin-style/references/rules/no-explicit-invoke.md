@@ -1,6 +1,7 @@
 ---
 id: no-explicit-invoke
 tags: [general]
+category: functions
 detect: candidate
 summary: UseCase などの operator invoke は .invoke() を付けずに呼ぶ
 ---

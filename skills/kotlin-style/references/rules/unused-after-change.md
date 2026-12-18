@@ -1,6 +1,7 @@
 ---
 id: unused-after-change
 tags: [general]
+category: project
 detect: candidate
 summary: 呼び出しや参照を消した・変えたら、それで未使用になった宣言が無いかを必ず確かめる
 ---

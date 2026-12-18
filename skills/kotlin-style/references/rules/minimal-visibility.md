@@ -1,6 +1,7 @@
 ---
 id: minimal-visibility
 tags: [general]
+category: functions
 detect: review
 summary: 可視性は本当に必要な分だけに絞る。特に constructor
 ---

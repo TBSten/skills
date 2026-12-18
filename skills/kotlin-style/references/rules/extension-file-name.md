@@ -1,6 +1,7 @@
 ---
 id: extension-file-name
 tags: [general]
+category: naming
 detect: script
 summary: 拡張関数のファイル名は XxxExt.kt にそろえ、Extension は使わない
 ---

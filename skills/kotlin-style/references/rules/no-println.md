@@ -1,6 +1,7 @@
 ---
 id: no-println
 tags: [general]
+category: project
 detect: script
 summary: println を残さず、アプリ用の logger interface でログする
 ---

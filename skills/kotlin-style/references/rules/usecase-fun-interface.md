@@ -1,6 +1,7 @@
 ---
 id: usecase-fun-interface
 tags: [general]
+category: functions
 detect: candidate
 summary: 1 メソッドだけの UseCase は fun interface にし、Mock は SAM で書く
 ---

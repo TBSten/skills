@@ -1,6 +1,7 @@
 ---
 id: ja-ascii-space
 tags: [general]
+category: comments
 detect: script
 summary: 日本語と英数字の間には半角スペースを入れる
 ---

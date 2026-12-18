@@ -1,6 +1,7 @@
 ---
 id: consistent-terms
 tags: [general]
+category: naming
 detect: review
 summary: 同じ意味の語は 1 つにまとめ、無関係な 2 か所で同じ語を使い回さない
 ---

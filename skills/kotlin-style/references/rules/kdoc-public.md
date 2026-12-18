@@ -1,6 +1,7 @@
 ---
 id: kdoc-public
 tags: [library]
+category: comments
 detect: review
 summary: public 宣言に KDoc と ## Example
 ---

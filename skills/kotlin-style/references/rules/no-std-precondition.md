@@ -1,6 +1,7 @@
 ---
 id: no-std-precondition
 tags: [general]
+category: errors
 detect: candidate
 summary: 標準の check / require / error を使わない
 ---

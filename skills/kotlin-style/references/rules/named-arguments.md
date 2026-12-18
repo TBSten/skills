@@ -1,6 +1,7 @@
 ---
 id: named-arguments
 tags: [general]
+category: functions
 detect: review
 summary: 名前付き引数を基本にする
 ---

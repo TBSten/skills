@@ -1,6 +1,7 @@
 ---
 id: no-callback-default
 tags: [general]
+category: functions
 detect: script
 summary: コールバックにデフォルト値を付けず、何もしないときは呼び出し側で明示する
 ---

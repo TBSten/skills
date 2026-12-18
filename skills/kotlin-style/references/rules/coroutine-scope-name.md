@@ -1,6 +1,7 @@
 ---
 id: coroutine-scope-name
 tags: [general]
+category: naming
 detect: script
 summary: CoroutineScope の変数・引数を scope と名付けず、coroutineScope か役割の名前にする
 ---

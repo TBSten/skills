@@ -1,6 +1,7 @@
 ---
 id: positive-condition
 tags: [general]
+category: control-flow
 detect: script
 summary: 否定形の条件 (!x) を避け、肯定形で書く
 ---

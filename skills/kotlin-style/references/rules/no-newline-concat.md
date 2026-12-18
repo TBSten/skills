@@ -1,6 +1,7 @@
 ---
 id: no-newline-concat
 tags: [general]
+category: format
 detect: script
 summary: 複数行の文字列は trimIndent / buildString
 ---

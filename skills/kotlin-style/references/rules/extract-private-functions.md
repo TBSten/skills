@@ -1,6 +1,7 @@
 ---
 id: extract-private-functions
 tags: [general]
+category: functions
 detect: candidate
 summary: 長い処理は private fun に切り出す
 ---

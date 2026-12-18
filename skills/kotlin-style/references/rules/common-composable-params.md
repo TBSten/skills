@@ -1,6 +1,7 @@
 ---
 id: common-composable-params
 tags: [compose]
+category: compose
 detect: review
 summary: 共通 Composable に使われない引数を出さず、種類で引数が違うならレイアウトだけを共通化する
 ---

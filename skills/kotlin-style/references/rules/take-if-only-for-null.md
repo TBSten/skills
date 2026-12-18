@@ -1,6 +1,7 @@
 ---
 id: take-if-only-for-null
 tags: [general]
+category: types
 detect: candidate
 summary: takeIf は if (cond) x else null の代わりにだけ使う
 ---
