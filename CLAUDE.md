@@ -8,7 +8,8 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 .
 ├── README.md / README.ja.md    # スキル・ルール一覧 (HTML table 形式)
 ├── .claude-plugin/
-│   └── marketplace.json         # Claude Code plugin marketplace 定義 (生成物。手で編集しない)
+│   ├── marketplace.json         # Claude Code plugin marketplace 定義 (生成物。手で編集しない)
+│   └── icon.png                 # marketplace のアイコン (README 見出し用。plugin の UI には出ない)
 ├── skills/
 │   ├── <skill-name>.md          # スキル詳細ドキュメント (英語)
 │   ├── <skill-name>.ja.md       # スキル詳細ドキュメント (日本語)
