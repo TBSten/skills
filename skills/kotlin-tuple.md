@@ -35,7 +35,8 @@ This skill auto-generates up to 8 files:
 | [`TupleResult.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleResult.kt) | `allSuccessOrNull()` / `allSuccessOrFailure()` for a Tuple of `Result` | Optional |
 | [`AllNotNullOrNull.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AllNotNullOrNull.kt) | `allNotNullOrNull()` top-level and extension functions | Optional |
 
-The max Tuple size (N), target module, and which optional files to generate are all confirmed interactively before generation.
+The max Tuple size (N), target module, which optional files to generate, and when to generate them are all confirmed interactively before generation.
+The code is not written by hand: the `generateTuple` task of a Gradle script plugin that the skill installs generates it.
 
 ## Usage
 
@@ -200,6 +201,26 @@ val missing: Tuple2<String, Int>? = allNotNullOrNull("Alice", null)
 ```
 
 Returns a non-nullable Tuple if all elements are non-null, or `null` if any element is null.
+
+## When Code Is Generated
+
+| | On demand (default) | On every compile |
+|---|---|---|
+| Generated when | You run `./gradlew :<module>:generateTuple` | Every compile (the task runs before compilation) |
+| Output | `src/<source set>/kotlin/<package>/` | `build/generated/kotlinTuple/kotlin/<package>/` |
+| Committed | Yes | No |
+| Good for | Reviewing the generated code, keeping builds light | Not having to rerun the task after changing settings |
+
+On demand is the default because the generated code shows up as normal source and the build pipeline stays untouched.
+In this mode, rerun the task after changing a setting such as the max size or the parts.
+
+The skill adds these two things. Running its setup script again rewrites the settings block.
+
+- `gradle/kotlin-tuple.gradle.kts` — Gradle script plugin that registers the `generateTuple` task (a copy of [`assets/kotlin-tuple.gradle.kts`](./kotlin-tuple/assets/kotlin-tuple.gradle.kts))
+- End of `<module>/build.gradle.kts` — a block that sets the package, max size, parts and when to generate, then applies the script plugin
+
+Verified with Kotlin/JVM and Kotlin Multiplatform modules using the Kotlin DSL (Gradle 9.9.3, Kotlin 2.5.0, configuration cache enabled). Android-only modules and the Groovy DSL are not supported.
+CI (`.github/workflows/kotlin-tuple-check.yml`) checks that the generated code is byte-identical to `example/`.
 
 ## Repository
 
