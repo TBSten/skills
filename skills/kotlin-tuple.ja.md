@@ -35,7 +35,8 @@ gh skill install tbsten/skills kotlin-tuple
 | [`TupleResult.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleResult.kt) | `Result` の Tuple 用 `allSuccessOrNull()` / `allSuccessOrFailure()` | 選択 |
 | [`AllNotNullOrNull.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AllNotNullOrNull.kt) | `allNotNullOrNull()` トップレベル関数 + 拡張関数 | 選択 |
 
-Tuple の最大サイズ (N)、生成先モジュール、どのオプションファイルを生成するかは、生成前に対話的に確認される。
+Tuple の最大サイズ (N)、生成先モジュール、どのオプションファイルを生成するか、生成のタイミングは、生成前に対話的に確認される。
+コードは手で書かず、スキルが置く Gradle の script plugin のタスク `generateTuple` が生成する。
 
 ## 使い方
 
@@ -200,6 +201,26 @@ val missing: Tuple2<String, Int>? = allNotNullOrNull("Alice", null)
 ```
 
 全要素が non-null なら non-nullable な Tuple を返し、いずれかが null なら `null` を返す。
+
+## 生成のタイミング
+
+| | 手動 (既定) | 自動 |
+|---|---|---|
+| 生成するとき | `./gradlew :<module>:generateTuple` を叩いたときだけ | compile のたびに (compile の前にタスクが走る) |
+| 生成先 | `src/<source set>/kotlin/<package>/` | `build/generated/kotlinTuple/kotlin/<package>/` |
+| コミット | する | しない |
+| 向いている場面 | 生成物をレビューで見たい・ビルドを軽くしたい | 設定を変えたら叩き直す手間を省きたい |
+
+既定を手動にしているのは、生成物が普通のソースとして見え、ビルドの流れに手を入れずに済むからである。
+手動のときは、最大サイズや部品などの設定を変えたらタスクを叩き直す。
+
+スキルが置くのは次の 2 つで、設定ブロックはスキルの setup script を実行し直すと書き換わる。
+
+- `gradle/kotlin-tuple.gradle.kts` — `generateTuple` タスクを登録する Gradle script plugin ([`assets/kotlin-tuple.gradle.kts`](./kotlin-tuple/assets/kotlin-tuple.gradle.kts) の写し)
+- `<module>/build.gradle.kts` の末尾 — package・最大サイズ・部品・生成のタイミングを設定して script plugin を apply するブロック
+
+Kotlin DSL の Kotlin/JVM と Kotlin Multiplatform のモジュール (Gradle 9.9.3・Kotlin 2.5.0、configuration cache 有効) で確かめている。Android だけのモジュールと Groovy DSL には対応していない。
+生成物が `example/` と 1 バイトも違わないことは CI (`.github/workflows/kotlin-tuple-check.yml`) が確かめる。
 
 ## リポジトリ
 

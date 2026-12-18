@@ -13,7 +13,7 @@ scripts/kotlin-cartesian-product/check/run.sh --keep   # 生成物を見たい�
 |---|---|---|
 | `jvm` | Kotlin/JVM | Sequence / Iterable の両方、transform あり・なし (Pair / Triple)、遅延評価、最大 6 個 |
 | `kmp` | Kotlin Multiplatform (jvm) | `commonMain` に生成されて `commonTest` から使える |
-| `tuple` | Kotlin/JVM + kotlin-tuple | kotlin-tuple の `generate.py` で置いた Tuple を setup.py が見つけ、Tuple を返す overload が出る |
+| `tuple` | Kotlin/JVM + kotlin-tuple | kotlin-tuple skill の setup.py と `generateTuple` で置いた Tuple を setup.py が見つけ、Tuple を返す overload が出る |
 
 ほかに見ること:
 

@@ -3,7 +3,7 @@
 # このディレクトリを作業用ディレクトリに写し、3 つのモジュールに setup.py をかけてから test を回す。
 #   jvm   : Kotlin/JVM、Tuple なし (Pair / Triple まで)。既定の手動生成 (タスクで src に書く)
 #   kmp   : Kotlin Multiplatform (jvm target)、--auto-generate (compile のたびに build/generated へ)
-#   tuple : kotlin-tuple の generate.py で Tuple を置いたモジュール。Tuple を返す overload まで出る。手動生成
+#   tuple : kotlin-tuple skill の setup.py + generateTuple で Tuple を置いたモジュール。Tuple を返す overload まで出る。手動生成
 # configuration cache を有効にして回し、setup.py の 2 回目が何も変えない (冪等) ことも見る。
 #
 # usage: scripts/kotlin-cartesian-product/check/run.sh [--keep]
@@ -12,7 +12,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
 setup="$repo/skills/kotlin-cartesian-product/scripts/setup.py"
-tuple_gen="$repo/skills/kotlin-tuple/scripts/generate.py"
+tuple_setup="$repo/skills/kotlin-tuple/scripts/setup.py"
 
 work="$(mktemp -d)"
 if [ "${1:-}" = "--keep" ]; then
@@ -22,8 +22,8 @@ else
 fi
 tar -C "$here" --exclude=build --exclude=.gradle --exclude=.kotlin -cf - . | tar -C "$work" -xf -
 
-python3 "$tuple_gen" --package com.example.tuple --max 8 --parts tuple,factory \
-  --out "$work/tuple/src/main/kotlin/com/example/tuple" > /dev/null
+python3 "$tuple_setup" --module-dir "$work/tuple" --package com.example.tuple --max 8 --parts tuple,factory > /dev/null
+"$here/gradlew" -p "$work" --no-daemon -q :tuple:generateTuple
 
 python3 "$setup" --module-dir "$work/jvm" --package com.example.util > /dev/null
 python3 "$setup" --module-dir "$work/kmp" --package com.example.shared --max 3 --auto-generate > /dev/null

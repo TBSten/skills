@@ -104,10 +104,14 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - 一式・`preview_root.py`・`references/preview-root/*.md` のコードを変えたら、`scripts/kotlin-style/preview-root-check/` の Gradle プロジェクト (desktop + Android の UI テスト) と `scripts/kotlin-style/check-kit-style.sh` を通す。CI は `.github/workflows/kotlin-style-check.yml`。手順は `scripts/kotlin-style/preview-root-check/README.md`
 - setup レポートの項目の SSoT は `skills/kotlin-style/assets/setup/items.json`。項目を足すときは、`setup_report.py` に detector、`references/setup/<id>.md` に入れ方、`references/setup/report.md` の表に 1 行を足す。入れ方に載せた設定は `scripts/kotlin-style/setup-check/` で実際にビルドして確かめる
 
+## kotlin-tuple の Gradle script plugin
+
+- 生成ロジックの SSoT は `skills/kotlin-tuple/assets/kotlin-tuple.gradle.kts`、golden は `skills/kotlin-tuple/example/`。どちらか・`scripts/setup.py` を変えたら `scripts/kotlin-tuple/check/run.sh` を通す (package `com.example.tuple`・N = 20 の生成物が example/ と 1 バイト一致するかも見る)。CI は `.github/workflows/kotlin-tuple-check.yml`
+
 ## kotlin-cartesian-product の Gradle script plugin
 
 - `skills/kotlin-cartesian-product/assets/cartesian-product.gradle.kts` (生成ロジックの SSoT) と `scripts/setup.py` を変えたら、`scripts/kotlin-cartesian-product/check/run.sh` を通す。Kotlin/JVM・KMP (jvm)・kotlin-tuple 連携の 3 モジュールに setup.py をかけ、configuration cache 込みでテストする。CI は `.github/workflows/kotlin-cartesian-product-check.yml`
-- kotlin-tuple の `scripts/` を変えたときも同じ CI が回る (Tuple を返す overload が kotlin-tuple の生成物に依存するため)
+- kotlin-tuple の `assets/` `scripts/` を変えたときも同じ CI が回る (Tuple を返す overload が kotlin-tuple の生成物に依存するため)
 
 ## Status
 
