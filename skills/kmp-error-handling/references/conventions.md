@@ -74,7 +74,7 @@
 
 ## 5. リトライ・リカバリユーティリティ — 関数型チェーン
 
-- Domain 層で `suspend () -> R` の拡張関数として提供し、メソッドチェーンで組み合わせる
+- `runSuspendCatching` とこれらのユーティリティは、どの層からも使う共通モジュール (`core/common` など) に置き、`suspend () -> R` の拡張関数としてメソッドチェーンで組み合わせる
 - リトライ・復帰は UseCase で書く。UseCase が無ければ Repository で、`toAppError()` で変換した後に書く
 - 全てのユーティリティは `CancellationException` を即座に再スローし、
   リトライ前に `yield()` でコルーチンに協調的にスケジューラを譲る

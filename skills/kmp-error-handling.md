@@ -119,13 +119,14 @@ The full conventions are in [`references/conventions.md`](./kmp-error-handling/r
 |---|---|---|
 | [`AppError.kt`](./kmp-error-handling/assets/kotlin/AppError.kt) | Error model | domain |
 | [`HandleError.kt`](./kmp-error-handling/assets/kotlin/HandleError.kt) / [`HandleWarning.kt`](./kmp-error-handling/assets/kotlin/HandleWarning.kt) | Handler interfaces | domain |
-| [`RunSuspendCatching.kt`](./kmp-error-handling/assets/kotlin/RunSuspendCatching.kt) | `runCatching` replacement for suspend code | domain |
-| [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | 9 utilities such as retry | domain |
+| [`RunSuspendCatching.kt`](./kmp-error-handling/assets/kotlin/RunSuspendCatching.kt) | `runCatching` replacement for suspend code | common |
+| [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | 9 utilities such as retry | common |
 | [`ToAppError.kt`](./kmp-error-handling/assets/kotlin/ToAppError.kt) | Exception to `AppError` mapping (Ktor 3 example) | data |
 | [`HandleErrorDefault.kt`](./kmp-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI implementation (an error list Compose can observe) | ui |
 | [`HandleErrorForTest.kt`](./kmp-error-handling/assets/kotlin/HandleErrorForTest.kt) | Test fakes (Error / Warning) | test |
 
 - The AI looks at the project and decides the place (source set and package) for each layer; the script copies the files, replaces the package and adds imports between layers
+- `common` holds utilities used from every layer; without a shared module they go to domain
 - A project without separate layers can put everything in one place
 - When the HTTP client differs from the example, the AI rewrites only the TODOs the script reports
 - Registration with DI differs a lot between DI frameworks, so no template is bundled. The AI provides `HandleError` and `HandleWarning` the same way the project's existing providers are written
@@ -142,7 +143,7 @@ The full conventions are in [`references/conventions.md`](./kmp-error-handling/r
 
 `scripts/kmp-error-handling/check/run.sh` (CI: `.github/workflows/kmp-error-handling-check.yml`) checks the following.
 
-- setup.py places the base code into 4 Kotlin/JVM modules (domain, data, ui, testing), and it compiles with Kotlin 2.5.0, Ktor 3.6.3 and Compose runtime 1.13.1
+- setup.py places the base code into 5 Kotlin/JVM modules (common, domain, data, ui, testing), and it compiles with Kotlin 2.5.0, Ktor 3.6.3 and Compose runtime 1.13.1
 - Code written the fix-abnormal-cases way (`toAppError()` at the boundary, `retryIf`, Warning, `invokeSuspend`) passes its tests, and cancellation is not treated as an Error
 - check.py finds exactly what the fixture expects
 - With the skill installed in the project's `.claude/skills/`, setup.py and check.py ignore the `.kt` files bundled with the skill

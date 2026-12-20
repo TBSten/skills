@@ -11,7 +11,8 @@ scripts/kmp-error-handling/check/run.sh --keep   # 置かれたファイルを�
 
 | モジュール | 置かれるもの | 確かめること |
 |---|---|---|
-| `domain` | AppError・HandleError・HandleWarning・runSuspendCatching・SuspendFunctionChain | コンパイルできる |
+| `common` | runSuspendCatching・SuspendFunctionChain | コンパイルできる |
+| `domain` | AppError・HandleError・HandleWarning | 別 package (common) の runSuspendCatching を import してコンパイルできる |
 | `data` | ToAppError (Ktor 3) | 別 package の AppError を import してコンパイルできる |
 | `ui` | HandleErrorDefault (Compose runtime) | 別 package の HandleError を import してコンパイルできる |
 | `testing` | HandleErrorForTest・HandleWarningForTest | feature のテストから使える |

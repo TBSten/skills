@@ -1,4 +1,4 @@
-// 配置先: Domain 層 (例: domain/core/util/SuspendFunctionChain.kt)
+// 配置先: 共通モジュール (例: core/common/coroutines/SuspendFunctionChain.kt)
 // TODO: package をプロジェクトに合わせて置換する
 package com.example.errorhandling
 
@@ -152,7 +152,7 @@ fun <R> (suspend () -> R).onError(
  *
  * 注意: `TimeoutCancellationException` は [CancellationException] のサブクラスのため、
  * このチェーンの後段の [recover] / [onError] では捕捉されない。
- * タイムアウトをハンドリングしたい場合はチェーンの外で [AppError.Timeout] 等へ変換する。
+ * タイムアウトをハンドリングしたい場合はチェーンの外で AppError.Timeout 等へ変換する。
  */
 fun <R> (suspend () -> R).timeout(
     duration: Duration,

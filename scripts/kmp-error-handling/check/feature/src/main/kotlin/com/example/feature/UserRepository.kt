@@ -1,7 +1,7 @@
 package com.example.feature
 
 import com.example.data.error.toAppError
-import com.example.domain.error.runSuspendCatching
+import com.example.common.coroutines.runSuspendCatching
 
 data class User(val id: String, val name: String)
 

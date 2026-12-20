@@ -1,4 +1,4 @@
-// 配置先: Domain 層または Core (例: core/coroutines/RunSuspendCatching.kt)
+// 配置先: 共通モジュール (例: core/common/coroutines/RunSuspendCatching.kt)
 // TODO: package をプロジェクトに合わせて置換する
 package com.example.errorhandling
 

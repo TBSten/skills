@@ -1,9 +1,9 @@
 package com.example.feature
 
+import com.example.common.coroutines.retryIf
 import com.example.domain.error.AppError
 import com.example.domain.error.HandleError
 import com.example.domain.error.HandleWarning
-import com.example.domain.error.retryIf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

@@ -20,17 +20,19 @@ AI の仕事は、置き場所を決めること、script が残した TODO を�
 
 ## Step 2: 置き場所を決める
 
-ファイルは 4 つの層に属する。層ごとに「source set のディレクトリ」と「package」を決める。
+ファイルは 5 つの層に属する。層ごとに「source set のディレクトリ」と「package」を決める。
 
 | 層 | 置くファイル | 例 |
 |---|---|---|
-| `domain` | `AppError` `HandleError` `HandleWarning` `RunSuspendCatching` `SuspendFunctionChain` | `domain/src/commonMain/kotlin` : `com.example.domain.error` |
+| `common` | `RunSuspendCatching` `SuspendFunctionChain` (どの層からも使うコルーチンのユーティリティ) | `core/common/src/commonMain/kotlin` : `com.example.common.coroutines` |
+| `domain` | `AppError` `HandleError` `HandleWarning` | `domain/src/commonMain/kotlin` : `com.example.domain.error` |
 | `data` | `ToAppError` | `data/src/commonMain/kotlin` : `com.example.data.error` |
 | `ui` | `HandleErrorDefault` | `ui/core/src/commonMain/kotlin` : `com.example.ui.error` |
 | `test` | `HandleErrorForTest` (`HandleWarningForTest` も入っている) | `core/testing/src/commonMain/kotlin` : `com.example.testing.error` |
 
 - source set のディレクトリは、KMP なら `src/commonMain/kotlin`、Kotlin/JVM・Android なら `src/main/kotlin` (Android で `src/main/java` に Kotlin を置いているならそこ)
 - 「テスト用 Fake は testing モジュールに」のような指定は `test` 層の置き場所にする。テスト専用モジュールでもテストから使う側は main の source set なので、`testing/src/main/kotlin` (KMP なら `commonMain`) を渡す。共通のテスト用モジュールが無ければ、テストする側のモジュールの `src/test/kotlin` (KMP なら `commonTest`) に置く
+- `common` は、どの層からも依存できる共通モジュール (`core/common`・`shared/util` など) があればそこにする。無ければ渡さない (`domain` に置かれる)
 - 層を分けていないプロジェクトは `domain` だけ渡せばよい (渡さなかった層は `domain` と同じ場所に置かれる)
 - 置かないファイルは `--skip <ファイル名 (拡張子なし)>` で外す。Compose が無いなら `HandleErrorDefault`、HTTP 通信が無いなら `ToAppError` を外す
 - 層の間で package が違えば、script が必要な import を足す
@@ -41,7 +43,7 @@ AI の仕事は、置き場所を決めること、script が残した TODO を�
 
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py --project <ルート> \
-  --layer domain=<dir>:<package> --layer data=<dir>:<package> --layer ui=<dir>:<package> \
+  --layer common=<dir>:<package> --layer domain=<dir>:<package> --layer data=<dir>:<package> --layer ui=<dir>:<package> \
   --layer test=<dir>:<package> [--skip <ファイル>] [--rule-path <glob>] --dry-run
 ```
 
@@ -60,7 +62,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/setup.py --project <ルート> \
   - `HandleError` は `HandleErrorDefault` をアプリで 1 つ (singleton) にして、それを `HandleError` としても渡す (UI が同じインスタンスのエラー一覧を観測するため)。Crashlytics などの実装を足すときは `plus` で合成したものを `HandleError` として provide する
   - DI が無いなら、アプリの起動処理で実装を作って渡す箇所を報告に書く
 - `HandleWarning` の通知先 (Debug は println、Release は Crashlytics など) はユーザーに聞く
-- 依存が足りなければ足す: `domain` に `kotlinx-coroutines-core`、`ui` に Compose runtime、`data` に HTTP クライアントと serialization
+- 依存が足りなければ足す: `common` (渡さなければ `domain`) に `kotlinx-coroutines-core`、`common` を分けたなら `domain` とそれを使うモジュールから `common` への依存、`ui` に Compose runtime、`data` に HTTP クライアントと serialization
 
 ## Step 5: ビルドして報告する
 

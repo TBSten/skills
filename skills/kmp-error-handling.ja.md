@@ -119,13 +119,14 @@ class ItemListViewModel(
 |---|---|---|
 | [`AppError.kt`](./kmp-error-handling/assets/kotlin/AppError.kt) | エラーモデル | domain |
 | [`HandleError.kt`](./kmp-error-handling/assets/kotlin/HandleError.kt) / [`HandleWarning.kt`](./kmp-error-handling/assets/kotlin/HandleWarning.kt) | ハンドラの interface | domain |
-| [`RunSuspendCatching.kt`](./kmp-error-handling/assets/kotlin/RunSuspendCatching.kt) | suspend 用の `runCatching` の代わり | domain |
-| [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | retry など 9 つのユーティリティ | domain |
+| [`RunSuspendCatching.kt`](./kmp-error-handling/assets/kotlin/RunSuspendCatching.kt) | suspend 用の `runCatching` の代わり | common |
+| [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | retry など 9 つのユーティリティ | common |
 | [`ToAppError.kt`](./kmp-error-handling/assets/kotlin/ToAppError.kt) | 例外から `AppError` への変換 (Ktor 3 の例) | data |
 | [`HandleErrorDefault.kt`](./kmp-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI 向けの実装 (Compose で観測できるエラー一覧) | ui |
 | [`HandleErrorForTest.kt`](./kmp-error-handling/assets/kotlin/HandleErrorForTest.kt) | テスト用の Fake (Error / Warning) | test |
 
 - 置き場所 (source set と package) は層ごとに AI がプロジェクトを見て決め、コピー・package の置換・層の間の import の追加は script が行う
+- `common` はどの層からも使うユーティリティの置き場所で、共通モジュールが無ければ domain に置く
 - 層を分けていないプロジェクトでは、すべて同じ場所に置ける
 - HTTP クライアントが例と違うときは、script が残した TODO の箇所だけを AI が書き換える
 - DI への登録は DI framework ごとに書き方が大きく違うので、ひな形を同梱しない。AI がプロジェクトの既存の provide の書き方に従って `HandleError` と `HandleWarning` を provide する
@@ -142,7 +143,7 @@ class ItemListViewModel(
 
 `scripts/kmp-error-handling/check/run.sh` (CI は `.github/workflows/kmp-error-handling-check.yml`) で、次を確かめている。
 
-- setup.py で Kotlin/JVM の 4 モジュール (domain・data・ui・testing) に基盤を置き、Kotlin 2.5.0・Ktor 3.6.3・Compose runtime 1.13.1 でコンパイルが通る
+- setup.py で Kotlin/JVM の 5 モジュール (common・domain・data・ui・testing) に基盤を置き、Kotlin 2.5.0・Ktor 3.6.3・Compose runtime 1.13.1 でコンパイルが通る
 - fix-abnormal-cases の書き方 (境界での `toAppError()`・`retryIf`・Warning・`invokeSuspend`) で書いたコードのテストが通り、キャンセルが Error として扱われない
 - check.py の検出結果が fixture の期待どおりになる
 - スキルをプロジェクトの `.claude/skills/` に入れた状態でも、setup.py と check.py がスキル同梱の `.kt` を見ない

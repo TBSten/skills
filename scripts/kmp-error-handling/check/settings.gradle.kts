@@ -15,6 +15,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "kmp-error-handling-check"
 
+include(":common")
 include(":domain")
 include(":data")
 include(":ui")

@@ -10,7 +10,8 @@ What it does (idempotent):
      + a table of where each file was placed
 
 Layers and files:
-  domain : AppError.kt HandleError.kt HandleWarning.kt RunSuspendCatching.kt SuspendFunctionChain.kt
+  common : RunSuspendCatching.kt SuspendFunctionChain.kt (coroutine utilities usable from every layer)
+  domain : AppError.kt HandleError.kt HandleWarning.kt
   data   : ToAppError.kt
   ui     : HandleErrorDefault.kt
   test   : HandleErrorForTest.kt
@@ -34,7 +35,7 @@ SKILL_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, ".."))
 ASSET_DIR = os.path.join(SKILL_DIR, "assets", "kotlin")
 CONVENTIONS = os.path.join(SKILL_DIR, "references", "conventions.md")
 RULE_REL = os.path.join(".claude", "rules", "kmp-error-handling.md")
-LAYERS = ["domain", "data", "ui", "test"]
+LAYERS = ["common", "domain", "data", "ui", "test"]
 PACKAGE_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$")
 
 # file id -> (layer, symbols it uses from other files: {file id: [symbol, ...]})
@@ -42,8 +43,8 @@ FILES = {
     "AppError": ("domain", {}),
     "HandleError": ("domain", {"RunSuspendCatching": ["runSuspendCatching"]}),
     "HandleWarning": ("domain", {}),
-    "RunSuspendCatching": ("domain", {}),
-    "SuspendFunctionChain": ("domain", {}),
+    "RunSuspendCatching": ("common", {}),
+    "SuspendFunctionChain": ("common", {}),
     "ToAppError": ("data", {"AppError": ["AppError"]}),
     "HandleErrorDefault": ("ui", {"HandleError": ["HandleError"]}),
     "HandleErrorForTest": ("test", {"HandleError": ["HandleError"], "HandleWarning": ["HandleWarning"]}),

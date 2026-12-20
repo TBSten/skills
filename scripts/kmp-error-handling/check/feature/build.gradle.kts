@@ -1,4 +1,5 @@
 dependencies {
+    "implementation"(project(":common"))
     "implementation"(project(":domain"))
     "implementation"(project(":data"))
     "implementation"("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")

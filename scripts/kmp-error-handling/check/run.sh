@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kmp-error-handling skill の script を、実際のビルドで確かめる。
-# このディレクトリを作業用ディレクトリに写し、setup.py で domain / data / ui / testing の 4 モジュールに基盤を置いてから、
+# このディレクトリを作業用ディレクトリに写し、setup.py で common / domain / data / ui / testing の 5 モジュールに基盤を置いてから、
 # feature モジュール (fix-abnormal-cases の書き方の例とテスト) をビルド・テストする。
 # setup.py の dry-run・冪等性・上書きの確認 (終了 2)・既存定義の検出 (終了 3)・rule の生成、
 # check.py の検出結果 (fixtures/Violations.expected と一致)、error_codes.py の次のコードも見る。
@@ -37,6 +37,7 @@ expect_exit() {
 }
 
 args=(--project "$work"
+  --layer common=common/src/main/kotlin:com.example.common.coroutines
   --layer domain=domain/src/main/kotlin:com.example.domain.error
   --layer data=data/src/main/kotlin:com.example.data.error
   --layer ui=ui/src/main/kotlin:com.example.ui.error
@@ -55,6 +56,7 @@ echo "$second" | tail -1 | grep -q '"status": "OK"' || fail "2 回目の setup.p
 # 層の間の import と header の除去
 grep -q '^import com.example.domain.error.AppError$' "$work/data/src/main/kotlin/com/example/data/error/ToAppError.kt" || fail "ToAppError.kt に AppError の import が無い"
 grep -q '^import com.example.domain.error.HandleError$' "$work/ui/src/main/kotlin/com/example/ui/error/HandleErrorDefault.kt" || fail "HandleErrorDefault.kt に HandleError の import が無い"
+grep -q '^import com.example.common.coroutines.runSuspendCatching$' "$work/domain/src/main/kotlin/com/example/domain/error/HandleError.kt" || fail "HandleError.kt に runSuspendCatching の import が無い"
 grep -rq '配置先:' "$work/domain/src" && fail "配置先の header が残っている"
 
 # rule
