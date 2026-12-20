@@ -1,14 +1,14 @@
-# kmp-error-handling
+# kotlin-error-handling
 
-[English](./kmp-error-handling.md)
+[English](./kotlin-error-handling.md)
 
-Kotlin Multiplatform / Android (Compose) のエラーハンドリング・ワーニング検知を扱う [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
+Kotlin (Multiplatform / Android / JVM) のエラーハンドリング・ワーニング検知を扱う [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
 基盤のコードと規約の rule をプロジェクトに入れ、指定した関数の異常系を洗い出してハンドリングを足す。
 
 ## インストール
 
 ```bash
-gh skill install tbsten/skills kmp-error-handling
+gh skill install tbsten/skills kotlin-error-handling
 ```
 
 ## 使い方
@@ -17,7 +17,7 @@ gh skill install tbsten/skills kmp-error-handling
 
 | モード | 頼み方の例 | すること |
 |---|---|---|
-| setup | 「エラーハンドリングの基盤を入れて」 | 基盤のコードを層ごとの置き場所に置き、規約を `.claude/rules/kmp-error-handling.md` として入れる |
+| setup | 「エラーハンドリングの基盤を入れて」 | 基盤のコードを層ごとの置き場所に置き、規約を `.claude/rules/kotlin-error-handling.md` として入れる |
 | fix-abnormal-cases | 「`UserRepository.fetch` の異常系を洗い出して対応して」 | 起こりうる異常系を洗い出し、Error / Warning / リトライ / 復帰に振り分けて改修し、テストを足す |
 | add-error | 「`AppError` に課金エラーを足して」 | 空いているエラーコードを選んでサブクラスを足し、`toAppError()` とテストもそろえる |
 | review | 「このブランチのエラーハンドリングをレビューして」 | script で違反を探し、script で拾えない観点を読んで、1 指摘 1 行で報告する |
@@ -111,19 +111,19 @@ class ItemListViewModel(
 }
 ```
 
-規約の本文は [`references/conventions.md`](./kmp-error-handling/references/conventions.md) にある。setup はこれに配置先の表を足して rule にする。
+規約の本文は [`references/conventions.md`](./kotlin-error-handling/references/conventions.md) にある。setup はこれに配置先の表を足して rule にする。
 
 ## setup で置くファイル
 
 | ファイル | 内容 | 層 |
 |---|---|---|
-| [`AppError.kt`](./kmp-error-handling/assets/kotlin/AppError.kt) | エラーモデル | domain |
-| [`HandleError.kt`](./kmp-error-handling/assets/kotlin/HandleError.kt) / [`HandleWarning.kt`](./kmp-error-handling/assets/kotlin/HandleWarning.kt) | ハンドラの interface | domain |
-| [`RunSuspendCatching.kt`](./kmp-error-handling/assets/kotlin/RunSuspendCatching.kt) | suspend 用の `runCatching` の代わり | common |
-| [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | retry など 9 つのユーティリティ | common |
-| [`ToAppError.kt`](./kmp-error-handling/assets/kotlin/ToAppError.kt) | 例外から `AppError` への変換 (Ktor 3 の例) | data |
-| [`HandleErrorDefault.kt`](./kmp-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI 向けの実装 (Compose で観測できるエラー一覧) | ui |
-| [`HandleErrorForTest.kt`](./kmp-error-handling/assets/kotlin/HandleErrorForTest.kt) | テスト用の Fake (Error / Warning) | test |
+| [`AppError.kt`](./kotlin-error-handling/assets/kotlin/AppError.kt) | エラーモデル | domain |
+| [`HandleError.kt`](./kotlin-error-handling/assets/kotlin/HandleError.kt) / [`HandleWarning.kt`](./kotlin-error-handling/assets/kotlin/HandleWarning.kt) | ハンドラの interface | domain |
+| [`RunSuspendCatching.kt`](./kotlin-error-handling/assets/kotlin/RunSuspendCatching.kt) | suspend 用の `runCatching` の代わり | common |
+| [`SuspendFunctionChain.kt`](./kotlin-error-handling/assets/kotlin/SuspendFunctionChain.kt) | retry など 9 つのユーティリティ | common |
+| [`ToAppError.kt`](./kotlin-error-handling/assets/kotlin/ToAppError.kt) | 例外から `AppError` への変換 (Ktor 3 の例) | data |
+| [`HandleErrorDefault.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI 向けの実装 (Compose で観測できるエラー一覧) | ui |
+| [`HandleErrorForTest.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorForTest.kt) | テスト用の Fake (Error / Warning) | test |
 
 - 置き場所 (source set と package) は層ごとに AI がプロジェクトを見て決め、コピー・package の置換・層の間の import の追加は script が行う
 - `common` はどの層からも使うユーティリティの置き場所で、共通モジュールが無ければ domain に置く
@@ -135,13 +135,13 @@ class ItemListViewModel(
 
 | script | 使うモード | すること |
 |---|---|---|
-| [`setup.py`](./kmp-error-handling/scripts/setup.py) | setup | 基盤のコードと rule を置く。2 回目は何も変えず、手で直したファイルは `--force` なしに上書きしない |
-| [`check.py`](./kmp-error-handling/scripts/check.py) | review / fix-abnormal-cases | suspend の中の `runCatching`、`CancellationException` を再スローしない `catch (e: Exception)`、空の catch を探す。差分だけも見られる |
-| [`error_codes.py`](./kmp-error-handling/scripts/error_codes.py) | add-error | `AppError.kt` のエラーコードの一覧と、カテゴリごとの次の空きコードを出す |
+| [`setup.py`](./kotlin-error-handling/scripts/setup.py) | setup | 基盤のコードと rule を置く。2 回目は何も変えず、手で直したファイルは `--force` なしに上書きしない |
+| [`check.py`](./kotlin-error-handling/scripts/check.py) | review / fix-abnormal-cases | suspend の中の `runCatching`、`CancellationException` を再スローしない `catch (e: Exception)`、空の catch を探す。差分だけも見られる |
+| [`error_codes.py`](./kotlin-error-handling/scripts/error_codes.py) | add-error | `AppError.kt` のエラーコードの一覧と、カテゴリごとの次の空きコードを出す |
 
 ## 検証状況
 
-`scripts/kmp-error-handling/check/run.sh` (CI は `.github/workflows/kmp-error-handling-check.yml`) で、次を確かめている。
+`scripts/kotlin-error-handling/check/run.sh` (CI は `.github/workflows/kotlin-error-handling-check.yml`) で、次を確かめている。
 
 - setup.py で Kotlin/JVM の 5 モジュール (common・domain・data・ui・testing) に基盤を置き、Kotlin 2.5.0・Ktor 3.6.3・Compose runtime 1.13.1 でコンパイルが通る
 - fix-abnormal-cases の書き方 (境界での `toAppError()`・`retryIf`・Warning・`invokeSuspend`) で書いたコードのテストが通り、キャンセルが Error として扱われない
@@ -154,6 +154,6 @@ Android・iOS の実機での動作は確かめていない。
 
 ## 以前の rule からの移行
 
-同名の rule `kmp-error-handling` (Archived) の内容は、このスキルの setup が入れる rule に引き継いだ。
+以前の rule [`kmp-error-handling`](../rules/kmp-error-handling.ja.md) (Archived) の内容は、このスキルの setup が入れる rule に引き継いだ。
 rule を入れていたプロジェクトは、`.claude/rules/kmp-error-handling.md` と `docs/error-handling/` を消してから setup を実行する。
 基盤のコードを既に自分のプロジェクトに置いているときは、setup がそれを見つけて止まるので、既存を使い続けるかを選ぶ。

@@ -1,14 +1,14 @@
-# kmp-error-handling
+# kotlin-error-handling
 
-[日本語](./kmp-error-handling.ja.md)
+[日本語](./kotlin-error-handling.ja.md)
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill for error handling and warning detection in Kotlin Multiplatform / Android (Compose) projects.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill for error handling and warning detection in Kotlin (Multiplatform / Android / JVM) projects.
 It puts the base code and a convention rule into the project, and finds the abnormal cases of a given function and adds handling for them.
 
 ## Install
 
 ```bash
-gh skill install tbsten/skills kmp-error-handling
+gh skill install tbsten/skills kotlin-error-handling
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ The skill picks one of four modes from what you ask.
 
 | Mode | Example request | What it does |
 |---|---|---|
-| setup | "Set up the error handling base" | Places the base code where each layer belongs and installs the conventions as `.claude/rules/kmp-error-handling.md` |
+| setup | "Set up the error handling base" | Places the base code where each layer belongs and installs the conventions as `.claude/rules/kotlin-error-handling.md` |
 | fix-abnormal-cases | "Find the abnormal cases of `UserRepository.fetch` and handle them" | Lists what can go wrong, sorts each case into Error / Warning / retry / recover, changes the code and adds tests |
 | add-error | "Add a billing error to `AppError`" | Picks a free error code, adds the subclass, and updates `toAppError()` and the tests |
 | review | "Review the error handling on this branch" | Finds violations with a script, reads for what the script cannot catch, and reports one finding per line |
@@ -111,19 +111,19 @@ class ItemListViewModel(
 }
 ```
 
-The full conventions are in [`references/conventions.md`](./kmp-error-handling/references/conventions.md). setup adds a table of where the files were placed and installs it as the rule.
+The full conventions are in [`references/conventions.md`](./kotlin-error-handling/references/conventions.md). setup adds a table of where the files were placed and installs it as the rule.
 
 ## Files placed by setup
 
 | File | Content | Layer |
 |---|---|---|
-| [`AppError.kt`](./kmp-error-handling/assets/kotlin/AppError.kt) | Error model | domain |
-| [`HandleError.kt`](./kmp-error-handling/assets/kotlin/HandleError.kt) / [`HandleWarning.kt`](./kmp-error-handling/assets/kotlin/HandleWarning.kt) | Handler interfaces | domain |
-| [`RunSuspendCatching.kt`](./kmp-error-handling/assets/kotlin/RunSuspendCatching.kt) | `runCatching` replacement for suspend code | common |
-| [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | 9 utilities such as retry | common |
-| [`ToAppError.kt`](./kmp-error-handling/assets/kotlin/ToAppError.kt) | Exception to `AppError` mapping (Ktor 3 example) | data |
-| [`HandleErrorDefault.kt`](./kmp-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI implementation (an error list Compose can observe) | ui |
-| [`HandleErrorForTest.kt`](./kmp-error-handling/assets/kotlin/HandleErrorForTest.kt) | Test fakes (Error / Warning) | test |
+| [`AppError.kt`](./kotlin-error-handling/assets/kotlin/AppError.kt) | Error model | domain |
+| [`HandleError.kt`](./kotlin-error-handling/assets/kotlin/HandleError.kt) / [`HandleWarning.kt`](./kotlin-error-handling/assets/kotlin/HandleWarning.kt) | Handler interfaces | domain |
+| [`RunSuspendCatching.kt`](./kotlin-error-handling/assets/kotlin/RunSuspendCatching.kt) | `runCatching` replacement for suspend code | common |
+| [`SuspendFunctionChain.kt`](./kotlin-error-handling/assets/kotlin/SuspendFunctionChain.kt) | 9 utilities such as retry | common |
+| [`ToAppError.kt`](./kotlin-error-handling/assets/kotlin/ToAppError.kt) | Exception to `AppError` mapping (Ktor 3 example) | data |
+| [`HandleErrorDefault.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI implementation (an error list Compose can observe) | ui |
+| [`HandleErrorForTest.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorForTest.kt) | Test fakes (Error / Warning) | test |
 
 - The AI looks at the project and decides the place (source set and package) for each layer; the script copies the files, replaces the package and adds imports between layers
 - `common` holds utilities used from every layer; without a shared module they go to domain
@@ -135,13 +135,13 @@ The full conventions are in [`references/conventions.md`](./kmp-error-handling/r
 
 | Script | Mode | What it does |
 |---|---|---|
-| [`setup.py`](./kmp-error-handling/scripts/setup.py) | setup | Places the base code and the rule. A second run changes nothing, and files edited by hand are not overwritten without `--force` |
-| [`check.py`](./kmp-error-handling/scripts/check.py) | review / fix-abnormal-cases | Finds `runCatching` in suspend code, `catch (e: Exception)` that does not rethrow `CancellationException`, and empty catch blocks. Can look at a diff only |
-| [`error_codes.py`](./kmp-error-handling/scripts/error_codes.py) | add-error | Lists the error codes in `AppError.kt` and the next free code of each category |
+| [`setup.py`](./kotlin-error-handling/scripts/setup.py) | setup | Places the base code and the rule. A second run changes nothing, and files edited by hand are not overwritten without `--force` |
+| [`check.py`](./kotlin-error-handling/scripts/check.py) | review / fix-abnormal-cases | Finds `runCatching` in suspend code, `catch (e: Exception)` that does not rethrow `CancellationException`, and empty catch blocks. Can look at a diff only |
+| [`error_codes.py`](./kotlin-error-handling/scripts/error_codes.py) | add-error | Lists the error codes in `AppError.kt` and the next free code of each category |
 
 ## Verification status
 
-`scripts/kmp-error-handling/check/run.sh` (CI: `.github/workflows/kmp-error-handling-check.yml`) checks the following.
+`scripts/kotlin-error-handling/check/run.sh` (CI: `.github/workflows/kotlin-error-handling-check.yml`) checks the following.
 
 - setup.py places the base code into 5 Kotlin/JVM modules (common, domain, data, ui, testing), and it compiles with Kotlin 2.5.0, Ktor 3.6.3 and Compose runtime 1.13.1
 - Code written the fix-abnormal-cases way (`toAppError()` at the boundary, `retryIf`, Warning, `invokeSuspend`) passes its tests, and cancellation is not treated as an Error
@@ -154,6 +154,6 @@ Behavior on real Android and iOS devices is not verified.
 
 ## Migrating from the old rule
 
-The content of the rule `kmp-error-handling` (Archived) with the same name moved into the rule that this skill's setup installs.
+The content of the old rule [`kmp-error-handling`](../rules/kmp-error-handling.md) (Archived) moved into the rule that this skill's setup installs.
 In a project that had the rule installed, delete `.claude/rules/kmp-error-handling.md` and `docs/error-handling/`, then run setup.
 If the base code already lives in your project, setup finds it and stops, so you can choose to keep using it.

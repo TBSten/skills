@@ -4,7 +4,7 @@
 
 ## Step 1: 前提を確かめる
 
-1. 規約を読む。`.claude/rules/kmp-error-handling.md` が既に読み込まれていればそれでよく、無ければ `${CLAUDE_SKILL_DIR}/references/conventions.md` を読む (振り分けの基準と各層の書き方)
+1. 規約を読む。`.claude/rules/kotlin-error-handling.md` が既に読み込まれていればそれでよく、無ければ `${CLAUDE_SKILL_DIR}/references/conventions.md` を読む (振り分けの基準と各層の書き方)
 2. プロジェクトに `AppError` / `HandleError` / `HandleWarning` / `runSuspendCatching` があるか探す。無ければ改修を始めず、setup モード (`references/setup.md`) を先に行うかユーザーに聞く
 3. 対象をはっきりさせる。「この画面」「この機能」のように広いときは、関わる ViewModel・UseCase・Repository の公開関数を列挙して対象にする
 

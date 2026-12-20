@@ -155,7 +155,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - 新規追加時は既存グループから選ぶ。適切なグループが無ければ上表に新グループを追加した上で使う
 - 🤝 Contribute セクションの skill (contribute-skill / contribute-rule / contribute-prompt) はグループ対象外
 
-## kmp-error-handling の script
+## kotlin-error-handling の script
 
-- `skills/kmp-error-handling/` の `assets/kotlin/`・`scripts/`・`references/conventions.md` を変えたら `scripts/kmp-error-handling/check/run.sh` を通す (setup.py で置いた基盤のビルド・fix-abnormal-cases の例のテスト・check.py の fixture)。CI は `.github/workflows/kmp-error-handling-check.yml`
-- setup が入れる rule (`.claude/rules/kmp-error-handling.md`) の本文の SSoT は `references/conventions.md`。旧 rule `rules/kmp-error-handling/` は Archived で、直さない
+- `skills/kotlin-error-handling/` の `assets/kotlin/`・`scripts/`・`references/conventions.md` を変えたら `scripts/kotlin-error-handling/check/run.sh` を通す (setup.py で置いた基盤のビルド・fix-abnormal-cases の例のテスト・check.py の fixture)。CI は `.github/workflows/kotlin-error-handling-check.yml`
+- setup が入れる rule (`.claude/rules/kotlin-error-handling.md`) の本文の SSoT は `references/conventions.md`。旧 rule `rules/kmp-error-handling/` は Archived で、直さない

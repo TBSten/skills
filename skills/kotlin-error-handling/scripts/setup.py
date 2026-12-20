@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Places the kmp-error-handling base code and the path-triggered rule into a Kotlin project.
+"""Places the kotlin-error-handling base code and the path-triggered rule into a Kotlin project.
 
 What it does (idempotent):
   1. Preflight: looks for existing AppError / HandleError / HandleWarning / runSuspendCatching definitions
      outside the destinations (exit 3 when found)
   2. Copies assets/kotlin/*.kt to <dir>/<package path>/ of the layer each file belongs to, replaces the package,
      drops the "配置先 / TODO: package" header and adds imports between layers that use different packages
-  3. Writes <project>/.claude/rules/kmp-error-handling.md: paths frontmatter + references/conventions.md
+  3. Writes <project>/.claude/rules/kotlin-error-handling.md: paths frontmatter + references/conventions.md
      + a table of where each file was placed
 
 Layers and files:
@@ -34,7 +34,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, ".."))
 ASSET_DIR = os.path.join(SKILL_DIR, "assets", "kotlin")
 CONVENTIONS = os.path.join(SKILL_DIR, "references", "conventions.md")
-RULE_REL = os.path.join(".claude", "rules", "kmp-error-handling.md")
+RULE_REL = os.path.join(".claude", "rules", "kotlin-error-handling.md")
 LAYERS = ["common", "domain", "data", "ui", "test"]
 PACKAGE_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$")
 
@@ -137,7 +137,7 @@ def build_rule(placed, rule_paths):
         body = f.read().rstrip("\n")
     head = ["---", "paths:"] + ['  - "%s"' % p for p in rule_paths] + ["---", ""]
     table = ["", "## 配置先", "",
-             "<!-- kmp-error-handling skill の setup が生成した。setup を再実行すると上書きされる -->", "",
+             "<!-- kotlin-error-handling skill の setup が生成した。setup を再実行すると上書きされる -->", "",
              "| ファイル | 層 | パス |", "|---|---|---|"]
     for item in placed:
         table.append("| `%s.kt` | %s | `%s` |" % (item["file"], item["layer"], item["path"]))
@@ -145,12 +145,12 @@ def build_rule(placed, rule_paths):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Place the kmp-error-handling base code and rule.")
+    p = argparse.ArgumentParser(description="Place the kotlin-error-handling base code and rule.")
     p.add_argument("--project", required=True, help="project root (where .claude/ lives)")
     p.add_argument("--layer", action="append", default=[], help="<layer>=<source dir>:<package> (repeatable)")
     p.add_argument("--skip", action="append", default=[], help="file id to skip (e.g. ToAppError)")
     p.add_argument("--rule-path", action="append", default=None, help="glob for the rule's paths: (repeatable)")
-    p.add_argument("--no-rule", action="store_true", help="do not write .claude/rules/kmp-error-handling.md")
+    p.add_argument("--no-rule", action="store_true", help="do not write .claude/rules/kotlin-error-handling.md")
     p.add_argument("--force", action="store_true", help="overwrite destination files that differ")
     p.add_argument("--dry-run", action="store_true", help="print the plan without writing")
     a = p.parse_args()

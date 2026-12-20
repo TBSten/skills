@@ -1,10 +1,10 @@
-# kmp-error-handling check
+# kotlin-error-handling check
 
-kmp-error-handling skill の `scripts/` (setup.py・check.py・error_codes.py) を、実際の Gradle ビルドで確かめる。
+kotlin-error-handling skill の `scripts/` (setup.py・check.py・error_codes.py) を、実際の Gradle ビルドで確かめる。
 
 ```bash
-scripts/kmp-error-handling/check/run.sh          # 作業用ディレクトリは終わったら消す
-scripts/kmp-error-handling/check/run.sh --keep   # 置かれたファイルを見たいとき
+scripts/kotlin-error-handling/check/run.sh          # 作業用ディレクトリは終わったら消す
+scripts/kotlin-error-handling/check/run.sh --keep   # 置かれたファイルを見たいとき
 ```
 
 このディレクトリを一時ディレクトリに写し、setup.py で基盤を置いてからビルド・テストを回す。ここにあるモジュールには基盤のファイルを置かない (置くのは setup.py)。
@@ -25,4 +25,4 @@ scripts/kmp-error-handling/check/run.sh --keep   # 置かれたファイルを�
 - error_codes.py: 3xxx の次のコードが 3003
 - `allWarningsAsErrors = true` で警告が出ない
 
-DI への登録は DI framework ごとに書き方が違うため、skill は同梱せず AI が慣習に従って書く。ここでは確かめない。CI は `.github/workflows/kmp-error-handling-check.yml`。
+DI への登録は DI framework ごとに書き方が違うため、skill は同梱せず AI が慣習に従って書く。ここでは確かめない。CI は `.github/workflows/kotlin-error-handling-check.yml`。

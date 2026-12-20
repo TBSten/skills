@@ -1,7 +1,7 @@
 エラーハンドリング・ワーニング検知に関連するコードを書く・変える際は、以下の規約に従うこと。
 
 **基盤のコードをゼロから書かないこと。** `AppError` / `HandleError` などの実装は setup 済みで、下の「配置先」にある。
-異常系の洗い出しと改修・エラー種別の追加・規約のレビューは kmp-error-handling skill の各モードで行う。
+異常系の洗い出しと改修・エラー種別の追加・規約のレビューは kotlin-error-handling skill の各モードで行う。
 
 ## 1. AppError — sealed class によるエラーモデル
 

@@ -1,6 +1,6 @@
 # setup: 基盤のコードと rule を入れる
 
-`AppError` などの基盤を `scripts/setup.py` でプロジェクトに置き、規約を `.claude/rules/kmp-error-handling.md` として入れる。
+`AppError` などの基盤を `scripts/setup.py` でプロジェクトに置き、規約を `.claude/rules/kotlin-error-handling.md` として入れる。
 AI の仕事は、置き場所を決めること、script が残した TODO を合わせること、ビルドを通すこと。
 
 ## Step 1: プロジェクトを調べる

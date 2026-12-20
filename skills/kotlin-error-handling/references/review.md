@@ -22,7 +22,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check.py --diff <BASE> --repo <リポジト�
 - `error` はそのまま違反として扱う。コメント・文字列の解析を誤った明らかな誤検出だけ外す
 - `check` は候補。そのラムダがコルーチンの中で動くかを読んで確かめ、動くものだけ残す
 - 終了 1 は `error` の違反があるということで、script の失敗ではない
-- 最終行 `OK|NG kmp-error-handling-check: files=…` の `files=0` は対象に `.kt` が無いということ。対象の決め方を見直す
+- 最終行 `OK|NG kotlin-error-handling-check: files=…` の `files=0` は対象に `.kt` が無いということ。対象の決め方を見直す
 - 終了 2 は使い方の誤りで、stderr の `FIX:` に従う
 
 ## Step 3: script で見つからないものを読む

@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kmp-error-handling-check"
+rootProject.name = "kotlin-error-handling-check"
 
 include(":common")
 include(":domain")

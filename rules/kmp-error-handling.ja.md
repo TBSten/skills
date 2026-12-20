@@ -2,7 +2,7 @@
 
 [English](./kmp-error-handling.md)
 
-> **Archived:** このルールは [kmp-error-handling スキル](../skills/kmp-error-handling.ja.md) に移行した。スキルの setup が同じ規約を rule として入れる。
+> **Archived:** このルールは [kotlin-error-handling スキル](../skills/kotlin-error-handling.ja.md) に移行した。スキルの setup が同じ規約を rule として入れる。
 
 Kotlin Multiplatform + Compose プロジェクト向けのエラーハンドリング・ワーニング検知 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) ルール。
 

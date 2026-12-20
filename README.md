@@ -254,16 +254,16 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/kmp-error-handling.md">kmp-error-handling</a></td>
+<td><a href="./skills/kotlin-error-handling.md">kotlin-error-handling</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills kmp-error-handling
+gh skill install tbsten/skills kotlin-error-handling
 ```
 
 </td>
 <td>🧪 Experimental</td>
-<td>Finds abnormal cases and adds handling, sets up base code and rule (KMP/Android)</td>
+<td>Finds abnormal cases and adds handling, sets up base code and rule (Kotlin)</td>
 </tr>
 <tr>
 <td></td>
@@ -710,7 +710,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 </td>
 <td>❌ Archived</td>
-<td>KMP + Compose error handling conventions (moved to the kmp-error-handling skill)</td>
+<td>KMP + Compose error handling conventions (moved to kotlin-error-handling skill)</td>
 </tr>
 </table>
 

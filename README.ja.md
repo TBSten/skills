@@ -254,16 +254,16 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/kmp-error-handling.ja.md">kmp-error-handling</a></td>
+<td><a href="./skills/kotlin-error-handling.ja.md">kotlin-error-handling</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills kmp-error-handling
+gh skill install tbsten/skills kotlin-error-handling
 ```
 
 </td>
 <td>🧪 Experimental</td>
-<td>異常系の洗い出しとハンドリング改修・基盤と rule の setup・規約レビュー (KMP / Android)</td>
+<td>異常系の洗い出しとハンドリング改修・基盤と rule の setup・規約レビュー (Kotlin)</td>
 </tr>
 <tr>
 <td></td>
@@ -710,7 +710,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 </td>
 <td>❌ Archived</td>
-<td>KMP + Compose のエラーハンドリング規約 (skill の kmp-error-handling に移行)</td>
+<td>KMP + Compose のエラーハンドリング規約 (skill の kotlin-error-handling に移行)</td>
 </tr>
 </table>
 

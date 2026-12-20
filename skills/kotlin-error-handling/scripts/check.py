@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finds error-handling convention violations in Kotlin code (kmp-error-handling skill).
+"""Finds error-handling convention violations in Kotlin code (kotlin-error-handling skill).
 
 Rules:
   suspend-run-catching   runCatching in a suspend context (swallows CancellationException; use runSuspendCatching)
@@ -9,14 +9,14 @@ Rules:
 
 Severity: "error" when the suspend context comes from the enclosing suspend fun / coroutine builder itself,
 "check" when it was inherited through a lambda (the lambda may not run in a coroutine; confirm by reading).
-A line with `kmp-error-handling:ignore` in a comment is skipped.
+A line with `kotlin-error-handling:ignore` in a comment is skipped.
 
 Usage:
   check.py <path...>                     files or directories (*.kt)
   check.py --diff <BASE> [--repo DIR]    only *.kt files changed since BASE, and only findings on changed lines
 
 Output: one finding per line "path:line severity rule message", then
-"OK|NG kmp-error-handling-check: files=N findings=M errors=E checks=C".
+"OK|NG kotlin-error-handling-check: files=N findings=M errors=E checks=C".
 Exit 0 when there is no "error" finding ("check" findings alone still exit 0) / 1 when there is one / 2 on usage errors.
 Standard library only. Run it as-is; do not edit or reimplement it.
 """
@@ -37,7 +37,7 @@ KEYWORD_RE = re.compile(r"\b(suspend\s+fun|fun|class|object|interface)\b")
 CATCH_RE = re.compile(r"\bcatch\s*\(\s*\w+\s*:\s*([\w.]+)\s*\)\s*\{")
 CANCEL_TYPES = re.compile(r"(^|\.)(CancellationException|TimeoutCancellationException)$")
 BROAD_TYPES = {"Exception", "Throwable", "kotlin.Exception", "kotlin.Throwable", "java.lang.Exception"}
-IGNORE = "kmp-error-handling:ignore"
+IGNORE = "kotlin-error-handling:ignore"
 
 
 def strip(text):
@@ -275,7 +275,7 @@ def main():
     for rel, ln, severity, rule, message in total:
         print("%s:%d %s %s %s" % (rel, ln, severity, rule, message))
     errors = sum(1 for f in total if f[2] == "error")
-    print("%s kmp-error-handling-check: files=%d findings=%d errors=%d checks=%d"
+    print("%s kotlin-error-handling-check: files=%d findings=%d errors=%d checks=%d"
           % ("NG" if errors else "OK", len(targets), len(total), errors, len(total) - errors))
     sys.exit(1 if errors else 0)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lists the error codes used in AppError.kt and the next free code of each category (kmp-error-handling skill).
+"""Lists the error codes used in AppError.kt and the next free code of each category (kotlin-error-handling skill).
 
 Categories: 1=ネットワーク・通信 2=認証・認可 3=データ 9=その他 (a new category digit may be used as well).
 

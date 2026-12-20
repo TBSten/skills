@@ -1,20 +1,20 @@
-name: kmp-error-handling-check
+name: kotlin-error-handling-check
 
-# kmp-error-handling skill の script (setup.py / check.py / error_codes.py) を、実際のビルドで確かめる。
+# kotlin-error-handling skill の script (setup.py / check.py / error_codes.py) を、実際のビルドで確かめる。
 # setup.py で置いた基盤が Kotlin/JVM の 4 モジュールでコンパイルでき、fix-abnormal-cases の書き方の例のテストが通ること、
 # check.py の検出結果が fixture の期待どおりであることを見る。
 on:
   pull_request:
     paths:
-      - "skills/kmp-error-handling/**"
-      - "scripts/kmp-error-handling/**"
-      - ".github/workflows/kmp-error-handling-check.yml"
+      - "skills/kotlin-error-handling/**"
+      - "scripts/kotlin-error-handling/**"
+      - ".github/workflows/kotlin-error-handling-check.yml"
   push:
     branches: [main]
     paths:
-      - "skills/kmp-error-handling/**"
-      - "scripts/kmp-error-handling/**"
-      - ".github/workflows/kmp-error-handling-check.yml"
+      - "skills/kotlin-error-handling/**"
+      - "scripts/kotlin-error-handling/**"
+      - ".github/workflows/kotlin-error-handling-check.yml"
 
 permissions:
   contents: read
@@ -34,4 +34,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: setup.py をかけたプロジェクトのビルド・テストと check.py の検出結果
-        run: scripts/kmp-error-handling/check/run.sh
+        run: scripts/kotlin-error-handling/check/run.sh

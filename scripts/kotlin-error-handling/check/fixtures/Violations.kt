@@ -45,7 +45,7 @@ class Violations(private val api: Api) {
 
     suspend fun ignored() {
         try { api.get() } catch (e: Throwable) { log(e); throw e }
-        try { api.get() } catch (e: Exception) { log(e) } // kmp-error-handling:ignore
+        try { api.get() } catch (e: Exception) { log(e) } // kotlin-error-handling:ignore
     }
 }
 

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# kmp-error-handling skill の script を、実際のビルドで確かめる。
+# kotlin-error-handling skill の script を、実際のビルドで確かめる。
 # このディレクトリを作業用ディレクトリに写し、setup.py で common / domain / data / ui / testing の 5 モジュールに基盤を置いてから、
 # feature モジュール (fix-abnormal-cases の書き方の例とテスト) をビルド・テストする。
 # setup.py の dry-run・冪等性・上書きの確認 (終了 2)・既存定義の検出 (終了 3)・rule の生成、
 # check.py の検出結果 (fixtures/Violations.expected と一致)、error_codes.py の次のコードも見る。
 #
-# usage: scripts/kmp-error-handling/check/run.sh [--keep]
+# usage: scripts/kotlin-error-handling/check/run.sh [--keep]
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
-skill="$repo/skills/kmp-error-handling"
+skill="$repo/skills/kotlin-error-handling"
 setup="$skill/scripts/setup.py"
 check="$skill/scripts/check.py"
 codes="$skill/scripts/error_codes.py"
@@ -60,7 +60,7 @@ grep -q '^import com.example.common.coroutines.runSuspendCatching$' "$work/domai
 grep -rq '配置先:' "$work/domain/src" && fail "配置先の header が残っている"
 
 # rule
-rule="$work/.claude/rules/kmp-error-handling.md"
+rule="$work/.claude/rules/kotlin-error-handling.md"
 [ -f "$rule" ] || fail "rule が書かれていない"
 grep -q '^  - "domain/src/main/kotlin/com/example/domain/error/\*\*/\*.kt"$' "$rule" || fail "rule の paths に置き場所が無い"
 grep -q '^  - "\*\*/\*ViewModel.kt"$' "$rule" || fail "rule の paths に既定の glob が無い"
@@ -82,7 +82,7 @@ rm -rf "$work/legacy"
 
 # check.py: fixture の検出結果が期待どおり、置いた基盤と feature は違反なし
 expect_exit 1 python3 "$check" "$work/fixtures"
-actual="$(cd "$work" && python3 "$check" fixtures | grep -v 'kmp-error-handling-check:' | cut -d' ' -f1-3 || true)"
+actual="$(cd "$work" && python3 "$check" fixtures | grep -v 'kotlin-error-handling-check:' | cut -d' ' -f1-3 || true)"
 [ "$actual" = "$(cat "$work/fixtures/Violations.expected")" ] || { echo "$actual" >&2; fail "check.py の検出結果が fixtures/Violations.expected と違う"; }
 rm -rf "$work/fixtures"
 (cd "$work" && python3 "$check" .) | tail -1 | grep -q '^OK .* findings=0' || fail "置いた基盤か feature に違反が出た (.claude/skills は見ない)"
@@ -90,4 +90,4 @@ rm -rf "$work/fixtures"
 # error_codes.py
 [ "$(python3 "$codes" "$work/domain/src/main/kotlin/com/example/domain/error/AppError.kt" --category 3)" = "NEXT 3003" ] || fail "error_codes.py の次のコードが 3003 でない"
 
-echo "OK kmp-error-handling-check"
+echo "OK kotlin-error-handling-check"

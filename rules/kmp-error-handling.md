@@ -7,7 +7,7 @@ group: Kotlin / Android アプリ開発
 
 [Japanese](./kmp-error-handling.ja.md)
 
-> **Archived:** This rule moved to the [kmp-error-handling skill](../skills/kmp-error-handling.md). The skill's setup installs the same conventions as a rule.
+> **Archived:** This rule moved to the [kotlin-error-handling skill](../skills/kotlin-error-handling.md). The skill's setup installs the same conventions as a rule.
 
 A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) rule for error handling and warning detection in Kotlin Multiplatform + Compose projects.
 
