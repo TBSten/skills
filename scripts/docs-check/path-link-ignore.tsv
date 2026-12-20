@@ -1,0 +1,5 @@
+# 詳細ドキュメントのインラインコードのうち、repo のファイルと同じ名前だが「使う側のプロジェクト」のパスを指すもの。docs_check.py path-links が読む。
+# 1 行 1 件: ファイル<TAB>行に含まれる文字列<TAB>理由。その文字列の範囲にあるインラインコードはリンクにしなくてよい
+# 使われなくなった行はエラーになるので、直したら消す。
+skills/kotlin-compiler-plugin.ja.md	| `scripts/` 	コピー先の列。使う側のプロジェクトの scripts/ を指す
+skills/kotlin-compiler-plugin.md	| `scripts/` 	コピー先の列。使う側のプロジェクトの scripts/ を指す

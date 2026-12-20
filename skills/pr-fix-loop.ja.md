@@ -37,13 +37,13 @@ gh skill install tbsten/skills pr-fix-loop
 
 | Step | 内容 |
 |------|------|
-| 1 | `scripts/rebase-pass.sh` — 各 PR ブランチを、自分の base の最新 (stack なら親ブランチ、それ以外は default ブランチ) に rebase |
+| 1 | [`scripts/rebase-pass.sh`](./pr-fix-loop/scripts/rebase-pass.sh) — 各 PR ブランチを、自分の base の最新 (stack なら親ブランチ、それ以外は default ブランチ) に rebase |
 | 2 | (任意) ブランチが base より 10 commits 以上進んでいたら commit を整理 — 非対話で、commit を絶対失わない |
-| 3 | `scripts/fetch-pr-state.sh` — CI ステータス + review thread + issue コメントを一括取得 (両方フルページング) |
-| 4 | 失敗 check ごとに `scripts/classify-failure.sh` → 対応する `fix-ci-*` skill に委譲 |
-| 5 | 修正後、`scripts/resolve-thread.sh` (標準 resolve) / `scripts/mark-comment-handled.sh` (対応済マーク wrap) |
-| 6 | `scripts/rebase-pass.sh` を再実行して stacked PR をトポロジカル順に rebase 連鎖 |
-| 7 | `scripts/streak.sh` — N 回連続「変化なし」 で終了 (デフォルト 5) |
+| 3 | [`scripts/fetch-pr-state.sh`](./pr-fix-loop/scripts/fetch-pr-state.sh) — CI ステータス + review thread + issue コメントを一括取得 (両方フルページング) |
+| 4 | 失敗 check ごとに [`scripts/classify-failure.sh`](./pr-fix-loop/scripts/classify-failure.sh) → 対応する `fix-ci-*` skill に委譲 |
+| 5 | 修正後、[`scripts/resolve-thread.sh`](./pr-fix-loop/scripts/resolve-thread.sh) (標準 resolve) / [`scripts/mark-comment-handled.sh`](./pr-fix-loop/scripts/mark-comment-handled.sh) (対応済マーク wrap) |
+| 6 | [`scripts/rebase-pass.sh`](./pr-fix-loop/scripts/rebase-pass.sh) を再実行して stacked PR をトポロジカル順に rebase 連鎖 |
+| 7 | [`scripts/streak.sh`](./pr-fix-loop/scripts/streak.sh) — N 回連続「変化なし」 で終了 (デフォルト 5) |
 
 ## スクリプト (決定的処理の中核)
 

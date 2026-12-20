@@ -7,10 +7,10 @@ KSP plugin (Symbol Processor) プロジェクトを [cream.kt](https://github.co
 3 モジュール構成・4 層の processor 設計・golden ファイルによるテスト基盤に加え、作った後も構成が
 崩れないようにアーキテクチャルールを生成先に配置する。
 
-機械的な作業は `scripts/scaffold.sh` (`--dry-run` / `--force` / `--skip-*` オプション付き) が決定的に行う。
-`example/` のコピー、ソースセットへのディレクトリ再マッピング、全プレースホルダーの置換、
+機械的な作業は [`scripts/scaffold.sh`](./ksp-plugin-setup/scripts/scaffold.sh) (`--dry-run` / `--force` / `--skip-*` オプション付き) が決定的に行う。
+[`example/`](./ksp-plugin-setup/example/) のコピー、ソースセットへのディレクトリ再マッピング、全プレースホルダーの置換、
 `Greeting*` / `Example*` 系ファイルの rename、rules の配置がこれにあたる。
-ビルドの確認 (ksp テスト・golden・`jvmTest`・ktlint・BCV の `apiCheck`) は `scripts/verify.sh` が実行し、
+ビルドの確認 (ksp テスト・golden・`jvmTest`・ktlint・BCV の `apiCheck`) は [`scripts/verify.sh`](./ksp-plugin-setup/scripts/verify.sh) が実行し、
 ログを `.local/tmp/` に保存する。AI エージェントの責務は、入力の確認・script の実行・配置ファイルのレビュー・
 golden と API dump の初回記録の確認だけ。
 

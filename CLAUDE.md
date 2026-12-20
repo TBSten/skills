@@ -91,7 +91,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 
 - 対象は人間が読む README.md / README.ja.md と `skills|rules|prompts/<name>.md` / `.ja.md`。SKILL.md・RULE.md・PROMPT.md などの AI 向けファイルは対象外
 - 日本語版が原本、英語版はその訳。書き方の決まり (原本と訳・文章の方針 🆖/🆗・人に直されたときの足し方) は `.claude/rules/docs-writing.md` を正とする
-- 機械検査は `scripts/docs-check/check.sh` (日英の組と構成・リンク・README と SSoT の一致・言い換え辞書 `prh.yml`・である調・文の長さ)。CI `.github/workflows/docs-check.yml` が PR ごとに `--base` 付きで回す
+- 機械検査は `scripts/docs-check/check.sh` (日英の組と構成・リンク・同梱ファイルのパスのリンク化・README と SSoT の一致・言い換え辞書 `prh.yml`・である調・文の長さ)。CI `.github/workflows/docs-check.yml` が PR ごとに `--base` 付きで回す
 - 機械では見ない内容の食い違い (詳細ドキュメントと SKILL.md・同梱ファイル) は `.claude/skills/review-docs.md` でレビューする
 
 ## library-watch (自動更新 PR)

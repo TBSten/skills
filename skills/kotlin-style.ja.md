@@ -37,7 +37,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 ## 何をするか
 
 1. 対象 (ファイル・ディレクトリ・差分) を決める
-2. `scripts/check_style.py` を実行し、機械で決まる違反と確かめが要る候補を集め、対象のコードに効くルールの本文を受け取る
+2. [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) を実行し、機械で決まる違反と確かめが要る候補を集め、対象のコードに効くルールの本文を受け取る
 3. 候補を型や呼び先を見て確定し、受け取ったルールでコードを読んで判断する
 4. ファイルごとに「行・ルール ID・指摘・直し方」の表で報告する
 
@@ -276,23 +276,23 @@ density・fontScale・RTL・背景色・文字色などは、何も書かなく�
 
 | ファイル | 役割 |
 |---|---|
-| `SKILL.md` | レビューの手順と、setup への入口 |
+| [`SKILL.md`](./kotlin-style/SKILL.md) | レビューの手順と、setup への入口 |
 | `references/rules/<ルール ID>.md` | ルール 1 つ。frontmatter にタグ・分類・検出方法・要約を持つ |
-| `scripts/check_style.py` | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
-| `scripts/test_check_style.py` | script のテスト (`python3 -m unittest`) |
-| `references/setup/report.md` | setup レポートを作り、選ばれたものを入れる手順 |
+| [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) | 違反と候補を検出し、読むべきルールを選ぶ (`--show-rules`・`--json`・`--diff BASE`・`--list-rules`) |
+| [`scripts/test_check_style.py`](./kotlin-style/scripts/test_check_style.py) | script のテスト (`python3 -m unittest`) |
+| [`references/setup/report.md`](./kotlin-style/references/setup/report.md) | setup レポートを作り、選ばれたものを入れる手順 |
 | `references/setup/<項目>.md` | 項目ごとの入れ方 |
-| `scripts/setup_report.py` | 足りないものを調べてレポートを書く (`report`)。ほかに `dismiss`・`restore`・`apply`・`notice` がある |
-| `scripts/test_setup_report.py` | 上の script のテスト |
-| `assets/setup/items.json` | レポートに出す項目の一覧 |
-| `assets/setup/report.html` | レポートの HTML のひな形 |
-| `references/preview-root/setup.md` | `PreviewRoot` をプロジェクトに入れる手順 |
-| `references/preview-root/add-parameter.md` | 種別と Environment の足し方 |
-| `references/preview-root/generate-proposal.md` | 同じ形の Preview を自動生成する案 |
-| `scripts/preview_root.py` | 入れる tier を勧め (`scan`)、一式をプロジェクトに置く (`install`) |
-| `scripts/test_preview_root.py` | 上の script のテスト |
-| `assets/preview-root/manifest.json` | tier と種別、種別が受け持つ型の一覧 |
-| `assets/preview-root/kotlin/` | `PreviewRoot` 一式の Kotlin ファイル。本体・tier ごとの種別・Material 2 / 3 用・Android 用に分かれている |
+| [`scripts/setup_report.py`](./kotlin-style/scripts/setup_report.py) | 足りないものを調べてレポートを書く (`report`)。ほかに `dismiss`・`restore`・`apply`・`notice` がある |
+| [`scripts/test_setup_report.py`](./kotlin-style/scripts/test_setup_report.py) | 上の script のテスト |
+| [`assets/setup/items.json`](./kotlin-style/assets/setup/items.json) | レポートに出す項目の一覧 |
+| [`assets/setup/report.html`](./kotlin-style/assets/setup/report.html) | レポートの HTML のひな形 |
+| [`references/preview-root/setup.md`](./kotlin-style/references/preview-root/setup.md) | `PreviewRoot` をプロジェクトに入れる手順 |
+| [`references/preview-root/add-parameter.md`](./kotlin-style/references/preview-root/add-parameter.md) | 種別と Environment の足し方 |
+| [`references/preview-root/generate-proposal.md`](./kotlin-style/references/preview-root/generate-proposal.md) | 同じ形の Preview を自動生成する案 |
+| [`scripts/preview_root.py`](./kotlin-style/scripts/preview_root.py) | 入れる tier を勧め (`scan`)、一式をプロジェクトに置く (`install`) |
+| [`scripts/test_preview_root.py`](./kotlin-style/scripts/test_preview_root.py) | 上の script のテスト |
+| [`assets/preview-root/manifest.json`](./kotlin-style/assets/preview-root/manifest.json) | tier と種別、種別が受け持つ型の一覧 |
+| [`assets/preview-root/kotlin/`](./kotlin-style/assets/preview-root/kotlin/) | `PreviewRoot` 一式の Kotlin ファイル。本体・tier ごとの種別・Material 2 / 3 用・Android 用に分かれている |
 
 ## 既知の制約
 

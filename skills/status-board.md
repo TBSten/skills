@@ -129,12 +129,12 @@ directory. The only external reference is a Google Fonts `<link>`; offline it fa
 
 | Path | Role |
 | --- | --- |
-| `scripts/collect.mjs` | Builds a draft `board.json` from GitHub and git, keeping raw output out of the agent's context |
-| `scripts/build-board.mjs` | Validates `board.json` (+ overlay), injects it into the template, writes the single file |
-| `scripts/serve.mjs` | Static server for verification — Playwright MCP cannot open `file://` |
-| `assets/board-template.html` | The output template; identical to the output apart from the data block |
-| `references/data-schema.md` | `board.json` / `overlay.json` format and validation rules |
-| `references/review-checklist.md` | Verification procedure and what `__verify()` covers |
+| [`scripts/collect.mjs`](./status-board/scripts/collect.mjs) | Builds a draft `board.json` from GitHub and git, keeping raw output out of the agent's context |
+| [`scripts/build-board.mjs`](./status-board/scripts/build-board.mjs) | Validates `board.json` (+ overlay), injects it into the template, writes the single file |
+| [`scripts/serve.mjs`](./status-board/scripts/serve.mjs) | Static server for verification — Playwright MCP cannot open `file://` |
+| [`assets/board-template.html`](./status-board/assets/board-template.html) | The output template; identical to the output apart from the data block |
+| [`references/data-schema.md`](./status-board/references/data-schema.md) | `board.json` / `overlay.json` format and validation rules |
+| [`references/review-checklist.md`](./status-board/references/review-checklist.md) | Verification procedure and what `__verify()` covers |
 
 ## Project assumptions
 

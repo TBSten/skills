@@ -37,7 +37,7 @@ rule は skill が入っていればそれを使うよう指示する。
 
 ## ファイル
 
-ルールは `RULE.md` だけ (`.claude/rules/visual-explanation.md` に入る)。参照ファイルはあえて持たない。
+ルールは [`RULE.md`](./visual-explanation/RULE.md) だけ (`.claude/rules/visual-explanation.md` に入る)。参照ファイルはあえて持たない。
 インストーラはカレントディレクトリのファイルを上書きするので、`.github/pull_request_template.md` を同梱すると既存テンプレートを消してしまうため。
 テンプレートは skill の `setup-pr-template.sh` が扱う。
 

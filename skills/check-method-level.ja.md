@@ -54,7 +54,7 @@ Verification Score =
 
 ### 重みと段階の数値を AI に見せない理由
 
-重み・段階の数値は script (`scripts/method_level_axes.py`) の中だけに置き、SKILL.md・rubric.md・script の出力には出さない。
+重み・段階の数値は script ([`scripts/method_level_axes.py`](./check-method-level/scripts/method_level_axes.py)) の中だけに置き、SKILL.md・rubric.md・script の出力には出さない。
 重みを知った AI は、点数の大きい軸や値を甘く見積もる方向に判断が偏りやすいため。
 このスコア式の説明もスキルのディレクトリ外 (このドキュメント) に置いており、スキル実行時の context には載らない。
 

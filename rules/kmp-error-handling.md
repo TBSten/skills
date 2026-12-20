@@ -48,7 +48,7 @@ This is a **path-triggered rule** that enforces consistent error handling patter
 
 ### Ready-to-copy implementations
 
-The rule ships complete implementations under `docs/error-handling/examples/`. Instead of having the AI re-implement them every time, copy the relevant file and replace the package (each file has a TODO header describing where it belongs):
+The rule ships complete implementations under [`docs/error-handling/examples/`](./kmp-error-handling/docs/error-handling/examples/). Instead of having the AI re-implement them every time, copy the relevant file and replace the package (each file has a TODO header describing where it belongs):
 
 | File | Content | Target layer |
 |---|---|---|
@@ -72,4 +72,4 @@ The rule ships complete implementations under `docs/error-handling/examples/`. I
 
 After installation, adapt the error code categories and retry strategies to match your project's specific requirements.
 
-> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under `docs/error-handling/`.
+> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under [`docs/error-handling/`](./kmp-error-handling/docs/error-handling/).

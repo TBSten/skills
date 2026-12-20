@@ -23,24 +23,24 @@ The app attaches context automatically (which part, the screen state, recent log
 selected part outlined) and stores **one record per feedback** in a feedback inbox. Claude Code then reads the inbox,
 splits the records into implement / investigate / design work for subagents, archives the handled ones, and reports.
 
-References and assets/templates are split **by the layer of what they share**. Ideas that hold on every platform (`concepts/`), per-platform structure that does not depend on the framework (`platforms/`), and per-framework implementations (`frameworks/`) never share a file. `references/catalog.md` is the map that links the layers. On start the skill decides the timing (`scripts/detect.sh`) and reads only that procedure's entry (`references/workflows/`):
+References and assets/templates are split **by the layer of what they share**. Ideas that hold on every platform (`concepts/`), per-platform structure that does not depend on the framework (`platforms/`), and per-framework implementations (`frameworks/`) never share a file. [`references/catalog.md`](./feedback-mode/references/catalog.md) is the map that links the layers. On start the skill decides the timing ([`scripts/detect.sh`](./feedback-mode/scripts/detect.sh)) and reads only that procedure's entry ([`references/workflows/`](./feedback-mode/references/workflows/)):
 
 | Verdict | Situation | What is read |
 |---|---|---|
-| `setup` | no inbox, no wiring | `references/workflows/setup.md` plus **one** platform file and **one** framework file (e.g. `platforms/browser.md` and `frameworks/astro.md`) |
+| `setup` | no inbox, no wiring | [`references/workflows/setup.md`](./feedback-mode/references/workflows/setup.md) plus **one** platform file and **one** framework file (e.g. `platforms/browser.md` and `frameworks/astro.md`) |
 | `partial` | wiring but no records | a few steps of `setup.md`, then the loop |
-| `loop` | an inbox exists | only `references/workflows/loop/` (triage loop) |
-| `review` | only `review/` exists | only `references/workflows/review/` (a human answers the agent's findings) |
+| `loop` | an inbox exists | only [`references/workflows/loop/`](./feedback-mode/references/workflows/loop/) (triage loop) |
+| `review` | only `review/` exists | only [`references/workflows/review/`](./feedback-mode/references/workflows/review/) (a human answers the agent's findings) |
 
-The ideas (components and communication, the human → agent and agent → human experience, record formats, policies, slots) live in `references/concepts/` and are read only where a step points to them.
+The ideas (components and communication, the human → agent and agent → human experience, record formats, policies, slots) live in [`references/concepts/`](./feedback-mode/references/concepts/) and are read only where a step points to them.
 Only one side is read, so unrelated instructions never enter the context.
 
 It also covers the other direction (agent → human):
 
 | Direction | Tool | What it does |
 |---|---|---|
-| agent → human | **Review** | The agent writes review / check findings to `<Inbox>/review/*.md`; a human reads them as marks and popups on the page (or in chat) and answers with buttons: resolved / won't fix / send as feedback / buttons the human added. Each finding carries `impact` (does it affect users) and `recommend` (a 0–10 score per button). CLI: `scripts/review.mjs` |
-| human's answer → next run | **Decisions** | "Won't fix / as intended / later / policy" answers are kept in git (`.claude/feedback-decisions/`) and checked before the next run reports findings, so the same question is never asked twice. `scripts/decisions.py` |
+| agent → human | **Review** | The agent writes review / check findings to `<Inbox>/review/*.md`; a human reads them as marks and popups on the page (or in chat) and answers with buttons: resolved / won't fix / send as feedback / buttons the human added. Each finding carries `impact` (does it affect users) and `recommend` (a 0–10 score per button). CLI: [`scripts/review.mjs`](./feedback-mode/scripts/review.mjs) |
+| human's answer → next run | **Decisions** | "Won't fix / as intended / later / policy" answers are kept in git (`.claude/feedback-decisions/`) and checked before the next run reports findings, so the same question is never asked twice. [`scripts/decisions.py`](./feedback-mode/scripts/decisions.py) |
 | human → agent (an HTML the agent made) | **Static HTML feedback** | On a single-file report or checklist the agent generates, the human picks items and comments (Shift for several, quotes, drafts kept), then copies all comments together with answers and pastes them into the chat. Targets are paths into the JSON embedded in the HTML |
 
 ## When to use
@@ -69,18 +69,18 @@ It also covers the other direction (agent → human):
 
 | Path | Role |
 |---|---|
-| `SKILL.md` | Overview, timing decision, list of bundled templates |
-| `references/catalog.md` | Map of which platform and framework files to read per environment, optional-feature templates, receivers and how settings are passed, production checks |
-| `references/concepts/` | Abstract layer: `architecture.md` (components and communication, Sink contract, receiver API), `ux-to-ai.md` (human → agent behavior), `ux-to-human.md` (agent → human Review UI), `data.md` (directories, records, memos, history), `policies.md` (debug-only, existing debug infra, logging, storage choices), `adapter.md` (slots, how to add one) |
-| `references/platforms/` | Middle layer: `receiver-node.md` (receiver and Sinks on the dev machine's Node), `browser.md` (DOM and WebView, with Web optional features in `browser/`), `android.md`, `ios.md` |
-| `references/frameworks/` | Concrete layer: `dom`, `react`, `astro`, `single-html`, `electron`, `tauri`, `compose`, `cmp`, `swiftui` |
-| `references/workflows/setup.md` | Setup steps and checklist |
-| `references/workflows/loop/` | Triage loop (rules, classification, history, reporting), subagent prompts, full check, lessons |
-| `references/workflows/review/` | Review format / CLI / agent steps, where decisions live and their script |
-| `assets/templates/concepts/` | JSON Schema and examples of records, memos, review findings and decisions |
-| `assets/templates/platforms/` | Receiver-side core (`receiver-node/`, `receiver-node-ts/`: Sink contract, numbering, redact, record builder, file / memory / HTTP Sinks, HTTP receiver, tests) and debug-only settings for Android and iOS |
-| `assets/templates/frameworks/` | Per-framework templates: `dom`, `astro`, `single-html`, `electron`, `compose`, `cmp`, `swiftui` |
-| `scripts/` | `detect.sh` (timing), `copy-core.sh` (copy core + run tests), `check-no-feedback-in-prod.sh` (grep production artifacts), `check-android-release.sh` / `check-ios-release.sh` (also check permissions and settings in release APKs / `.app`), `watch-inbox.mjs` (watch the Inbox and report or run a command for each new record), `single-html.mjs` (create a single HTML page and read / write its data; its e2e lives alongside), `review.mjs` (Review CLI), `decisions.py` (decisions) |
+| [`SKILL.md`](./feedback-mode/SKILL.md) | Overview, timing decision, list of bundled templates |
+| [`references/catalog.md`](./feedback-mode/references/catalog.md) | Map of which platform and framework files to read per environment, optional-feature templates, receivers and how settings are passed, production checks |
+| [`references/concepts/`](./feedback-mode/references/concepts/) | Abstract layer: `architecture.md` (components and communication, Sink contract, receiver API), `ux-to-ai.md` (human → agent behavior), `ux-to-human.md` (agent → human Review UI), `data.md` (directories, records, memos, history), `policies.md` (debug-only, existing debug infra, logging, storage choices), `adapter.md` (slots, how to add one) |
+| [`references/platforms/`](./feedback-mode/references/platforms/) | Middle layer: `receiver-node.md` (receiver and Sinks on the dev machine's Node), `browser.md` (DOM and WebView, with Web optional features in `browser/`), `android.md`, `ios.md` |
+| [`references/frameworks/`](./feedback-mode/references/frameworks/) | Concrete layer: `dom`, `react`, `astro`, `single-html`, `electron`, `tauri`, `compose`, `cmp`, `swiftui` |
+| [`references/workflows/setup.md`](./feedback-mode/references/workflows/setup.md) | Setup steps and checklist |
+| [`references/workflows/loop/`](./feedback-mode/references/workflows/loop/) | Triage loop (rules, classification, history, reporting), subagent prompts, full check, lessons |
+| [`references/workflows/review/`](./feedback-mode/references/workflows/review/) | Review format / CLI / agent steps, where decisions live and their script |
+| [`assets/templates/concepts/`](./feedback-mode/assets/templates/concepts/) | JSON Schema and examples of records, memos, review findings and decisions |
+| [`assets/templates/platforms/`](./feedback-mode/assets/templates/platforms/) | Receiver-side core (`receiver-node/`, `receiver-node-ts/`: Sink contract, numbering, redact, record builder, file / memory / HTTP Sinks, HTTP receiver, tests) and debug-only settings for Android and iOS |
+| [`assets/templates/frameworks/`](./feedback-mode/assets/templates/frameworks/) | Per-framework templates: `dom`, `astro`, `single-html`, `electron`, `compose`, `cmp`, `swiftui` |
+| [`scripts/`](./feedback-mode/scripts/) | `detect.sh` (timing), `copy-core.sh` (copy core + run tests), `check-no-feedback-in-prod.sh` (grep production artifacts), `check-android-release.sh` / `check-ios-release.sh` (also check permissions and settings in release APKs / `.app`), `watch-inbox.mjs` (watch the Inbox and report or run a command for each new record), `single-html.mjs` (create a single HTML page and read / write its data; its e2e lives alongside), `review.mjs` (Review CLI), `decisions.py` (decisions) |
 
 ## Supported features by platform
 
@@ -105,7 +105,7 @@ It also covers the other direction (agent → human):
 
 CMP Desktop was not operated by hand in a window (the same screen was driven by a UI test to send a record). Physical mobile devices (USB Android, iOS) are not verified.
 
-See `references/concepts/ux-to-ai.md` for what each feature does, and the top of each platform and framework file for the versions and how each platform was verified.
+See [`references/concepts/ux-to-ai.md`](./feedback-mode/references/concepts/ux-to-ai.md) for what each feature does, and the top of each platform and framework file for the versions and how each platform was verified.
 
 ## Maturity and known limitations
 

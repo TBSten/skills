@@ -25,7 +25,7 @@ gh skill install tbsten/skills react-vite-supabase-starter
 - **Playwright** (E2E テスト)
 - **pnpm workspace** (モノレポ構成)
 
-セットアップの SSoT は `scripts/scaffold.sh`。自己完結した `example/` (そのままコンパイルが通る)
+セットアップの SSoT は [`scripts/scaffold.sh`](./react-vite-supabase-starter/scripts/scaffold.sh)。自己完結した [`example/`](./react-vite-supabase-starter/example/) (そのままコンパイルが通る)
 の全ファイル配置、プロジェクト名・アプリ表示名・プライマリカラーの置換、`pnpm install`、
 shadcn/ui コンポーネント生成、`.env.local` 雛形作成までを 1 回の実行で決定的に行う。
 AI は手順を再実装せず、script をそのまま実行する。
@@ -65,7 +65,7 @@ scripts/scaffold.sh --name <project> --app-name "<アプリ名>" --primary "#RRG
 
 ### データアクセス層
 
-画面コンポーネントから Supabase を直接 import しない。全データ操作は `src/data/<domain>/` の Hook 経由 (サンプル: `use-login.ts`, `use-user-profile.ts`)。詳細は `references/data-layer-pattern.md` を参照。
+画面コンポーネントから Supabase を直接 import しない。全データ操作は `src/data/<domain>/` の Hook 経由 (サンプル: `use-login.ts`, `use-user-profile.ts`)。詳細は [`references/data-layer-pattern.md`](./react-vite-supabase-starter/references/data-layer-pattern.md) を参照。
 
 ### 認証フロー
 
@@ -90,4 +90,4 @@ scripts/scaffold.sh --name <project> --app-name "<アプリ名>" --primary "#RRG
 /react-vite-supabase-starter
 ```
 
-プロジェクト名・アプリ表示名・テーマカラー・Supabase の利用有無を確認した後、`scripts/scaffold.sh` を実行し、`pnpm test` / `pnpm build` で動作確認する。Supabase を使わない場合は script が ACTION_REQUIRED を出力し、AI が認証関連コードを除去する。
+プロジェクト名・アプリ表示名・テーマカラー・Supabase の利用有無を確認した後、[`scripts/scaffold.sh`](./react-vite-supabase-starter/scripts/scaffold.sh) を実行し、`pnpm test` / `pnpm build` で動作確認する。Supabase を使わない場合は script が ACTION_REQUIRED を出力し、AI が認証関連コードを除去する。

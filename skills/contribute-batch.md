@@ -30,9 +30,9 @@ contribute batch: CLAUDE.md と .claude/rules/ の知見を仕分けして PR �
 
 1. **Collects knowledge** from the current project (CLAUDE.md, rules, skills, codebase)
 2. **Triages** each piece into skill / rule / prompt (or skip) and confirms the plan with you
-3. **Prepares a workspace** via the bundled `scripts/setup-workspace.sh` (clone + working branch, idempotent)
+3. **Prepares a workspace** via the bundled [`scripts/setup-workspace.sh`](./contribute-batch/scripts/setup-workspace.sh) (clone + working branch, idempotent)
 4. **Creates artifacts in parallel** with subagents (max 5), each following the repository's contribute guides
-5. **Integrates** the results: updates the README tables, runs self-reviews (including the docs check `scripts/docs-check/check.sh`), commits in meaningful units, and creates **one PR**
+5. **Integrates** the results: updates the README tables, runs self-reviews (including the docs check [`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh)), commits in meaningful units, and creates **one PR**
 
 ## Requirements
 

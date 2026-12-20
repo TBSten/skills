@@ -85,7 +85,7 @@ The list of these questions is handed to you at the end, and your answers can go
 
 ## What the script handles
 
-To reduce AI judgment, deterministic work is done by `scripts/pm.mjs`.
+To reduce AI judgment, deterministic work is done by [`scripts/pm.mjs`](./pm/scripts/pm.mjs).
 
 | Command | What it does |
 |---|---|
@@ -113,10 +113,10 @@ For the following 6 documents, fill the table and run `sync` to get results and 
 
 ## Verification
 
-- Ran 3 scenarios (vague trouble, kickoff, estimate and critical path) with Claude Code 2.1.332 and confirmed everything from document creation to a passing `check` (the 3 cases in `skills/pm/evals/`)
+- Ran 3 scenarios (vague trouble, kickoff, estimate and critical path) with Claude Code 2.1.332 and confirmed everything from document creation to a passing `check` (the 3 cases in [`skills/pm/evals/`](../skills/pm/evals/))
 - Confirmed that all 46 templates and the Mermaid diagrams written by calculations (21 diagrams) render with mermaid-cli 11.17.1
 
 ## Requirements
 
-- Node.js 18 or later (to run `scripts/pm.mjs`)
+- Node.js 18 or later (to run [`scripts/pm.mjs`](./pm/scripts/pm.mjs))
 - `check --render` fetches `@mermaid-js/mermaid-cli` via npx on first use

@@ -6,6 +6,7 @@ scripts/docs-check/check.sh から呼ぶ。python3 の標準ライブラリだ�
 usage (リポジトリのどこからでも):
   docs_check.py structure            # 日英の組・言語リンク・構成のずれ・相対リンク・英語版の日本語
   docs_check.py readme               # README の一覧表が SSoT (SKILL.md / 詳細ドキュメントの frontmatter) と一致するか
+  docs_check.py path-links [--fix]   # 詳細ドキュメントに書いた同梱ファイルのパスがリンクになっているか (--fix でリンクにする)
   docs_check.py pairs-changed <base> # <base>...HEAD で日英の片方だけが変わった組 (PR 用)
   docs_check.py list-ja              # textlint に渡す日本語のファイル一覧
 
@@ -272,6 +273,111 @@ def cmd_structure() -> int:
     return pr.finish("structure")
 
 
+# ---------------------------------------------------------------- path-links
+
+# 詳細ドキュメントのインラインコード `path` のうち、リンクになっていないもの。
+# 前後の [ と ](...) でリンクのテキストになっているかを見る。
+CODE_SPAN = re.compile(r"(\[)?`([^`\s]+)`(\]\()?")
+ROOT_PATH_MIN_SEGMENTS = 3
+PATH_LINK_IGNORE = HERE / "path-link-ignore.tsv"
+
+
+def load_path_link_ignore() -> list[tuple[str, str, str]]:
+    """path-link-ignore.tsv: ファイル<TAB>行に含まれる文字列<TAB>理由。# で始まる行と空行は読まない。"""
+    path = PATH_LINK_IGNORE
+    out = []
+    if not path.exists():
+        return out
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if len(cols) != 3 or not all(c.strip() for c in cols):
+            sys.exit(f"ERROR: path-link-ignore.tsv:{n}: 列は「ファイル<TAB>行に含まれる文字列<TAB>理由」の 3 つ")
+        out.append((cols[0].strip(), cols[1], cols[2].strip()))
+    return out
+
+
+def path_link_target(doc: Path, code: str) -> str | None:
+    """インラインコードの中身が repo にあるファイル / ディレクトリなら、doc からの相対リンクを返す。
+
+    1. 同じ名前のディレクトリ (skills/<name>/ など) から解決できれば ./<name>/<code>
+    2. repo の直下から解決でき、3 階層以上のパス (scripts/docs-check/check.sh など) なら ../<code>
+       (.gitignore や .github/workflows/ のような浅いパスは、使う側のプロジェクトのパスであることが多いので見ない)
+    """
+    if not ("/" in code or "." in code):
+        return None
+    if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|[/~$-]|\.\.?/", code) or any(c in code for c in "<>*{}|()[]"):
+        return None  # URL・絶対パス・変数・オプション・相対指定・プレースホルダは見ない
+    name = doc.name[: -len(".ja.md")] if doc.name.endswith(".ja.md") else doc.name[: -len(".md")]
+    own = doc.parent / name
+    if own.is_dir() and (own / code).exists():
+        return f"./{name}/{code}"
+    if len([s for s in code.split("/") if s]) >= ROOT_PATH_MIN_SEGMENTS and (ROOT / code).exists():
+        return f"../{code}"
+    return None
+
+
+def cmd_path_links(fix: bool) -> int:
+    pr = Problems()
+    ignore = load_path_link_ignore()
+    used_ignore = set()
+    for ja, en in doc_pairs():
+        for p in (ja, en):
+            if p.parent == ROOT or not p.exists():
+                continue
+            text = p.read_text(encoding="utf-8")
+            lines = text.split("\n")
+            changed = False
+            for n, line in prose_lines(text):
+                if re.match(r"#{1,6} ", line):
+                    continue  # 見出しはリンクにしない (目次・アンカーのため)
+                skip = []
+                for f, frag, _ in ignore:
+                    if f == rel(p) and frag in line:
+                        used_ignore.add((f, frag))
+                        start = line.find(frag)
+                        while start != -1:
+                            skip.append((start, start + len(frag)))
+                            start = line.find(frag, start + 1)
+
+                def repl(m: re.Match) -> str:
+                    code = m.group(2)
+                    if m.group(1) and m.group(3):
+                        return m.group(0)
+                    if any(a <= m.start(2) < b for a, b in skip):
+                        return m.group(0)
+                    target = path_link_target(p, code)
+                    if target is None:
+                        return m.group(0)
+                    if not fix:
+                        pr.add(
+                            f"{rel(p)}:{n}: `{code}` がリンクになっていない",
+                            "同梱ファイル・repo のファイルのパスは、GitHub で開いた読者がクリックで中身へ飛べるようにする",
+                            f"[`{code}`]({target}) にする (`docs_check.py path-links --fix` で直せる)。"
+                            "使う側のプロジェクトのパスなら scripts/docs-check/path-link-ignore.tsv に理由つきで足す",
+                        )
+                        return m.group(0)
+                    return f"{m.group(1) or ''}[`{code}`]({target}){m.group(3) or ''}"
+
+                new = CODE_SPAN.sub(repl, line)
+                if new != line:
+                    lines[n - 1] = new
+                    changed = True
+            if fix and changed:
+                p.write_text("\n".join(lines), encoding="utf-8")
+                print(f"fixed {rel(p)}")
+
+    for f, frag, _ in ignore:
+        if (f, frag) not in used_ignore:
+            pr.add(
+                f"path-link-ignore.tsv の「{f}\t{frag}」がどこにも使われていない",
+                "直したあとに除外が残ると、次に同じ行へ書いたパスを見逃す",
+                "path-link-ignore.tsv からその行を消す",
+            )
+    return pr.finish("path-links")
+
+
 # ---------------------------------------------------------------- readme
 
 
@@ -505,6 +611,8 @@ def main(argv: list[str]) -> int:
         return cmd_structure()
     if cmd == "readme":
         return cmd_readme()
+    if cmd == "path-links" and argv[1:] in ([], ["--fix"]):
+        return cmd_path_links(fix=argv[1:] == ["--fix"])
     if cmd == "pairs-changed" and len(argv) == 2:
         return cmd_pairs_changed(argv[1])
     if cmd == "list-ja":

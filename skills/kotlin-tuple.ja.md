@@ -220,7 +220,7 @@ val missing: Tuple2<String, Int>? = allNotNullOrNull("Alice", null)
 - `<module>/build.gradle.kts` の末尾 — package・最大サイズ・部品・生成のタイミングを設定して script plugin を apply するブロック
 
 Kotlin DSL の Kotlin/JVM と Kotlin Multiplatform のモジュール (Gradle 9.9.3・Kotlin 2.5.0、configuration cache 有効) で確かめている。Android だけのモジュールと Groovy DSL には対応していない。
-生成物が `example/` と 1 バイトも違わないことは CI (`.github/workflows/kotlin-tuple-check.yml`) が確かめる。
+生成物が [`example/`](./kotlin-tuple/example/) と 1 バイトも違わないことは CI ([`.github/workflows/kotlin-tuple-check.yml`](../.github/workflows/kotlin-tuple-check.yml)) が確かめる。
 
 ## リポジトリ
 

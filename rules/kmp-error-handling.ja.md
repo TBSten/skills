@@ -43,7 +43,7 @@ curl -fsSL \
 
 ### コピーして使える完全実装
 
-`docs/error-handling/examples/` に規約に沿った完全実装を同梱している。AI に毎回実装させるのではなく、必要なファイルをコピーして package を置換して使う（各ファイル先頭の TODO コメントに配置先の説明がある）:
+[`docs/error-handling/examples/`](./kmp-error-handling/docs/error-handling/examples/) に規約に沿った完全実装を同梱している。AI に毎回実装させるのではなく、必要なファイルをコピーして package を置換して使う（各ファイル先頭の TODO コメントに配置先の説明がある）:
 
 | ファイル | 内容 | 配置先の層 |
 |---|---|---|
@@ -67,4 +67,4 @@ curl -fsSL \
 
 インストール後、エラーコード体系やリトライ戦略をプロジェクトの要件に合わせて調整してください。
 
-> **注意:** 再インストールするとインストールされるファイルは上書きされる。`docs/error-handling/` 以下へのローカルなカスタマイズも上書きされる点に注意する。
+> **注意:** 再インストールするとインストールされるファイルは上書きされる。[`docs/error-handling/`](./kmp-error-handling/docs/error-handling/) 以下へのローカルなカスタマイズも上書きされる点に注意する。

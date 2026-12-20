@@ -25,7 +25,7 @@ curl -fsSL https://rules.tbsten.me/i | bash -s -- visual-explanation
 | 中身 | 種類 | 理由 |
 |---|---|---|
 | 変更の種類ごとの見せ方・作り方・画像の置き場所 | rule | 頼まれなくても、どのセッションでも効いてほしい |
-| HTML 雛形・撮影・PR への添付・本文の検証 | skill (`scripts/`) | 毎回同じ手順なので、文章でなく script にする |
+| HTML 雛形・撮影・PR への添付・本文の検証 | skill ([`scripts/`](./visual-explanation/scripts/)) | 毎回同じ手順なので、文章でなく script にする |
 | PR テンプレートへの枠の追加 | skill のセットアップ | 既存テンプレートとのマージは判断が要る。rule のインストーラだと上書きしてしまう |
 
 元のキットは、この運用が Claude のプロジェクトメモリにしか無かったプロジェクトから持ち出したもの。
@@ -35,12 +35,12 @@ curl -fsSL https://rules.tbsten.me/i | bash -s -- visual-explanation
 
 | ステップ | やること |
 |---|---|
-| セットアップ (1 回) | rule を入れ、`scripts/setup-pr-template.sh` で PR テンプレートを作る (既存があれば足す snippet を出す) |
-| 1. 選ぶ | rule の表から見せ方を選ぶ (Before / After・タイムライン・1 枚まとめ・GIF・diff・`<details>` の出力・なし)。描く部品は `references/formats.md` |
-| 2. 描く | 1 枚ごとに伝えたい 1 文と型を決める (`references/formats.md` の「1 枚の作り方」)。`assets/template.html` をリポジトリの外にコピーし、1 枚ごとに `<section id>` を書く。中身は実際の実行・実データから |
-| 3. 撮る | `scripts/capture.mjs` が section ごとにライト / ダークを幅 420px・scale 3 で撮り、見出しが無い・複数・40 文字超え、横のはみ出しを `WARN:` で出す。画面収録できない環境 (クラウドなど) では実ログを 1 コマずつ描いて `scripts/make-gif.sh` で GIF にする |
-| 4. 添付する | `scripts/attach-pr-assets.sh` が画像を `.github/pr-assets/` にコミットし、次のコミットで消し、SHA 固定 URL を出す (公開: `raw.githubusercontent.com`、非公開: `blob/<sha>/...?raw=true`) |
-| 5. 検証する | `scripts/check-body.mjs` が、見た目が無い (コードブロックは ```` ```diff ```` だけ数える)・1 つ目の見た目が「何をしたか」/「背景」の節に無い・alt が無い (ファイル名のまま)・URL がブランチ名・URL の形が混在、を NG にする |
+| セットアップ (1 回) | rule を入れ、[`scripts/setup-pr-template.sh`](./visual-explanation/scripts/setup-pr-template.sh) で PR テンプレートを作る (既存があれば足す snippet を出す) |
+| 1. 選ぶ | rule の表から見せ方を選ぶ (Before / After・タイムライン・1 枚まとめ・GIF・diff・`<details>` の出力・なし)。描く部品は [`references/formats.md`](./visual-explanation/references/formats.md) |
+| 2. 描く | 1 枚ごとに伝えたい 1 文と型を決める ([`references/formats.md`](./visual-explanation/references/formats.md) の「1 枚の作り方」)。[`assets/template.html`](./visual-explanation/assets/template.html) をリポジトリの外にコピーし、1 枚ごとに `<section id>` を書く。中身は実際の実行・実データから |
+| 3. 撮る | [`scripts/capture.mjs`](./visual-explanation/scripts/capture.mjs) が section ごとにライト / ダークを幅 420px・scale 3 で撮り、見出しが無い・複数・40 文字超え、横のはみ出しを `WARN:` で出す。画面収録できない環境 (クラウドなど) では実ログを 1 コマずつ描いて [`scripts/make-gif.sh`](./visual-explanation/scripts/make-gif.sh) で GIF にする |
+| 4. 添付する | [`scripts/attach-pr-assets.sh`](./visual-explanation/scripts/attach-pr-assets.sh) が画像を `.github/pr-assets/` にコミットし、次のコミットで消し、SHA 固定 URL を出す (公開: `raw.githubusercontent.com`、非公開: `blob/<sha>/...?raw=true`) |
+| 5. 検証する | [`scripts/check-body.mjs`](./visual-explanation/scripts/check-body.mjs) が、見た目が無い (コードブロックは ```` ```diff ```` だけ数える)・1 つ目の見た目が「何をしたか」/「背景」の節に無い・alt が無い (ファイル名のまま)・URL がブランチ名・URL の形が混在、を NG にする |
 
 ## スクリプト
 

@@ -25,8 +25,8 @@ This skill provides a complete project scaffold for building modern SPAs with:
 - **Playwright** for E2E tests
 - **pnpm workspace** monorepo structure
 
-The single source of truth for setup is `scripts/scaffold.sh`: it places the entire
-self-contained `example/` (which compiles as-is), substitutes the project name, app
+The single source of truth for setup is [`scripts/scaffold.sh`](./react-vite-supabase-starter/scripts/scaffold.sh): it places the entire
+self-contained [`example/`](./react-vite-supabase-starter/example/) (which compiles as-is), substitutes the project name, app
 display name, and primary color, runs `pnpm install`, generates shadcn/ui components,
 and creates the `.env.local` template — in one deterministic run. The AI executes the
 script as-is instead of reimplementing the steps.
@@ -66,7 +66,7 @@ After scaffolding, `pnpm test`, `pnpm build`, and `pnpm lint` all pass out of th
 
 ### Data Access Layer
 
-Page components never import Supabase directly. All data operations go through hooks in `src/data/<domain>/` (samples: `use-login.ts`, `use-user-profile.ts`). See `references/data-layer-pattern.md` for details.
+Page components never import Supabase directly. All data operations go through hooks in `src/data/<domain>/` (samples: `use-login.ts`, `use-user-profile.ts`). See [`references/data-layer-pattern.md`](./react-vite-supabase-starter/references/data-layer-pattern.md) for details.
 
 ### Auth Flow
 
@@ -91,4 +91,4 @@ CSS variables in `index.css` control the entire color scheme. `scaffold.sh --pri
 /react-vite-supabase-starter
 ```
 
-The skill asks for the project name, app display name, theme color, and whether to use Supabase, then runs `scripts/scaffold.sh` and verifies `pnpm test` / `pnpm build`. Without Supabase, the script emits an ACTION_REQUIRED checklist and the AI removes the auth-related code afterwards.
+The skill asks for the project name, app display name, theme color, and whether to use Supabase, then runs [`scripts/scaffold.sh`](./react-vite-supabase-starter/scripts/scaffold.sh) and verifies `pnpm test` / `pnpm build`. Without Supabase, the script emits an ACTION_REQUIRED checklist and the AI removes the auth-related code afterwards.

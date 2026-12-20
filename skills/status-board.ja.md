@@ -125,12 +125,12 @@ hover や選択では依存を辿って連結成分ごと光らせはしない
 
 | パス | 役割 |
 | --- | --- |
-| `scripts/collect.mjs` | GitHub / git から `board.json` の下書きを作る。生の出力を context に載せない |
-| `scripts/build-board.mjs` | `board.json` (+ overlay) を検証してテンプレートに差し込み、1 ファイルを書き出す |
-| `scripts/serve.mjs` | 検証用の静的サーバー。Playwright MCP は `file://` を開けないため必要 |
-| `assets/board-template.html` | 出力の雛形。データ部以外は出力とまったく同じ |
-| `references/data-schema.md` | `board.json` / `overlay.json` の書式と検証規則 |
-| `references/review-checklist.md` | 検証手順と `__verify()` が見ている項目 |
+| [`scripts/collect.mjs`](./status-board/scripts/collect.mjs) | GitHub / git から `board.json` の下書きを作る。生の出力を context に載せない |
+| [`scripts/build-board.mjs`](./status-board/scripts/build-board.mjs) | `board.json` (+ overlay) を検証してテンプレートに差し込み、1 ファイルを書き出す |
+| [`scripts/serve.mjs`](./status-board/scripts/serve.mjs) | 検証用の静的サーバー。Playwright MCP は `file://` を開けないため必要 |
+| [`assets/board-template.html`](./status-board/assets/board-template.html) | 出力の雛形。データ部以外は出力とまったく同じ |
+| [`references/data-schema.md`](./status-board/references/data-schema.md) | `board.json` / `overlay.json` の書式と検証規則 |
+| [`references/review-checklist.md`](./status-board/references/review-checklist.md) | 検証手順と `__verify()` が見ている項目 |
 
 ## プロジェクトの前提
 

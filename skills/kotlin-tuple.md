@@ -220,7 +220,7 @@ The skill adds these two things. Running its setup script again rewrites the set
 - End of `<module>/build.gradle.kts` — a block that sets the package, max size, parts and when to generate, then applies the script plugin
 
 Verified with Kotlin/JVM and Kotlin Multiplatform modules using the Kotlin DSL (Gradle 9.9.3, Kotlin 2.5.0, configuration cache enabled). Android-only modules and the Groovy DSL are not supported.
-CI (`.github/workflows/kotlin-tuple-check.yml`) checks that the generated code is byte-identical to `example/`.
+CI ([`.github/workflows/kotlin-tuple-check.yml`](../.github/workflows/kotlin-tuple-check.yml)) checks that the generated code is byte-identical to [`example/`](./kotlin-tuple/example/).
 
 ## Repository
 

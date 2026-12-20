@@ -26,7 +26,7 @@ curl -fsSL https://rules.tbsten.me/i | bash -s -- visual-explanation
 | Part | Kind | Why |
 |---|---|---|
 | What to show for each kind of change, how to make it, where images live | rule | Must apply in every session, even when nobody remembers to ask |
-| HTML template, screenshots, attaching to a PR, checking the body | skill (`scripts/`) | Deterministic steps, so they are scripts instead of prose |
+| HTML template, screenshots, attaching to a PR, checking the body | skill ([`scripts/`](./visual-explanation/scripts/)) | Deterministic steps, so they are scripts instead of prose |
 | Adding a slot to the PR template | skill setup step | Merging into an existing template needs judgment; the rule installer would overwrite it |
 
 The kit was extracted from a project where the practice lived only in Claude's project memory. It
@@ -37,12 +37,12 @@ it into the repository.
 
 | Step | What happens |
 |---|---|
-| Setup (once) | Install the rule, then `scripts/setup-pr-template.sh` creates a PR template or prints the snippet to merge into the existing one |
-| 1. Choose | Pick a format from the rule's table (Before / After, timeline, one-page summary, GIF, diff, `<details>` output, or nothing); `references/formats.md` maps it to template parts |
-| 2. Draw | Decide the one sentence and the diagram type for each image (`1 枚の作り方` in `references/formats.md`). Copy `assets/template.html` outside the repo and write one `<section id>` per image, from real runs and data |
-| 3. Capture | `scripts/capture.mjs` screenshots each section in light and dark at 420px wide, scale 3, and prints `WARN:` for a missing, duplicated or over-40-character heading and for horizontal overflow. Where screen recording is impossible (cloud sessions), draw real logs frame by frame and join them with `scripts/make-gif.sh` |
-| 4. Attach | `scripts/attach-pr-assets.sh` commits the images to `.github/pr-assets/`, removes them in the next commit, and prints SHA-pinned URLs (public: `raw.githubusercontent.com`, private: `blob/<sha>/...?raw=true`) |
-| 5. Check | `scripts/check-body.mjs` fails when the body has no visual (only ```` ```diff ```` counts among code blocks), the first visual is outside the "What I did" / "Background" section, an image has no alt (or a file-name alt), a URL is pinned to a branch instead of a SHA, or URL styles are mixed |
+| Setup (once) | Install the rule, then [`scripts/setup-pr-template.sh`](./visual-explanation/scripts/setup-pr-template.sh) creates a PR template or prints the snippet to merge into the existing one |
+| 1. Choose | Pick a format from the rule's table (Before / After, timeline, one-page summary, GIF, diff, `<details>` output, or nothing); [`references/formats.md`](./visual-explanation/references/formats.md) maps it to template parts |
+| 2. Draw | Decide the one sentence and the diagram type for each image (`1 枚の作り方` in [`references/formats.md`](./visual-explanation/references/formats.md)). Copy [`assets/template.html`](./visual-explanation/assets/template.html) outside the repo and write one `<section id>` per image, from real runs and data |
+| 3. Capture | [`scripts/capture.mjs`](./visual-explanation/scripts/capture.mjs) screenshots each section in light and dark at 420px wide, scale 3, and prints `WARN:` for a missing, duplicated or over-40-character heading and for horizontal overflow. Where screen recording is impossible (cloud sessions), draw real logs frame by frame and join them with [`scripts/make-gif.sh`](./visual-explanation/scripts/make-gif.sh) |
+| 4. Attach | [`scripts/attach-pr-assets.sh`](./visual-explanation/scripts/attach-pr-assets.sh) commits the images to `.github/pr-assets/`, removes them in the next commit, and prints SHA-pinned URLs (public: `raw.githubusercontent.com`, private: `blob/<sha>/...?raw=true`) |
+| 5. Check | [`scripts/check-body.mjs`](./visual-explanation/scripts/check-body.mjs) fails when the body has no visual (only ```` ```diff ```` counts among code blocks), the first visual is outside the "What I did" / "Background" section, an image has no alt (or a file-name alt), a URL is pinned to a branch instead of a SHA, or URL styles are mixed |
 
 ## Scripts
 

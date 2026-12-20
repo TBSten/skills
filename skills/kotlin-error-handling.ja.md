@@ -141,7 +141,7 @@ class ItemListViewModel(
 
 ## 検証状況
 
-`scripts/kotlin-error-handling/check/run.sh` (CI は `.github/workflows/kotlin-error-handling-check.yml`) で、次を確かめている。
+[`scripts/kotlin-error-handling/check/run.sh`](../scripts/kotlin-error-handling/check/run.sh) (CI は [`.github/workflows/kotlin-error-handling-check.yml`](../.github/workflows/kotlin-error-handling-check.yml)) で、次を確かめている。
 
 - setup.py で Kotlin/JVM の 5 モジュール (common・domain・data・ui・testing) に基盤を置き、Kotlin 2.5.0・Ktor 3.6.3・Compose runtime 1.13.1 でコンパイルが通る
 - fix-abnormal-cases の書き方 (境界での `toAppError()`・`retryIf`・Warning・`invokeSuspend`) で書いたコードのテストが通り、キャンセルが Error として扱われない

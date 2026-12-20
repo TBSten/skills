@@ -31,7 +31,7 @@ contribute rule: このプロジェクトのコミットメッセージルール
 1. **Collects knowledge** from the current project (CLAUDE.md, rules, codebase)
 2. **Organizes** the knowledge into a rule format (RULE.md)
 3. **Clones** TBSten/skills to a temp directory
-4. **Creates** rule files following the repository's conventions and passes the docs check (`scripts/docs-check/check.sh`)
+4. **Creates** rule files following the repository's conventions and passes the docs check ([`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh))
 5. **Creates a PR** against TBSten/skills with all required files
 
 ## Requirements

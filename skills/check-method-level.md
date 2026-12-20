@@ -54,7 +54,7 @@ Verification Score =
 
 ### Why weights and ranks are hidden from the AI
 
-Weights and ranks live only inside the script (`scripts/method_level_axes.py`) and never appear in SKILL.md, rubric.md, or the script output.
+Weights and ranks live only inside the script ([`scripts/method_level_axes.py`](./check-method-level/scripts/method_level_axes.py)) and never appear in SKILL.md, rubric.md, or the script output.
 An AI that knows the weights tends to be generous on the heavily weighted axes and values.
 This formula is documented outside the skill directory (in this document), so it is not loaded into the context when the skill runs.
 

@@ -37,7 +37,7 @@ Without a target, it reviews the uncommitted changes, or the diff against the ba
 ## What it does
 
 1. Decides the target (files, directories, or a diff)
-2. Runs `scripts/check_style.py` to collect the violations a machine can decide and the candidates that need a check, and receives the rules that apply to the target code
+2. Runs [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) to collect the violations a machine can decide and the candidates that need a check, and receives the rules that apply to the target code
 3. Confirms the candidates by looking at types and call targets, and reads the code against the rules it received
 4. Reports a table per file: line, rule ID, finding, and how to fix it
 
@@ -276,23 +276,23 @@ For example, for the Compose screen used in the evals (2 files), only 23 of the 
 
 | File | Role |
 |---|---|
-| `SKILL.md` | The review steps, and the entry to the setup |
+| [`SKILL.md`](./kotlin-style/SKILL.md) | The review steps, and the entry to the setup |
 | `references/rules/<rule ID>.md` | One rule, with its tags, category, detection method and summary in the frontmatter |
-| `scripts/check_style.py` | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
-| `scripts/test_check_style.py` | Tests for the script (`python3 -m unittest`) |
-| `references/setup/report.md` | The steps to make the setup report and to add what was chosen |
+| [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) | Finds violations and candidates, and picks the rules to read (`--show-rules`, `--json`, `--diff BASE`, `--list-rules`) |
+| [`scripts/test_check_style.py`](./kotlin-style/scripts/test_check_style.py) | Tests for the script (`python3 -m unittest`) |
+| [`references/setup/report.md`](./kotlin-style/references/setup/report.md) | The steps to make the setup report and to add what was chosen |
 | `references/setup/<item>.md` | How to add each item |
-| `scripts/setup_report.py` | Finds what is missing and writes the report (`report`). It also has `dismiss`, `restore`, `apply` and `notice` |
-| `scripts/test_setup_report.py` | Tests for the script above |
-| `assets/setup/items.json` | The items the report lists |
-| `assets/setup/report.html` | The template of the HTML report |
-| `references/preview-root/setup.md` | The steps to add `PreviewRoot` to a project |
-| `references/preview-root/add-parameter.md` | How to add kinds and Environment switches |
-| `references/preview-root/generate-proposal.md` | A proposal for generating previews of the same shape |
-| `scripts/preview_root.py` | Recommends the tier to install (`scan`) and places the kit in the project (`install`) |
-| `scripts/test_preview_root.py` | Tests for the script above |
-| `assets/preview-root/manifest.json` | The tiers, the kinds, and the types each kind covers |
-| `assets/preview-root/kotlin/` | The Kotlin files of the `PreviewRoot` kit, split into the core, the kinds of each tier, the Material 2 / 3 variants and the Android variant |
+| [`scripts/setup_report.py`](./kotlin-style/scripts/setup_report.py) | Finds what is missing and writes the report (`report`). It also has `dismiss`, `restore`, `apply` and `notice` |
+| [`scripts/test_setup_report.py`](./kotlin-style/scripts/test_setup_report.py) | Tests for the script above |
+| [`assets/setup/items.json`](./kotlin-style/assets/setup/items.json) | The items the report lists |
+| [`assets/setup/report.html`](./kotlin-style/assets/setup/report.html) | The template of the HTML report |
+| [`references/preview-root/setup.md`](./kotlin-style/references/preview-root/setup.md) | The steps to add `PreviewRoot` to a project |
+| [`references/preview-root/add-parameter.md`](./kotlin-style/references/preview-root/add-parameter.md) | How to add kinds and Environment switches |
+| [`references/preview-root/generate-proposal.md`](./kotlin-style/references/preview-root/generate-proposal.md) | A proposal for generating previews of the same shape |
+| [`scripts/preview_root.py`](./kotlin-style/scripts/preview_root.py) | Recommends the tier to install (`scan`) and places the kit in the project (`install`) |
+| [`scripts/test_preview_root.py`](./kotlin-style/scripts/test_preview_root.py) | Tests for the script above |
+| [`assets/preview-root/manifest.json`](./kotlin-style/assets/preview-root/manifest.json) | The tiers, the kinds, and the types each kind covers |
+| [`assets/preview-root/kotlin/`](./kotlin-style/assets/preview-root/kotlin/) | The Kotlin files of the `PreviewRoot` kit, split into the core, the kinds of each tier, the Material 2 / 3 variants and the Android variant |
 
 ## Known limitations
 

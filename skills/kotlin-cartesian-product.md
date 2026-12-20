@@ -196,4 +196,4 @@ The settings block is wrapped in marker comments. To change a setting, run the s
 - KMP was built and tested on the jvm target. The generated code is plain Kotlin in `commonMain`
 - When you pass `Sequence`s, every argument except the first is iterated many times. A Sequence that can be iterated only once (`constrainOnce()`) throws
 - On every compile mode, the IDE completes the functions after a Gradle sync followed by one build
-- CI (`.github/workflows/kotlin-cartesian-product-check.yml`) runs the verification on the project in `scripts/kotlin-cartesian-product/check/`
+- CI ([`.github/workflows/kotlin-cartesian-product-check.yml`](../.github/workflows/kotlin-cartesian-product-check.yml)) runs the verification on the project in [`scripts/kotlin-cartesian-product/check/`](../scripts/kotlin-cartesian-product/check/)

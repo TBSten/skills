@@ -196,4 +196,4 @@ fun <A1, A2, A3, A4> cartesianProduct(
 - KMP は jvm target でビルド・テストした。生成されるのは `commonMain` の純粋な Kotlin コードである
 - `Sequence` を渡すとき、先頭以外の引数は何度も走査される。一度しか走査できない Sequence (`constrainOnce()`) は例外になる
 - 自動生成のとき、IDE で補完が効くのは Gradle の同期のあとに一度ビルドしてからである
-- 検証は CI (`.github/workflows/kotlin-cartesian-product-check.yml`) が `scripts/kotlin-cartesian-product/check/` のプロジェクトで回す
+- 検証は CI ([`.github/workflows/kotlin-cartesian-product-check.yml`](../.github/workflows/kotlin-cartesian-product-check.yml)) が [`scripts/kotlin-cartesian-product/check/`](../scripts/kotlin-cartesian-product/check/) のプロジェクトで回す

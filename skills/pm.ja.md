@@ -85,7 +85,7 @@ IPA プロジェクトマネージャ試験シラバス Ver.7.1 をベースに�
 
 ## script が受け持つこと
 
-AI の判断を減らすため、決定的な作業は `scripts/pm.mjs` が行う。
+AI の判断を減らすため、決定的な作業は [`scripts/pm.mjs`](./pm/scripts/pm.mjs) が行う。
 
 | コマンド | 内容 |
 |---|---|
@@ -113,10 +113,10 @@ AI の判断を減らすため、決定的な作業は `scripts/pm.mjs` が行�
 
 ## 検証状況
 
-- Claude Code 2.1.332 で 3 つの場面（困りごと相談・立ち上げ・見積りとクリティカルパス）を実行し、資料の作成から `check` の通過まで確かめた（`skills/pm/evals/` の 3 ケース）
+- Claude Code 2.1.332 で 3 つの場面（困りごと相談・立ち上げ・見積りとクリティカルパス）を実行し、資料の作成から `check` の通過まで確かめた（[`skills/pm/evals/`](../skills/pm/evals/) の 3 ケース）
 - 46 種のテンプレートと計算結果の Mermaid 図（21 図）を mermaid-cli 11.17.1 で描画できることを確かめた
 
 ## 必要なもの
 
-- Node.js 18 以上（`scripts/pm.mjs` の実行）
+- Node.js 18 以上（[`scripts/pm.mjs`](./pm/scripts/pm.mjs) の実行）
 - `check --render` を使うときは、初回に npx で `@mermaid-js/mermaid-cli` を取得する
