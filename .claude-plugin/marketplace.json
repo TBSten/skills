@@ -50,6 +50,7 @@
       "skills": [
         "./skills/kmp-snapshot-testing-setup",
         "./skills/kotlin-cartesian-product",
+        "./skills/kotlin-error-handling",
         "./skills/kotlin-style",
         "./skills/kotlin-tuple",
         "./skills/navigation3-main-tab",

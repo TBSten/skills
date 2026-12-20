@@ -254,6 +254,19 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 </tr>
 <tr>
 <td></td>
+<td><a href="./skills/kotlin-error-handling.ja.md">kotlin-error-handling</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills kotlin-error-handling
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>異常系の洗い出しとハンドリング改修・基盤と rule の setup・規約レビュー (Kotlin)</td>
+</tr>
+<tr>
+<td></td>
 <td><a href="./skills/kotlin-style.ja.md">kotlin-style</a></td>
 <td>
 
@@ -459,20 +472,6 @@ curl -fsSL https://rules.tbsten.me/i | \
 </td>
 <td>🧪 Experimental</td>
 <td>Kotlin Multiplatform プロジェクト向けスナップショット PBT テストルール</td>
-</tr>
-<tr>
-<td></td>
-<td><a href="./rules/kmp-error-handling.ja.md">kmp-error-handling</a></td>
-<td>
-
-```sh
-curl -fsSL https://rules.tbsten.me/i | \
-  bash -s -- kmp-error-handling
-```
-
-</td>
-<td>🧪 Experimental</td>
-<td>Kotlin Multiplatform + Compose プロジェクト向けエラーハンドリング・警告管理</td>
 </tr>
 <tr>
 <td></td>
@@ -699,6 +698,19 @@ gh skill install tbsten/skills github-get-attachment-url
 </td>
 <td>❌ Archived</td>
 <td>ローカルファイルを GitHub にアップロード (GitHub CLI v2.99.0 の <code>--attach</code> フラグで代替)</td>
+</tr>
+<tr>
+<td><a href="./rules/kmp-error-handling.ja.md">kmp-error-handling</a></td>
+<td>
+
+```sh
+curl -fsSL https://rules.tbsten.me/i | \
+  bash -s -- kmp-error-handling
+```
+
+</td>
+<td>❌ Archived</td>
+<td>KMP + Compose のエラーハンドリング規約 (skill の kotlin-error-handling に移行)</td>
 </tr>
 </table>
 
