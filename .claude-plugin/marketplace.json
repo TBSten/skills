@@ -39,7 +39,7 @@
     {
       "name": "tbsten-kotlin-android-app",
       "displayName": "TBSten Kotlin / Android App Development",
-      "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing).",
+      "description": "Start and keep up Kotlin / Compose Multiplatform apps with Android, plus app patterns (style, error handling, Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing).",
       "source": "./",
       "strict": false,
       "category": "development",
@@ -48,6 +48,7 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
+        "./skills/dev-kotlin-android-app",
         "./skills/kmp-snapshot-testing-setup",
         "./skills/kotlin-cartesian-product",
         "./skills/kotlin-error-handling",

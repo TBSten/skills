@@ -10,6 +10,7 @@ description: >
 metadata:
   status: Experimental
   group: Kotlin / Android アプリ開発
+  dev-kotlin-android-app: on-demand
 ---
 
 # Kotlin cartesianProduct Setup Skill

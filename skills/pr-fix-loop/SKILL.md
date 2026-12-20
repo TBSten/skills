@@ -13,6 +13,7 @@ description: >
 metadata:
   status: Active
   group: Git / GitHub
+  dev-kotlin-android-app: on-demand
 ---
 
 # pr-fix-loop

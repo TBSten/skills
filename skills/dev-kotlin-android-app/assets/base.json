@@ -1,0 +1,70 @@
+{
+  "$comment": "dev-kotlin-android-app の手書きの設定。部品 (skill / rule) の一覧は catalog.json で、各 skill / rule の frontmatter から scripts/dev-kotlin-android-app/generate.py が作る (手で編集しない)。",
+  "repo": "TBSten/skills",
+  "platforms": {
+    "android": {
+      "label": "Android",
+      "role": "product"
+    },
+    "ios": {
+      "label": "iOS",
+      "role": "product"
+    },
+    "desktop": {
+      "label": "Desktop (JVM)",
+      "role": "dev",
+      "why": [
+        "Composable を Android の端末やエミュレータなしで、JVM のウィンドウで素早く確かめられる (kotlin-style の PreviewRoot のパネル・Compose Hot Reload)",
+        "snapshot テストや UI テストを CI の Linux で回せる"
+      ]
+    },
+    "web": {
+      "label": "Web (wasmJs)",
+      "role": "dev",
+      "why": [
+        "PR ごとに Web 版をビルドして Artifact や Pages に出し、レビュアーがブラウザで画面を触れる",
+        "Agent が組んだ画面を、ブラウザの自動操作で確かめられる"
+      ]
+    }
+  },
+  "gaps": [
+    {
+      "id": "base-project",
+      "purpose": "KMP プロジェクトの雛形を作る",
+      "instead": "公式の KMP wizard (https://kmp.jetbrains.com/) か Android Studio / IntelliJ IDEA の New Project で、選んだ platform にチェックを入れて作る"
+    },
+    {
+      "id": "kmp-migration",
+      "requires": {
+        "kmp": false
+      },
+      "purpose": "Android だけのプロジェクトを KMP にして desktop / web の target を足せるようにする",
+      "instead": "まだ skill が無い。Kotlin 公式の「既存の Android アプリを KMP にする」手順に沿って AI が進める"
+    },
+    {
+      "id": "desktop-hot-reload",
+      "requires": {
+        "platforms": [
+          "desktop"
+        ]
+      },
+      "purpose": "desktop で Compose Hot Reload を回し、Composable を保存のたびに確かめる",
+      "instead": "まだ skill が無い"
+    },
+    {
+      "id": "pr-web-preview",
+      "requires": {
+        "platforms": [
+          "web"
+        ]
+      },
+      "purpose": "PR ごとに wasmJs をビルドして Artifact / Pages に上げ、ブラウザで画面をレビューする",
+      "instead": "まだ skill が無い"
+    }
+  ],
+  "renames": {
+    "$comment": "旧名 → 新名。catalog から消えた ID はここか removed に載せないと generate.py が止まる (追記のみ)",
+    "kmp-snapshot-testing-setup": "dev-kmp-snapshot-testing"
+  },
+  "removed": []
+}

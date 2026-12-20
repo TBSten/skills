@@ -148,6 +148,21 @@ description に角括弧 (`<` `>`) を書かない。claude.ai の plugin 同期
 
 適切なグループが無い場合は、CLAUDE.md の Group 表とこの表に新グループを追加した上で使う。グループは plugin と 1 対 1 なので、`scripts/marketplace/plugins.json` にも plugin を追加する (Step 6)。
 
+#### dev-kotlin-android-app (group が「Kotlin / Android アプリ開発」なら必須)
+
+`dev-kotlin-android-app` skill は、Android アプリを含む KMP プロジェクトに要る skill / rule を勧めて入れる。勧める部品の一覧は各 skill の frontmatter から生成するので、`metadata` に次を書く:
+
+```yaml
+metadata:
+  dev-kotlin-android-app: always   # always | recommended | on-demand | none
+  dev-kotlin-android-app-requires: kmp compose   # 前提 (kmp / compose)。無ければ省略
+```
+
+- group が「Kotlin / Android アプリ開発」の skill は必ず書く (勧めないなら `none`)。書き忘れは `scripts/marketplace/generate.sh` と CI が弾く
+- ほかのグループでも、Android アプリのプロジェクトに勧めたい skill (feedback-mode・pr-fix-loop など) は書く
+- `always` は当てはまるプロジェクトに必ず勧める、`recommended` は勧める (断ってよい)、`on-demand` は使う場面が来たら入れる
+- skill を改名・削除したら `skills/dev-kotlin-android-app/assets/base.json` の `renames` (旧名 → 新名) か `removed` に足す (入れている人の verify が旧名を追えるように)
+
 #### Markdown 本文
 
 命令形 (imperative) で記述する。"あなたは〜してください" ではなく "〜する" の形式。
@@ -248,6 +263,7 @@ scripts/marketplace/generate.sh
 ```
 
 - `OK marketplace: plugins=N skills=M` が出れば成功。生成された `.claude-plugin/marketplace.json` の差分をコミットに含める
+- 続けて `scripts/dev-kotlin-android-app/generate.py` も回り、`OK dev-kotlin-android-app catalog: entries=N` が出る。`skills/dev-kotlin-android-app/assets/catalog.json` の差分もコミットに含める
 - skill はグループと同名の plugin に自動で入る (グループ ↔ plugin の対応は `scripts/marketplace/plugins.json`)。`Archived` の skill はどの plugin にも入らない
 - 新しいグループを作った場合は「plugin が定義されていないグループがある」で失敗する。`scripts/marketplace/plugins.json` の `plugins` に `{ "group", "name" ("tbsten-<kebab-case>"), "displayName" ("TBSten <英語グループ名>"), "category", "description" }` を 1 件追加してから再実行し、README の「🧩 Plugin としてインストール」表にも行を足す
 - CI (`.github/workflows/marketplace-check.yml`) が `generate.sh --check` と `claude plugin validate` を実行し、再生成漏れを検出する

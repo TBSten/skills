@@ -154,6 +154,17 @@ rule の所属グループも status と同じく **英語詳細ドキュメン�
 
 適切なグループが無い場合は、CLAUDE.md の Group 表とこの表に新グループを追加した上で使う。
 
+#### dev-kotlin-android-app (group が「Kotlin / Android アプリ開発」なら必須)
+
+`dev-kotlin-android-app` skill が Android アプリのプロジェクトに勧めるかを、`rules/<rule-name>.md` の frontmatter に書く (書き方と値の意味は `.claude/skills/contribute-skill.md` の同名の節)。
+
+```yaml
+dev-kotlin-android-app: recommended   # always | recommended | on-demand | none
+dev-kotlin-android-app-requires: kmp  # 前提 (kmp / compose)。無ければ省略
+```
+
+書いたら `scripts/marketplace/generate.sh` を回し、`skills/dev-kotlin-android-app/assets/catalog.json` の差分をコミットに含める。
+
 ### Step 3: README の更新
 
 `README.md` と `README.ja.md` の **Available Rules** テーブルに行を追加する。

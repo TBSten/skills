@@ -1,6 +1,8 @@
 ---
 status: Experimental
 group: Kotlin / Android アプリ開発
+dev-kotlin-android-app: always
+dev-kotlin-android-app-requires: kmp
 ---
 
 # kmp-snapshot-testing Rule

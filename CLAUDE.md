@@ -160,6 +160,12 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - 新規追加時は既存グループから選ぶ。適切なグループが無ければ上表に新グループを追加した上で使う
 - 🤝 Contribute セクションの skill (contribute-skill / contribute-rule / contribute-prompt) はグループ対象外
 
+## dev-kotlin-android-app の部品一覧
+
+- `skills/dev-kotlin-android-app/assets/catalog.json` (勧める skill / rule の一覧) は生成物。SSoT は各 SKILL.md の `metadata.dev-kotlin-android-app` (`-requires`) と `rules/<name>.md` の同名の frontmatter。`scripts/marketplace/generate.sh` が `scripts/dev-kotlin-android-app/generate.py` も回す
+- group が「Kotlin / Android アプリ開発」の skill / rule は値が必須 (勧めないなら `none`)。改名・削除は `assets/base.json` の `renames` / `removed` に足す。漏れは generate.py と CI (marketplace-check) が弾く
+- `scripts/` を変えたら `scripts/dev-kotlin-android-app/check/run.sh --online` を通す。CI は `.github/workflows/dev-kotlin-android-app-check.yml`
+
 ## kotlin-error-handling の script
 
 - `skills/kotlin-error-handling/` の `assets/kotlin/`・`scripts/`・`references/conventions.md` を変えたら `scripts/kotlin-error-handling/check/run.sh` を通す (setup.py で置いた基盤のビルド・fix-abnormal-cases の例のテスト・check.py の fixture)。CI は `.github/workflows/kotlin-error-handling-check.yml`

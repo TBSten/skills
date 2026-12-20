@@ -4,6 +4,7 @@
 #   - scripts/marketplace/plugins.json  : marketplace 情報と、グループ → plugin の対応 (plugin ID の name、UI 表示名の displayName、旧 ID の renamedFrom)
 #   - skills/<name>/SKILL.md frontmatter : metadata.group / metadata.status
 # skill の追加・削除・group / status 変更をしたら必ず実行して、生成結果をコミットする。
+# 続けて scripts/dev-kotlin-android-app/generate.py も回し、dev-kotlin-android-app の部品一覧 (assets/catalog.json) を作る。
 #
 # usage: generate.sh [--check]
 #   --check : 書き込まず、現在の marketplace.json が生成結果と一致するかだけを検証する (CI 用)
@@ -155,9 +156,12 @@ if $check; then
       "scripts/marketplace/generate.sh を実行して差分をコミットする"
   fi
   echo "OK marketplace: up to date"
+  # dev-kotlin-android-app の部品一覧も同じ SSoT (frontmatter) から作る派生物なので、ここで一緒に確かめる
+  python3 "$ROOT/scripts/dev-kotlin-android-app/generate.py" --check
   exit 0
 fi
 
 mkdir -p "$(dirname "$OUT")"
 jq . <<<"$generated" >"$OUT"
 echo "OK marketplace: plugins=$(jq '.plugins | length' "$OUT") skills=$(jq '[.plugins[].skills[]] | length' "$OUT")"
+python3 "$ROOT/scripts/dev-kotlin-android-app/generate.py"
