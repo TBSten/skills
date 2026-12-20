@@ -88,7 +88,7 @@ PR 作成前に以下を確認する:
 以下を確認する。ユーザーの指示から明確に読み取れる項目は確認を省略してよい。
 一度に大量の質問をせず、重要な項目から順に確認する。
 
-1. **skill 名** — kebab-case。`skills/<skill-name>/` のディレクトリ名として使用
+1. **skill 名** — kebab-case。`skills/<skill-name>/` のディレクトリ名として使用。言葉の決まり (`setup` を skill 名に入れない など) は `.claude/rules/naming.md`。決めたら `scripts/naming-check/check.sh --name <skill 名>` を通す
 2. **スキルの目的** — 何を生成・実行するスキルか。具体的なユースケースを把握する
 3. **トリガーフレーズ** — ユーザーがどのような発話でこのスキルを呼び出すか
 4. **必要なリソース** — scripts / references / assets / example のうち何が必要か
@@ -264,6 +264,7 @@ scripts/docs-check/check.sh --base origin/main
 - 言い換え辞書 (`scripts/docs-check/prh.yml`) の指摘は `--fix` で直る。それ以外は ERROR の `fix:` に従って直す
 - 日本語版だけ・英語版だけを変えたと言われたら、もう一方にも同じ変更を入れる (表記だけの修正なら、コミットメッセージに `Docs-Translation-Not-Needed: <パス>` の行を入れる)
 - 内容が実体と合っているか・文章の方針に沿っているかは機械では見ない。気になるときは `.claude/skills/review-docs.md` でレビューする
+- 名前の検査 `scripts/naming-check/check.sh --base origin/main` も通す。`OK naming-check` が出れば成功 (CI は `.github/workflows/naming-check.yml`)
 
 ## 既存スキルの更新
 

@@ -31,6 +31,8 @@ prompts/
     └── scripts/           # AI が判断せずそのまま実行する決定的な script (任意、raw URL で配布される)
 ```
 
+prompt 名に使う言葉は `.claude/rules/naming.md` に従う (`starter` ではなく `setup` など)。`scripts/naming-check/check.sh --base origin/main` を通す。
+
 ## PROMPT.md の書き方
 
 - **frontmatter を付けない**。raw URL で直接取得・実行されるため、本文のみで完結させる

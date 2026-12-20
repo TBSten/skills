@@ -77,6 +77,11 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - plugin.json は閉じたスキーマ (`$schema` `name` `version` `description` `author` `homepage` `repository` `license` `keywords` `extensions` のみ)。`displayName` などは入れられない。schema のコピーは `scripts/agent-plugins/plugin.schema.json`
 - skill の追加・group 変更で特別な作業は要らない (`generate.sh` を回せば次の main push で反映される)
 
+## 命名
+
+- skill / rule / prompt の名前と skill の中のパスで使う言葉は `.claude/rules/naming.md` に従う (例: `startup` `bootstrap` `starter` は `setup` に寄せ、skill 名には `setup` を入れず `dev-<対象>` + `<skill-dir>/setup/` にする)
+- 言葉の辞書の SSoT は `scripts/naming-check/vocabulary.json`。検査は `scripts/naming-check/check.sh` (CI `.github/workflows/naming-check.yml` は PR で増えた違反だけを見る)。言葉の決まりは今後増やすので、言われたら辞書に足す
+
 ## AI 責務最小化
 
 - 各 skill / rule / prompt は、実行時に AI が判断する範囲を最小限にする。決定的な作業 (scaffold・コピー・置換・コマンド列・検証) は script に寄せる

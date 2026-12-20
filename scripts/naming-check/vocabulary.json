@@ -1,0 +1,19 @@
+{
+  "$comment": "skill / rule / prompt の名前とそれらの中のファイル名で使う言葉の辞書。決まりと足し方は .claude/rules/naming.md。検査は scripts/naming-check/check.sh",
+  "words": [
+    {
+      "canonical": "setup",
+      "meaning": "始める・初期構成を作る",
+      "synonyms": ["startup", "bootstrap", "bootup", "starter", "kickstart"],
+      "skill_name": "avoid",
+      "hint": "skill 名は dev-<対象> (例: setup-react -> dev-react) にし、setup の手順は skills/<name>/setup/ に置く"
+    },
+    {
+      "canonical": "verify",
+      "meaning": "検証する・確かめる",
+      "synonyms": ["verification", "validate", "validation"],
+      "skill_name": "prefix",
+      "hint": "まず dev-<対象>/verify/ に置けないか考える。独立した skill にするなら verify-<対象> にする"
+    }
+  ]
+}
