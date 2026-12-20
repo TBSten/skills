@@ -1,0 +1,37 @@
+name: kotlin-tuple-check
+
+# kotlin-tuple skill の setup script と Gradle script plugin を、実際のビルドで確かめる。
+# 生成物が skill の example/ と 1 バイトも違わないこと、Kotlin/JVM (手動生成) と Kotlin Multiplatform (自動生成) で
+# コンパイル・テストが通ることを、configuration cache を有効にして見る。
+on:
+  pull_request:
+    paths:
+      - "skills/kotlin-tuple/**"
+      - "scripts/kotlin-tuple/**"
+      - ".github/workflows/kotlin-tuple-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/kotlin-tuple/**"
+      - "scripts/kotlin-tuple/**"
+      - ".github/workflows/kotlin-tuple-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: setup.py をかけたプロジェクトで生成・example/ との一致・ビルド・テスト
+        run: scripts/kotlin-tuple/check/run.sh
