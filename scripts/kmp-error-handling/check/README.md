@@ -24,4 +24,4 @@ scripts/kmp-error-handling/check/run.sh --keep   # 置かれたファイルを�
 - error_codes.py: 3xxx の次のコードが 3003
 - `allWarningsAsErrors = true` で警告が出ない
 
-`ErrorHandlingProviders.kt` は DI (Metro) に合わせて書き換える前提のファイルなので置かない (`--skip`)。CI は `.github/workflows/kmp-error-handling-check.yml`。
+DI への登録は DI framework ごとに書き方が違うため、skill は同梱せず AI が慣習に従って書く。ここでは確かめない。CI は `.github/workflows/kmp-error-handling-check.yml`。

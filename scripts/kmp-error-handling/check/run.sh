@@ -40,8 +40,7 @@ args=(--project "$work"
   --layer domain=domain/src/main/kotlin:com.example.domain.error
   --layer data=data/src/main/kotlin:com.example.data.error
   --layer ui=ui/src/main/kotlin:com.example.ui.error
-  --layer test=testing/src/main/kotlin:com.example.testing.error
-  --skip ErrorHandlingProviders)
+  --layer test=testing/src/main/kotlin:com.example.testing.error)
 
 # dry-run は何も書かない
 python3 "$setup" "${args[@]}" --dry-run > /dev/null

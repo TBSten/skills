@@ -56,7 +56,7 @@
 
 - 層の責務: Domain=interface 定義 / UI=`HandleErrorDefault` (`mutableStateListOf` でエラーを
   保持し UI に通知) / Data=`CrashlyticsHandleError` 等の外部サービス報告 /
-  App=DI (`ErrorHandlingProviders`) でバインディングし `plus` で合成
+  App=使っている DI の慣習に従って `HandleError` / `HandleWarning` を provide し、複数の実装は `plus` で合成する
 - ViewModel では `handleError` を DI で受け取り、ユーザー操作ごとに囲む:
 
   ```kotlin

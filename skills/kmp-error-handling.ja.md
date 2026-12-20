@@ -123,12 +123,12 @@ class ItemListViewModel(
 | [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | retry など 9 つのユーティリティ | domain |
 | [`ToAppError.kt`](./kmp-error-handling/assets/kotlin/ToAppError.kt) | 例外から `AppError` への変換 (Ktor 3 の例) | data |
 | [`HandleErrorDefault.kt`](./kmp-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI 向けの実装 (Compose で観測できるエラー一覧) | ui |
-| [`ErrorHandlingProviders.kt`](./kmp-error-handling/assets/kotlin/ErrorHandlingProviders.kt) | DI の設定 (Metro の例) | app |
 | [`HandleErrorForTest.kt`](./kmp-error-handling/assets/kotlin/HandleErrorForTest.kt) | テスト用の Fake (Error / Warning) | test |
 
 - 置き場所 (source set と package) は層ごとに AI がプロジェクトを見て決め、コピー・package の置換・層の間の import の追加は script が行う
 - 層を分けていないプロジェクトでは、すべて同じ場所に置ける
-- HTTP クライアントや DI が例と違うときは、script が残した TODO の箇所だけを AI が書き換える
+- HTTP クライアントが例と違うときは、script が残した TODO の箇所だけを AI が書き換える
+- DI への登録は DI framework ごとに書き方が大きく違うので、ひな形を同梱しない。AI がプロジェクトの既存の provide の書き方に従って `HandleError` と `HandleWarning` を provide する
 
 ## 同梱の script
 
@@ -149,7 +149,7 @@ class ItemListViewModel(
 
 ほかに、注文一覧の小さなサンプルプロジェクトで、setup と fix-abnormal-cases を AI に手順どおり通しで行わせた。異常系 15 件を洗い出して改修し、足したテスト 15 件が通った。
 
-`ErrorHandlingProviders.kt` (Metro) と、Android・iOS の実機での動作は確かめていない。
+Android・iOS の実機での動作は確かめていない。
 
 ## 以前の rule からの移行
 

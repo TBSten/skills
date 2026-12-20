@@ -13,7 +13,6 @@ Layers and files:
   domain : AppError.kt HandleError.kt HandleWarning.kt RunSuspendCatching.kt SuspendFunctionChain.kt
   data   : ToAppError.kt
   ui     : HandleErrorDefault.kt
-  app    : ErrorHandlingProviders.kt
   test   : HandleErrorForTest.kt
 A layer that is not given falls back to domain (so a single-module project only needs --layer domain=...).
 
@@ -35,7 +34,7 @@ SKILL_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, ".."))
 ASSET_DIR = os.path.join(SKILL_DIR, "assets", "kotlin")
 CONVENTIONS = os.path.join(SKILL_DIR, "references", "conventions.md")
 RULE_REL = os.path.join(".claude", "rules", "kmp-error-handling.md")
-LAYERS = ["domain", "data", "ui", "app", "test"]
+LAYERS = ["domain", "data", "ui", "test"]
 PACKAGE_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$")
 
 # file id -> (layer, symbols it uses from other files: {file id: [symbol, ...]})
@@ -47,11 +46,6 @@ FILES = {
     "SuspendFunctionChain": ("domain", {}),
     "ToAppError": ("data", {"AppError": ["AppError"]}),
     "HandleErrorDefault": ("ui", {"HandleError": ["HandleError"]}),
-    "ErrorHandlingProviders": ("app", {
-        "HandleError": ["HandleError"],
-        "HandleWarning": ["HandleWarning"],
-        "HandleErrorDefault": ["HandleErrorDefault"],
-    }),
     "HandleErrorForTest": ("test", {"HandleError": ["HandleError"], "HandleWarning": ["HandleWarning"]}),
 }
 # definitions that must not exist twice in the project
@@ -153,7 +147,7 @@ def main():
     p = argparse.ArgumentParser(description="Place the kmp-error-handling base code and rule.")
     p.add_argument("--project", required=True, help="project root (where .claude/ lives)")
     p.add_argument("--layer", action="append", default=[], help="<layer>=<source dir>:<package> (repeatable)")
-    p.add_argument("--skip", action="append", default=[], help="file id to skip (e.g. ErrorHandlingProviders)")
+    p.add_argument("--skip", action="append", default=[], help="file id to skip (e.g. ToAppError)")
     p.add_argument("--rule-path", action="append", default=None, help="glob for the rule's paths: (repeatable)")
     p.add_argument("--no-rule", action="store_true", help="do not write .claude/rules/kmp-error-handling.md")
     p.add_argument("--force", action="store_true", help="overwrite destination files that differ")

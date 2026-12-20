@@ -123,12 +123,12 @@ The full conventions are in [`references/conventions.md`](./kmp-error-handling/r
 | [`SuspendFunctionChain.kt`](./kmp-error-handling/assets/kotlin/SuspendFunctionChain.kt) | 9 utilities such as retry | domain |
 | [`ToAppError.kt`](./kmp-error-handling/assets/kotlin/ToAppError.kt) | Exception to `AppError` mapping (Ktor 3 example) | data |
 | [`HandleErrorDefault.kt`](./kmp-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI implementation (an error list Compose can observe) | ui |
-| [`ErrorHandlingProviders.kt`](./kmp-error-handling/assets/kotlin/ErrorHandlingProviders.kt) | DI bindings (Metro example) | app |
 | [`HandleErrorForTest.kt`](./kmp-error-handling/assets/kotlin/HandleErrorForTest.kt) | Test fakes (Error / Warning) | test |
 
 - The AI looks at the project and decides the place (source set and package) for each layer; the script copies the files, replaces the package and adds imports between layers
 - A project without separate layers can put everything in one place
-- When the HTTP client or DI differs from the examples, the AI rewrites only the TODOs the script reports
+- When the HTTP client differs from the example, the AI rewrites only the TODOs the script reports
+- Registration with DI differs a lot between DI frameworks, so no template is bundled. The AI provides `HandleError` and `HandleWarning` the same way the project's existing providers are written
 
 ## Bundled scripts
 
@@ -149,7 +149,7 @@ The full conventions are in [`references/conventions.md`](./kmp-error-handling/r
 
 In addition, an AI ran setup and fix-abnormal-cases end to end, following the steps, on a small sample project with an order list. It found 15 abnormal cases, changed the code, and the 15 tests it added passed.
 
-`ErrorHandlingProviders.kt` (Metro) and behavior on real Android and iOS devices are not verified.
+Behavior on real Android and iOS devices is not verified.
 
 ## Migrating from the old rule
 
