@@ -10,23 +10,23 @@
 # 手で編集してよい。値の更新は scripts/library-watch/update-state.sh を使うとコメントを保ったまま書き換えられる。
 libraries:
   - repo: TBSten/cream
-    skills: [ksp-plugin-setup, kotlin-library-bootup]
+    skills: [dev-ksp-plugin, dev-kotlin-library]
     paths: ["*.gradle.kts", gradle.properties, gradle/, buildLogic/, .github/, .claude/, CLAUDE.md, doc/]
     last_commit: 2162ec8d5261e3cb047de6825545f589102caab5
   - repo: TBSten/kotlin-args-info
-    skills: [ksp-plugin-setup, kotlin-library-bootup]
+    skills: [dev-ksp-plugin, dev-kotlin-library]
     paths: ["*.gradle.kts", gradle.properties, gradle/, .github/, .claude/, CLAUDE.md]
     last_commit: d9a6890e32995cce36f6f292a5d0aac555a04c24
   - repo: TBSten/koma-strict
-    skills: [ksp-plugin-setup, kotlin-library-bootup]
+    skills: [dev-ksp-plugin, dev-kotlin-library]
     paths: ["*.gradle.kts", gradle.properties, gradle/, build-logic/, .github/, .claude/, CLAUDE.md, doc/, docs/]
     last_commit: 6a1d201fb8ad38f9d583fc3b30a04d8d47023bd6
   - repo: TBSten/katachi
-    skills: [kotlin-library-bootup, kotlin-maven-central-publish]
+    skills: [dev-kotlin-library, kotlin-maven-central-publish]
     paths: ["*.gradle.kts", gradle.properties, gradle/, buildSrc/, .github/, .claude/, CLAUDE.md, docs/, architecture-test/]
     last_commit: 1ba9b3627ab3c327a0b4cd2da331a32835fee409
   - repo: TBSten/compose-preview-lab
-    skills: [kotlin-library-bootup, kotlin-compiler-plugin, exploratory-nightly-verification, exploratory-pr-verification, pr-fix-loop]
+    skills: [dev-kotlin-library, kotlin-compiler-plugin, verify-exploratory-nightly, verify-exploratory-pr, pr-fix-loop]
     paths: ["*.gradle.kts", gradle.properties, gradle/, buildLogic/, .github/, .claude/, CLAUDE.md, docs/, scripts/]
     last_commit: b73a48c33b666fa9c78d62c519b059e3c28bd2cd
   - repo: TBSten/capture-code-compiler-plugin

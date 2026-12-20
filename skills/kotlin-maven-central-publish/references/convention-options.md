@@ -11,7 +11,7 @@
 |---|---|---|
 | ルート settings | 不要 (自動で読まれる) | `pluginManagement { includeBuild("build-logic") }` が必要 (script が未設定を ACTION_REQUIRED で報告) |
 | convention ビルドに載せたプラグイン (KGP 等) のモジュールからの要求 | **バージョン無し** で要求する: `id(libs.plugins.kotlin.jvm.get().pluginId)`。`alias(...)` だと `already on the classpath with an unknown version` で失敗 | **`alias(...)` (バージョン付き) のまま** で良い。逆に id のみだと `Plugin ... was not found` で失敗 |
-| 向いている構成 | 単発のライブラリ、既存 buildSrc がある | ksp-plugin-project-setup / kotlin-library-bootup のように複数の convention plugin を持つ構成 |
+| 向いている構成 | 単発のライブラリ、既存 buildSrc がある | ksp-plugin-project-setup / dev-kotlin-library のように複数の convention plugin を持つ構成 |
 
 どちらでも **Kotlin Gradle plugin (と Android を使うなら AGP) を vanniktech と同じ convention ビルドの classpath に載せる** 必要がある。
 vanniktech 0.36+ は KGP のクラスに触るため、別 classloader にあると

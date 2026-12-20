@@ -2,7 +2,7 @@
 
 [English](./kmp-snapshot-testing-setup.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-[kmp-snapshot-testing-setup スキル](../skills/kmp-snapshot-testing-setup.ja.md) の一回限りプロンプト版。スキルをインストールせずに、Kotlin Multiplatform + Compose プロジェクトへスナップショットテスト基盤 (convention plugins、Kotest PBT 基底クラス、snapshot-diff シェルスクリプト) をセットアップする。
+[dev-kmp-snapshot-testing スキル](../skills/dev-kmp-snapshot-testing.ja.md) の一回限りプロンプト版。スキルをインストールせずに、Kotlin Multiplatform + Compose プロジェクトへスナップショットテスト基盤 (convention plugins、Kotest PBT 基底クラス、snapshot-diff シェルスクリプト) をセットアップする。
 
 ## 実行方法
 
@@ -31,13 +31,13 @@ https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/kmp-snap
 
 プロンプトはローカルのスキルインストールの代わりに、以下を GitHub から取得する:
 
-- [skills/kmp-snapshot-testing-setup/scripts/install.sh](https://github.com/TBSten/skills/blob/main/skills/kmp-snapshot-testing-setup/scripts/install.sh) — 以下すべての配置・置換を行うインストールスクリプト
-- [skills/kmp-snapshot-testing-setup/example/build-logic/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/build-logic) — convention plugins とレポートタスク
-- [skills/kmp-snapshot-testing-setup/example/core-testing-snapshot/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/core-testing-snapshot) — コアテスト基盤モジュールの build ファイルテンプレート + ソース (26 ファイル)
-- [skills/kmp-snapshot-testing-setup/example/ui-core-testing/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/ui-core-testing) — Compose PBT テストモジュールの build ファイルテンプレート + ソース
-- [skills/kmp-snapshot-testing-setup/example/tools/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/tools) — snapshot-diff シェルスクリプト
-- [skills/kmp-snapshot-testing-setup/references/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/references) — アーキテクチャドキュメント
+- [skills/dev-kmp-snapshot-testing/scripts/install.sh](https://github.com/TBSten/skills/blob/main/skills/dev-kmp-snapshot-testing/scripts/install.sh) — 以下すべての配置・置換を行うインストールスクリプト
+- [skills/dev-kmp-snapshot-testing/example/build-logic/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/build-logic) — convention plugins とレポートタスク
+- [skills/dev-kmp-snapshot-testing/example/core-testing-snapshot/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/core-testing-snapshot) — コアテスト基盤モジュールの build ファイルテンプレート + ソース (26 ファイル)
+- [skills/dev-kmp-snapshot-testing/example/ui-core-testing/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/ui-core-testing) — Compose PBT テストモジュールの build ファイルテンプレート + ソース
+- [skills/dev-kmp-snapshot-testing/example/tools/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/tools) — snapshot-diff シェルスクリプト
+- [skills/dev-kmp-snapshot-testing/references/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/references) — アーキテクチャドキュメント
 
 ## 関連
 
-- スキル版: [skills/kmp-snapshot-testing-setup](../skills/kmp-snapshot-testing-setup.ja.md) — `gh skill install tbsten/skills kmp-snapshot-testing-setup` でインストール
+- スキル版: [skills/dev-kmp-snapshot-testing](../skills/dev-kmp-snapshot-testing.ja.md) — `gh skill install tbsten/skills dev-kmp-snapshot-testing` でインストール
