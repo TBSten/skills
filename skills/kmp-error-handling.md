@@ -22,6 +22,46 @@ The skill picks one of four modes from what you ask.
 | add-error | "Add a billing error to `AppError`" | Picks a free error code, adds the subclass, and updates `toAppError()` and the tests |
 | review | "Review the error handling on this branch" | Finds violations with a script, reads for what the script cannot catch, and reports one finding per line |
 
+## Example of fix-abnormal-cases
+
+This is part of the change for the request "Find the abnormal cases of `OrderRepository.fetchOrders` and handle them".
+Before the change, every failure became an empty list and the screen showed "0 orders". Cancellation was swallowed as well.
+
+```kotlin
+// Before
+class OrderRepository(private val api: OrderApi) {
+    suspend fun fetchOrders(userId: String): List<Order> = try {
+        api.fetchOrders(userId)
+    } catch (e: Exception) {
+        emptyList()
+    }
+}
+
+// After
+class OrderRepository(
+    private val api: OrderApi,
+    private val handleWarning: HandleWarning,
+) {
+    suspend fun fetchOrders(userId: String): List<Order> {
+        val orders = suspend { runSuspendCatching { api.fetchOrders(userId) }.getOrElse { throw it.toAppError() } }
+            .retryIf { it is AppError && it.shouldAutoRetry }
+            .invoke()
+        val (valid, broken) = orders.partition { it.id.isNotBlank() && it.total >= 0 }
+        if (broken.isNotEmpty()) handleWarning("OrderRepository.fetchOrders: broken orders dropped", "count=${broken.size}")
+        return valid
+    }
+}
+```
+
+The skill also outputs the table of abnormal cases it found and tests for each case.
+
+| Abnormal case | Sorted into | Handling |
+|---|---|---|
+| Offline, timeout, 5xx | Retry, then Error | After `retryIf` runs out, it throws `AppError` and the ViewModel's `handleError` receives it |
+| 401, parse failure | Error | No retry: `AppError.Unauthorized` / `AppError.DataParse` |
+| Order with a blank id or a negative total | Warning | Drop only that order, notify `handleWarning`, and show the rest |
+| Cancellation when leaving the screen | Not an Error | `runSuspendCatching` rethrows it |
+
 ## Conventions in short
 
 1. **AppError** — an error model as a `sealed class`, with error codes (1xxx=network, 2xxx=auth, 3xxx=data, 9xxx=other) and `shouldAutoRetry` for transient failures
@@ -29,6 +69,47 @@ The skill picks one of four modes from what you ask.
 3. **CancellationException** — always rethrown. Inside suspend functions, use `runSuspendCatching` instead of `runCatching`
 4. **HandleError / HandleWarning** — failures that stop the operation go to Error; cases where processing can go on but should be detected go to Warning
 5. **Retry and recovery** — extension functions on `suspend () -> R` (`retryIf` / `retryWithBackoff` / `recover` / `timeout` and more) chained together
+
+```kotlin
+// 1. AppError: a sealed class with an error code and whether it may be retried
+sealed class AppError(errorCode: String, message: String) : Exception("[$errorCode] $message") {
+    open val shouldAutoRetry: Boolean = false
+
+    class Network(message: String) : AppError("1001", message) {
+        override val shouldAutoRetry: Boolean = true
+    }
+    class Unauthorized(message: String) : AppError("2001", message)
+    // Timeout / ServerError / NotFound / DataParse / Unknown ...
+}
+
+// 2. At the data layer boundary, turn raw exceptions into AppError exactly once
+class ItemRepository(private val api: ItemApi) {
+    suspend fun fetchItems(): List<Item> =
+        runSuspendCatching { api.getItems() } // 3. CancellationException is rethrown
+            .getOrElse { throw it.toAppError() }
+}
+
+// 4. The ViewModel wraps each user action in handleError. Cases it can go on from go to handleWarning
+class ItemListViewModel(
+    private val repository: ItemRepository,
+    private val handleError: HandleError,
+    private val handleWarning: HandleWarning,
+) : ViewModel() {
+    fun onRefresh() {
+        viewModelScope.launch {
+            handleError.invokeSuspend {
+                // 5. Retry only transient failures (offline, timeout, 5xx)
+                val items = suspend { repository.fetchItems() }
+                    .retryIf { it is AppError && it.shouldAutoRetry }
+                    .invoke()
+                val (valid, broken) = items.partition { it.price >= 0 }
+                if (broken.isNotEmpty()) handleWarning("negative price", "ids=${broken.map { it.id }}")
+                _items.value = valid
+            }
+        }
+    }
+}
+```
 
 The full conventions are in [`references/conventions.md`](./kmp-error-handling/references/conventions.md). setup adds a table of where the files were placed and installs it as the rule.
 

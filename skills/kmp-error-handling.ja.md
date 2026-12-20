@@ -22,6 +22,46 @@ gh skill install tbsten/skills kmp-error-handling
 | add-error | 「`AppError` に課金エラーを足して」 | 空いているエラーコードを選んでサブクラスを足し、`toAppError()` とテストもそろえる |
 | review | 「このブランチのエラーハンドリングをレビューして」 | script で違反を探し、script で拾えない観点を読んで、1 指摘 1 行で報告する |
 
+## fix-abnormal-cases の例
+
+「`OrderRepository.fetchOrders` の異常系を洗い出して対応して」と頼んだときの変更の一部を示す。
+改修前は、どんな失敗も空のリストになり、画面には「注文が 0 件」と出ていた。キャンセルも握りつぶしていた。
+
+```kotlin
+// Before
+class OrderRepository(private val api: OrderApi) {
+    suspend fun fetchOrders(userId: String): List<Order> = try {
+        api.fetchOrders(userId)
+    } catch (e: Exception) {
+        emptyList()
+    }
+}
+
+// After
+class OrderRepository(
+    private val api: OrderApi,
+    private val handleWarning: HandleWarning,
+) {
+    suspend fun fetchOrders(userId: String): List<Order> {
+        val orders = suspend { runSuspendCatching { api.fetchOrders(userId) }.getOrElse { throw it.toAppError() } }
+            .retryIf { it is AppError && it.shouldAutoRetry }
+            .invoke()
+        val (valid, broken) = orders.partition { it.id.isNotBlank() && it.total >= 0 }
+        if (broken.isNotEmpty()) handleWarning("OrderRepository.fetchOrders: broken orders dropped", "count=${broken.size}")
+        return valid
+    }
+}
+```
+
+あわせて、洗い出した異常系の表と、異常系ごとのテストを出す。
+
+| 異常系 | 振り分け | 対応 |
+|---|---|---|
+| 圏外・タイムアウト・5xx | リトライ → Error | `retryIf` のあと、尽きたら `AppError` を投げて ViewModel の `handleError` が受ける |
+| 401・パース失敗 | Error | リトライせず `AppError.Unauthorized` / `AppError.DataParse` |
+| id が空・合計が負の注文 | Warning | その注文だけ捨てて `handleWarning` に通知し、残りは表示する |
+| 画面を離れたときのキャンセル | Error にしない | `runSuspendCatching` が再スローする |
+
 ## 規約の要点
 
 1. **AppError** — `sealed class` のエラーモデル。エラーコード体系 (1xxx=ネットワーク, 2xxx=認証, 3xxx=データ, 9xxx=その他) と、一時的な失敗を表す `shouldAutoRetry` を持つ
@@ -29,6 +69,47 @@ gh skill install tbsten/skills kmp-error-handling
 3. **CancellationException** — 必ず再スローする。suspend 関数の中では `runCatching` の代わりに `runSuspendCatching` を使う
 4. **HandleError / HandleWarning** — 操作を続けられない異常は Error、処理は続けられるが検知したい異常は Warning に流す
 5. **リトライ・リカバリ** — `suspend () -> R` の拡張関数 (`retryIf` / `retryWithBackoff` / `recover` / `timeout` など) をチェーンで組み合わせる
+
+```kotlin
+// 1. AppError: エラーコードと「リトライしてよいか」を持つ sealed class
+sealed class AppError(errorCode: String, message: String) : Exception("[$errorCode] $message") {
+    open val shouldAutoRetry: Boolean = false
+
+    class Network(message: String) : AppError("1001", message) {
+        override val shouldAutoRetry: Boolean = true
+    }
+    class Unauthorized(message: String) : AppError("2001", message)
+    // Timeout / ServerError / NotFound / DataParse / Unknown ...
+}
+
+// 2. Data 層の境界で、生の例外を 1 回だけ AppError に変換する
+class ItemRepository(private val api: ItemApi) {
+    suspend fun fetchItems(): List<Item> =
+        runSuspendCatching { api.getItems() } // 3. CancellationException は再スローされる
+            .getOrElse { throw it.toAppError() }
+}
+
+// 4. ViewModel はユーザー操作ごとに handleError で囲む。続けられる異常は handleWarning へ
+class ItemListViewModel(
+    private val repository: ItemRepository,
+    private val handleError: HandleError,
+    private val handleWarning: HandleWarning,
+) : ViewModel() {
+    fun onRefresh() {
+        viewModelScope.launch {
+            handleError.invokeSuspend {
+                // 5. 一時的な失敗 (圏外・タイムアウト・5xx) だけリトライする
+                val items = suspend { repository.fetchItems() }
+                    .retryIf { it is AppError && it.shouldAutoRetry }
+                    .invoke()
+                val (valid, broken) = items.partition { it.price >= 0 }
+                if (broken.isNotEmpty()) handleWarning("negative price", "ids=${broken.map { it.id }}")
+                _items.value = valid
+            }
+        }
+    }
+}
+```
 
 規約の本文は [`references/conventions.md`](./kmp-error-handling/references/conventions.md) にある。setup はこれに配置先の表を足して rule にする。
 
