@@ -87,7 +87,7 @@ case "$cmd" in
         *) die "add の未知の引数 '$1'" "" "--skills / --paths / --commit のみ" ;;
       esac
     done
-    [ -n "$skills" ] && [ -n "$paths" ] || die "add には --skills と --paths が必要" "どの skill に取り込み、どのパスを見るかが決まらないと差分を集められない" "例: --skills ksp-plugin-setup --paths '*.gradle.kts,gradle/,.github/'"
+    [ -n "$skills" ] && [ -n "$paths" ] || die "add には --skills と --paths が必要" "どの skill に取り込み、どのパスを見るかが決まらないと差分を集められない" "例: --skills dev-ksp-plugin --paths '*.gradle.kts,gradle/,.github/'"
     for s in ${skills//,/ }; do
       [ -d "$LW_REPO_ROOT/skills/$s" ] || warn "skills/$s が無い (新規 skill の予定なら問題ない)"
     done

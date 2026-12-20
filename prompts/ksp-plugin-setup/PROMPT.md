@@ -10,10 +10,10 @@
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/TBSten/skills.git /tmp/tbsten-skills
-git -C /tmp/tbsten-skills sparse-checkout set skills/ksp-plugin-setup
+git -C /tmp/tbsten-skills sparse-checkout set skills/dev-ksp-plugin
 ```
 
-以降に登場する `scripts/...` / `references/...` は、すべてリポジトリ内の `skills/ksp-plugin-setup/` 配下のパスを指す (ローカルでは `/tmp/tbsten-skills/skills/ksp-plugin-setup/` 配下)。
+以降に登場する `scripts/...` / `references/...` は、すべてリポジトリ内の `skills/dev-ksp-plugin/` 配下のパスを指す (ローカルでは `/tmp/tbsten-skills/skills/dev-ksp-plugin/` 配下)。
 
 ## 確認事項
 
@@ -30,7 +30,7 @@ git -C /tmp/tbsten-skills sparse-checkout set skills/ksp-plugin-setup
 ### Step 1: scaffold script の実行
 
 ```sh
-bash /tmp/tbsten-skills/skills/ksp-plugin-setup/scripts/scaffold.sh \
+bash /tmp/tbsten-skills/skills/dev-ksp-plugin/scripts/scaffold.sh \
   --dest <生成先ディレクトリ> \
   --name <project-name> \
   --package <パッケージ名> \
@@ -53,11 +53,11 @@ bash /tmp/tbsten-skills/skills/ksp-plugin-setup/scripts/scaffold.sh \
 
 配置一覧と主要ファイルを見て、以下の観点を確認する:
 
-- **runtime はアノテーション宣言のみ** (実行時ロジック 0 行、KMP 全ターゲット + `explicitApi()`)。API 設計の規約は [`references/processor-design.md`](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/ksp-plugin-setup/references/processor-design.md)
+- **runtime はアノテーション宣言のみ** (実行時ロジック 0 行、KMP 全ターゲット + `explicitApi()`)。API 設計の規約は [`references/processor-design.md`](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/dev-ksp-plugin/references/processor-design.md)
 - **ksp モジュールの層**: root 直下 3 ファイルのみ / 依存は feature → core → util の一方向 (唯一の上向きは feature → ProcessContext) / feature 間依存禁止 / `feature/`・`core/` 直下に `.kt` を置かない / 層ごとに context を絞る
-- **version catalog がすべての SSoT**。KSP のバージョンは `<kotlin>-<ksp>` 形式で Kotlin とセットで上げる。foojay resolver は root と buildLogic の両方に必要。詳細は [`references/build-and-ci.md`](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/ksp-plugin-setup/references/build-and-ci.md)
+- **version catalog がすべての SSoT**。KSP のバージョンは `<kotlin>-<ksp>` 形式で Kotlin とセットで上げる。foojay resolver は root と buildLogic の両方に必要。詳細は [`references/build-and-ci.md`](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/dev-ksp-plugin/references/build-and-ci.md)
 - **KSP × KMP workaround** (test モジュール): `kspCommonMainKotlinMetadata` の生成物を commonMain の srcDir に足す。ただし `*Test` の ksp タスクは無効化しない (kotest の per-target launcher に必要)
-- **テスト基盤**: kctfork e2e / facet 形式 Markdown golden / generator 駆動 snapshot / 診断 golden / Konsist。各ファイルの役割は [`references/testing.md`](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/ksp-plugin-setup/references/testing.md)
+- **テスト基盤**: kctfork e2e / facet 形式 Markdown golden / generator 駆動 snapshot / 診断 golden / Konsist。各ファイルの役割は [`references/testing.md`](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/dev-ksp-plugin/references/testing.md)
 - **`.claude/rules/`** は Konsist テストと対。依存方向テーブルを変えたら同じコミットで ArchTest も更新する旨を、プロジェクトの CLAUDE.md にも書いておく
 
 publish が必要な場合、GPG 鍵・secrets・Sonatype 登録まで含む完全な手順は [`kotlin-maven-central-publish` プロンプト](https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/kotlin-maven-central-publish/PROMPT.md) に委譲する。
@@ -67,7 +67,7 @@ publish が必要な場合、GPG 鍵・secrets・Sonatype 登録まで含む完�
 gradle wrapper が無ければ先に生成する (`gradle wrapper`)。その後:
 
 ```sh
-bash /tmp/tbsten-skills/skills/ksp-plugin-setup/scripts/verify.sh --project-dir <生成先> --fresh
+bash /tmp/tbsten-skills/skills/dev-ksp-plugin/scripts/verify.sh --project-dir <生成先> --fresh
 ```
 
 verify.sh は `:<name>-ksp:test` / golden 記録 / `jvmTest` / `ktlintCheck` / `apiCheck` を順に実行し、ログを `<生成先>/.local/tmp/` に保存して SUCCESS / FAILED サマリを出す。`--fresh` は scaffold 直後用で、golden 記録と `apiDump` を先に実行する。Android SDK が必要 (`ANDROID_HOME` か `local.properties` の `sdk.dir`)。

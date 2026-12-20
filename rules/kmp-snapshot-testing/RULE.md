@@ -18,8 +18,8 @@ paths:
 
 スナップショットテスト基盤がまだセットアップされていない場合
 (convention-kmp-snapshot-testing plugin や core/testing/snapshot モジュールが存在しない場合) は、
-`kmp-snapshot-testing-setup` スキルを使ってセットアップすること。
+`dev-kmp-snapshot-testing` スキルを使ってセットアップすること。
 
 ```sh
-gh skill install tbsten/skills kmp-snapshot-testing-setup
+gh skill install tbsten/skills dev-kmp-snapshot-testing
 ```

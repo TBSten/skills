@@ -7,7 +7,7 @@ group: Kotlin / Android アプリ開発
 
 [日本語](./kmp-snapshot-testing-setup.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-One-shot prompt version of the [kmp-snapshot-testing-setup skill](../skills/kmp-snapshot-testing-setup.md). It sets up snapshot testing infrastructure for Kotlin Multiplatform + Compose projects (convention plugins, Kotest PBT base classes, and snapshot-diff shell scripts) without installing the skill.
+One-shot prompt version of the [dev-kmp-snapshot-testing skill](../skills/dev-kmp-snapshot-testing.md). It sets up snapshot testing infrastructure for Kotlin Multiplatform + Compose projects (convention plugins, Kotest PBT base classes, and snapshot-diff shell scripts) without installing the skill.
 
 ## Run
 
@@ -36,13 +36,13 @@ Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/km
 
 The prompt fetches these from GitHub instead of a local skill install:
 
-- [skills/kmp-snapshot-testing-setup/scripts/install.sh](https://github.com/TBSten/skills/blob/main/skills/kmp-snapshot-testing-setup/scripts/install.sh) — the install script that places and substitutes everything below
-- [skills/kmp-snapshot-testing-setup/example/build-logic/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/build-logic) — convention plugins and the report task
-- [skills/kmp-snapshot-testing-setup/example/core-testing-snapshot/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/core-testing-snapshot) — core testing module build file template + sources (26 files)
-- [skills/kmp-snapshot-testing-setup/example/ui-core-testing/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/ui-core-testing) — Compose PBT testing module build file template + sources
-- [skills/kmp-snapshot-testing-setup/example/tools/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/example/tools) — snapshot-diff shell scripts
-- [skills/kmp-snapshot-testing-setup/references/](https://github.com/TBSten/skills/tree/main/skills/kmp-snapshot-testing-setup/references) — architecture documentation
+- [skills/dev-kmp-snapshot-testing/scripts/install.sh](https://github.com/TBSten/skills/blob/main/skills/dev-kmp-snapshot-testing/scripts/install.sh) — the install script that places and substitutes everything below
+- [skills/dev-kmp-snapshot-testing/example/build-logic/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/build-logic) — convention plugins and the report task
+- [skills/dev-kmp-snapshot-testing/example/core-testing-snapshot/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/core-testing-snapshot) — core testing module build file template + sources (26 files)
+- [skills/dev-kmp-snapshot-testing/example/ui-core-testing/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/ui-core-testing) — Compose PBT testing module build file template + sources
+- [skills/dev-kmp-snapshot-testing/example/tools/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/tools) — snapshot-diff shell scripts
+- [skills/dev-kmp-snapshot-testing/references/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/references) — architecture documentation
 
 ## Related
 
-- Skill version: [skills/kmp-snapshot-testing-setup](../skills/kmp-snapshot-testing-setup.md) — install with `gh skill install tbsten/skills kmp-snapshot-testing-setup`
+- Skill version: [skills/dev-kmp-snapshot-testing](../skills/dev-kmp-snapshot-testing.md) — install with `gh skill install tbsten/skills dev-kmp-snapshot-testing`

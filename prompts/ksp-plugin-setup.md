@@ -7,7 +7,7 @@ group: Kotlin ライブラリ/ツール開発
 
 [日本語](./ksp-plugin-setup.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-One-shot prompt version of the [ksp-plugin-setup skill](../skills/ksp-plugin-setup.md). Scaffolds a
+One-shot prompt version of the [dev-ksp-plugin skill](../skills/dev-ksp-plugin.md). Scaffolds a
 KSP plugin (Symbol Processor) project in the layout [cream.kt](https://github.com/TBSten/cream)
 arrived at — a runtime / ksp / test module split, a four-layer processor, a golden-file test harness,
 and architecture rules installed into the generated project — without installing any skill.
@@ -39,12 +39,12 @@ Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/ks
 
 The prompt sparse-clones these from GitHub instead of a local skill install:
 
-- [skills/ksp-plugin-setup/scripts/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/scripts) — `scaffold.sh` (copy / substitute / rename, the spec's single source of truth) and `verify.sh` (build checks)
-- [skills/ksp-plugin-setup/example/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/example) — build files, processor skeleton, test infrastructure, CI workflows
-- [skills/ksp-plugin-setup/references/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/references) — build & CI details, processor design decisions, test infrastructure guide
-- [skills/ksp-plugin-setup/assets/rules/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/assets/rules) — the `.claude/rules/*.md` templates
+- [skills/dev-ksp-plugin/scripts/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/scripts) — `scaffold.sh` (copy / substitute / rename, the spec's single source of truth) and `verify.sh` (build checks)
+- [skills/dev-ksp-plugin/example/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/example) — build files, processor skeleton, test infrastructure, CI workflows
+- [skills/dev-ksp-plugin/references/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/references) — build & CI details, processor design decisions, test infrastructure guide
+- [skills/dev-ksp-plugin/assets/rules/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/assets/rules) — the `.claude/rules/*.md` templates
 
 ## Related
 
-- Skill version: [skills/ksp-plugin-setup](../skills/ksp-plugin-setup.md) — install with `gh skill install tbsten/skills ksp-plugin-setup`
+- Skill version: [skills/dev-ksp-plugin](../skills/dev-ksp-plugin.md) — install with `gh skill install tbsten/skills dev-ksp-plugin`
 - [kotlin-maven-central-publish](./kotlin-maven-central-publish.md) — the full Maven Central setup this prompt delegates to
