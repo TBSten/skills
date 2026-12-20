@@ -254,6 +254,19 @@ gh skill install tbsten/skills kmp-snapshot-testing-setup
 </tr>
 <tr>
 <td></td>
+<td><a href="./skills/kmp-error-handling.md">kmp-error-handling</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills kmp-error-handling
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>Finds abnormal cases and adds handling, sets up base code and rule (KMP/Android)</td>
+</tr>
+<tr>
+<td></td>
 <td><a href="./skills/kotlin-style.md">kotlin-style</a></td>
 <td>
 
@@ -459,20 +472,6 @@ curl -fsSL https://rules.tbsten.me/i | \
 </td>
 <td>🧪 Experimental</td>
 <td>Snapshot PBT testing rule for Kotlin Multiplatform projects</td>
-</tr>
-<tr>
-<td></td>
-<td><a href="./rules/kmp-error-handling.md">kmp-error-handling</a></td>
-<td>
-
-```sh
-curl -fsSL https://rules.tbsten.me/i | \
-  bash -s -- kmp-error-handling
-```
-
-</td>
-<td>🧪 Experimental</td>
-<td>Error handling and warning management for KMP + Compose projects</td>
 </tr>
 <tr>
 <td></td>
@@ -699,6 +698,19 @@ gh skill install tbsten/skills github-get-attachment-url
 </td>
 <td>❌ Archived</td>
 <td>Upload local files to GitHub (superseded by GitHub CLI v2.99.0's <code>--attach</code> flag)</td>
+</tr>
+<tr>
+<td><a href="./rules/kmp-error-handling.md">kmp-error-handling</a></td>
+<td>
+
+```sh
+curl -fsSL https://rules.tbsten.me/i | \
+  bash -s -- kmp-error-handling
+```
+
+</td>
+<td>❌ Archived</td>
+<td>KMP + Compose error handling conventions (moved to the kmp-error-handling skill)</td>
 </tr>
 </table>
 

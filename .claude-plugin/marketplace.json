@@ -48,6 +48,7 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
+        "./skills/kmp-error-handling",
         "./skills/kmp-snapshot-testing-setup",
         "./skills/kotlin-cartesian-product",
         "./skills/kotlin-style",

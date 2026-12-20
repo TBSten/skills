@@ -1,0 +1,7 @@
+fixtures/Violations.kt:4 error suspend-run-catching
+fixtures/Violations.kt:7 error suspend-run-catching
+fixtures/Violations.kt:10 error swallow-cancellation
+fixtures/Violations.kt:32 error suspend-run-catching
+fixtures/Violations.kt:34 check suspend-run-catching
+fixtures/Violations.kt:39 error empty-catch
+fixtures/Violations.kt:55 error swallow-cancellation
