@@ -96,14 +96,14 @@ metadata:
   dev-kotlin-android-app-requires: kmp compose
 ```
 
-- `scripts/marketplace/generate.sh` を回すと、部品の一覧 (`skills/dev-kotlin-android-app/assets/catalog.json`) も作り直す
-- 値の書き忘れと、一覧から消えた ID の記録漏れ (改名は `assets/base.json` の `renames`、外すなら `removed`) は、CI が弾く
+- [`scripts/marketplace/generate.sh`](../scripts/marketplace/generate.sh) を回すと、部品の一覧 ([`skills/dev-kotlin-android-app/assets/catalog.json`](../skills/dev-kotlin-android-app/assets/catalog.json)) も作り直す
+- 値の書き忘れと、一覧から消えた ID の記録漏れ (改名は [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) の `renames`、外すなら `removed`) は、CI が弾く
 
 ## 前提条件・既知の制約
 
 - GitHub CLI 2.90 以降 (`gh skill`)。skill は TBSten/skills の main から入る
 - 新規プロジェクトの雛形は、ユーザーが公式の KMP wizard で作る (wizard には script から呼べる API が無い)
 - plugin (`/plugin install tbsten-kotlin-android-app@tbsten-skills`) で入れた skill は、更新の確認の対象外である。plugin の更新で最新になる
-- 検証状況: `scripts/dev-kotlin-android-app/check/run.sh --online` で次を確かめた (CI は `.github/workflows/dev-kotlin-android-app-check.yml`)。各 skill の setup への引き継ぎは、まだ実際のプロジェクトで通していない
+- 検証状況: `scripts/dev-kotlin-android-app/check/run.sh --online` で次を確かめた (CI は [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml))。各 skill の setup への引き継ぎは、まだ実際のプロジェクトで通していない
   - platform の検出・記録・勧め
   - gh skill で実際に skill と rule を入れ、verify が更新を見つけ、update で消えること
