@@ -461,6 +461,14 @@
       "summary": "アプリの debug ビルドに「フィードバックモード」（画面の部品を選んでコメントすると、画面・状態・ログ・スクリーンショット付きの記録が 置き場に溜まる）を入れ（setup）、溜まった記録を Claude Code が実装・調査・設計に…"
     },
     {
+      "id": "kotlin-domain-model",
+      "kind": "skill",
+      "default": "recommended",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin (JVM / Android / Multiplatform) の domain model を :domain:model モジュールに集めて整理する。"
+    },
+    {
       "id": "kmp-layered-architecture",
       "kind": "rule",
       "default": "recommended",
