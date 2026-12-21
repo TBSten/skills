@@ -91,6 +91,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `dedicated-exception` | ライブラリの例外は専用クラスにし、message を引数にしない | レビュー (ライブラリ) |
 | `runcatching-rethrow-fatal` | `runCatching` は致命的な例外を投げ直す | レビュー |
 | `no-crashing-collection-api` | `first()` などクラッシュしうる API を避け、`find { }?.let { }` を使う | script |
+| `invoke-on-completion-callbacks` | `invokeOnCompletion { }` の中で成功・失敗を分岐せず、`onSuccess` / `onCancel` / `onFailure` を名前付き引数で渡す | script |
 
 ### 関数と API の形
 
