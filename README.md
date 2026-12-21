@@ -189,6 +189,19 @@ gh skill install tbsten/skills pm
 </tr>
 <tr>
 <td>🟢 Kotlin / Android App Development</td>
+<td><a href="./skills/dev-kotlin-android-app.md">dev-kotlin-android-app</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills dev-kotlin-android-app
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>Start a KMP project with an Android app, install needed skills, keep it current</td>
+</tr>
+<tr>
+<td></td>
 <td><a href="./skills/kotlin-tuple.md">kotlin-tuple</a></td>
 <td>
 

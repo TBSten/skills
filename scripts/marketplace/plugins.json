@@ -22,7 +22,7 @@
       "renamedFrom": ["kotlin-android-app"],
       "displayName": "TBSten Kotlin / Android App Development",
       "category": "development",
-      "description": "Kotlin / Compose Multiplatform app patterns (Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing)."
+      "description": "Start and keep up Kotlin / Compose Multiplatform apps with Android, plus app patterns (style, error handling, Tuple, SimpleLoader, Navigation 3 tabs, snapshot testing)."
     },
     {
       "group": "Kotlin ライブラリ/ツール開発",

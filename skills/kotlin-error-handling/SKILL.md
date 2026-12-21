@@ -12,6 +12,7 @@ description: >
 metadata:
   status: Experimental
   group: Kotlin / Android アプリ開発
+  dev-kotlin-android-app: always
 ---
 
 # kotlin-error-handling

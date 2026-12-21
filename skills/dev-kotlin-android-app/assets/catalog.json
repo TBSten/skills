@@ -1,0 +1,106 @@
+{
+  "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter から作る",
+  "entries": [
+    {
+      "id": "dev-kmp-snapshot-testing",
+      "kind": "skill",
+      "default": "always",
+      "requires": {
+        "kmp": true,
+        "compose": true
+      },
+      "renamedFrom": [
+        "kmp-snapshot-testing-setup"
+      ],
+      "summary": "Sets up snapshot testing infrastructure for Kotlin Multiplatform + Compose projects."
+    },
+    {
+      "id": "kotlin-error-handling",
+      "kind": "skill",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin (Multiplatform / Android / JVM) のエラーハンドリング・ワーニング検知をまとめて扱う。"
+    },
+    {
+      "id": "kotlin-style",
+      "kind": "skill",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "てべすてん流の Kotlin スタイル (as と !! を使わない、標準の require / check / error を使わない、 sealed の when に else を書かない、名前付き引数を基本にする、sealed より…"
+    },
+    {
+      "id": "kmp-snapshot-testing",
+      "kind": "rule",
+      "default": "always",
+      "requires": {
+        "kmp": true
+      },
+      "renamedFrom": [],
+      "summary": "A Claude Code rule for snapshot property-based testing (PBT) in Kotlin Multiplatform projects using Kotest and Turbine."
+    },
+    {
+      "id": "feedback-mode",
+      "kind": "skill",
+      "default": "recommended",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "アプリの debug ビルドに「フィードバックモード」（画面の部品を選んでコメントすると、画面・状態・ログ・スクリーンショット付きの記録が 置き場に溜まる）を入れ（setup）、溜まった記録を Claude Code が実装・調査・設計に…"
+    },
+    {
+      "id": "kmp-layered-architecture",
+      "kind": "rule",
+      "default": "recommended",
+      "requires": {
+        "kmp": true
+      },
+      "renamedFrom": [],
+      "summary": "A Claude Code rule that enforces a 4-layer architecture (App / UI / Domain / Data) for Kotlin Multiplatform + Compose p…"
+    },
+    {
+      "id": "kotlin-cartesian-product",
+      "kind": "skill",
+      "default": "on-demand",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Sets up type-safe cartesianProduct(...) functions for Kotlin / Kotlin Multiplatform modules by installing a Gradle scri…"
+    },
+    {
+      "id": "kotlin-tuple",
+      "kind": "skill",
+      "default": "on-demand",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Generates type-safe Tuple utilities for Kotlin and Kotlin Multiplatform projects."
+    },
+    {
+      "id": "navigation3-main-tab",
+      "kind": "skill",
+      "default": "on-demand",
+      "requires": {
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "Navigation 3 の SceneStrategy を活用した下タブ (BottomNavigation) 管理パターンを実装するスキル。"
+    },
+    {
+      "id": "pr-fix-loop",
+      "kind": "skill",
+      "default": "on-demand",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Manage multiple GitHub Pull Requests in parallel."
+    },
+    {
+      "id": "simple-loader",
+      "kind": "skill",
+      "default": "on-demand",
+      "requires": {
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "Generates a SimpleLoader state machine for async data loading in Kotlin/Compose Multiplatform projects."
+    }
+  ]
+}

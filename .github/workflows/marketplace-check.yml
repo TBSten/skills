@@ -6,15 +6,19 @@ on:
   pull_request:
     paths:
       - "skills/**"
+      - "rules/*.md"
       - ".claude-plugin/**"
       - "scripts/marketplace/**"
+      - "scripts/dev-kotlin-android-app/generate.py"
       - ".github/workflows/marketplace-check.yml"
   push:
     branches: [main]
     paths:
       - "skills/**"
+      - "rules/*.md"
       - ".claude-plugin/**"
       - "scripts/marketplace/**"
+      - "scripts/dev-kotlin-android-app/generate.py"
       - ".github/workflows/marketplace-check.yml"
 
 permissions:

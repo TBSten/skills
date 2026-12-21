@@ -12,6 +12,8 @@ description: >
 metadata:
   status: Experimental
   group: Kotlin / Android アプリ開発
+  dev-kotlin-android-app: on-demand
+  dev-kotlin-android-app-requires: compose
 ---
 
 # navigation3-main-tab

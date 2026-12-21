@@ -1,0 +1,35 @@
+name: dev-kotlin-android-app-check
+
+# dev-kotlin-android-app skill の script を確かめる。
+# 部品一覧 (assets/catalog.json) が各 skill / rule の frontmatter と一致するか、追加漏れ・改名漏れを generate.py が弾くか、
+# dev_app.py の判定 (platform の検出・勧め・記録) と、gh skill で実際に TBSten/skills から入れて verify / update できるかを見る。
+on:
+  pull_request:
+    paths:
+      - "skills/dev-kotlin-android-app/**"
+      - "scripts/dev-kotlin-android-app/**"
+      - ".github/workflows/dev-kotlin-android-app-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/dev-kotlin-android-app/**"
+      - "scripts/dev-kotlin-android-app/**"
+      - ".github/workflows/dev-kotlin-android-app-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: gh のバージョン (gh skill は 2.90 以降)
+        run: gh --version
+
+      - name: catalog・generate.py・dev_app.py と、gh skill での install / verify / update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/dev-kotlin-android-app/check/run.sh --online

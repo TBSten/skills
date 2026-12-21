@@ -15,6 +15,7 @@ description: >-
 metadata:
   status: Experimental
   group: テスト・検証
+  dev-kotlin-android-app: recommended
 ---
 
 # feedback-mode
