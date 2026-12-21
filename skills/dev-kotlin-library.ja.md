@@ -9,7 +9,7 @@
 ローカルでビルド・テスト・publish が通ることまで確認する。
 
 テンプレートのコピー、ターゲット別ブロックの取捨、プレースホルダーの置換、rename、置換漏れの検証といった
-機械的な作業は [`scripts/scaffold.sh`](./kotlin-library-bootup/scripts/scaffold.sh) が決定的に行う。[`scripts/verify.sh`](./kotlin-library-bootup/scripts/verify.sh) は Gradle wrapper を用意し、
+機械的な作業は [`scripts/scaffold.sh`](./dev-kotlin-library/scripts/scaffold.sh) が決定的に行う。[`scripts/verify.sh`](./dev-kotlin-library/scripts/verify.sh) は Gradle wrapper を用意し、
 ビルド確認を実行してログを `.local/tmp/` に保存する。エージェントは入力値の確認、script の実行、結果のレビューだけを担う。
 
 ## クイックスタート
@@ -80,7 +80,7 @@ Maven Central の Secrets、IntelliJ plugin は下記の専用 skill に任せ�
 ### すべての選択に出典がある
 
 生成物の各手法は実運用しているライブラリから持ってきたもので、どこから来たか・なぜあるかを
-[`references/techniques.md`](./kotlin-library-bootup/references/techniques.md) に記録している。
+[`references/techniques.md`](./dev-kotlin-library/references/techniques.md) に記録している。
 
 ### KMP での Kotlin の床
 

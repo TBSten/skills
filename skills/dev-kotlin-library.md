@@ -10,7 +10,7 @@ and verifies that it builds, tests and publishes locally.
 
 The mechanical work — copying the templates, choosing target-specific blocks, substituting every
 placeholder, renaming files and checking that nothing was left unreplaced — is done
-deterministically by [`scripts/scaffold.sh`](./kotlin-library-bootup/scripts/scaffold.sh). [`scripts/verify.sh`](./kotlin-library-bootup/scripts/verify.sh) bootstraps the Gradle wrapper and
+deterministically by [`scripts/scaffold.sh`](./dev-kotlin-library/scripts/scaffold.sh). [`scripts/verify.sh`](./dev-kotlin-library/scripts/verify.sh) bootstraps the Gradle wrapper and
 runs the build checks with logs saved under `.local/tmp/`. The agent only confirms the inputs, runs
 the scripts and reviews the result.
 
@@ -83,7 +83,7 @@ listed below, which can be used on top of a project generated here.
 ### Every choice has a source
 
 Each technique in the generated project is taken from a library that runs it in production, and
-[`references/techniques.md`](./kotlin-library-bootup/references/techniques.md) records where it came from and why it is there.
+[`references/techniques.md`](./dev-kotlin-library/references/techniques.md) records where it came from and why it is there.
 
 ### The Kotlin floor on KMP
 
