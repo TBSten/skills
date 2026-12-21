@@ -1,5 +1,5 @@
 {
-  "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter から作る",
+  "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter と libraries.json から作る",
   "entries": [
     {
       "id": "dev-kmp-snapshot-testing",
@@ -41,6 +41,418 @@
       "summary": "A Claude Code rule for snapshot property-based testing (PBT) in Kotlin Multiplatform projects using Kotest and Turbine."
     },
     {
+      "id": "androidx-lifecycle",
+      "kind": "library",
+      "default": "always",
+      "requires": {
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "ViewModel と lifecycle のマルチプラットフォーム版 (JetBrains)。Compose から viewModel() と collectAsStateWithLifecycle を使えるようにする。",
+      "docs": "https://kotlinlang.org/docs/multiplatform/compose-viewmodel.html",
+      "versions": {
+        "androidx-lifecycle": {
+          "latestOf": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "androidx-lifecycle-viewmodel-compose",
+          "module": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose",
+          "version": "androidx-lifecycle"
+        },
+        {
+          "alias": "androidx-lifecycle-runtime-compose",
+          "module": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose",
+          "version": "androidx-lifecycle"
+        }
+      ]
+    },
+    {
+      "id": "coil",
+      "kind": "library",
+      "default": "always",
+      "requires": {
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "Compose 向けの画像読み込み (Coil 3)。ネットワークの取得には入れた Ktor を使う。",
+      "with": [
+        "ktor-client"
+      ],
+      "docs": "https://coil-kt.github.io/coil/compose/",
+      "versions": {
+        "coil": {
+          "latestOf": "io.coil-kt.coil3:coil-compose"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "coil-compose",
+          "module": "io.coil-kt.coil3:coil-compose",
+          "version": "coil"
+        },
+        {
+          "alias": "coil-network-ktor3",
+          "module": "io.coil-kt.coil3:coil-network-ktor3",
+          "version": "coil"
+        }
+      ]
+    },
+    {
+      "id": "datastore",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Jetpack DataStore (Preferences) のマルチプラットフォーム版。設定などの小さな値を保存する。",
+      "docs": "https://developer.android.com/kotlin/multiplatform/datastore",
+      "versions": {
+        "datastore": {
+          "latestOf": "androidx.datastore:datastore-preferences",
+          "repo": "google"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "androidx-datastore-preferences",
+          "module": "androidx.datastore:datastore-preferences",
+          "version": "datastore"
+        }
+      ],
+      "notes": [
+        "DataStore のファイルの置き場所は platform ごとに決める (docs の createDataStore(producePath) の例に沿って、各 platform の source set に置き場所を返す関数を作る)"
+      ]
+    },
+    {
+      "id": "detekt",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin の静的解析 (detekt 2 系)。Compose を使っていれば Compose の規約 (compose-rules) も入れる。",
+      "docs": "https://detekt.dev/",
+      "versions": {
+        "detekt": {
+          "latestOf": "dev.detekt:dev.detekt.gradle.plugin",
+          "prerelease": true
+        },
+        "compose-rules": {
+          "latestOf": "io.nlopez.compose.rules:detekt"
+        }
+      },
+      "plugins": [
+        {
+          "alias": "detekt",
+          "id": "dev.detekt",
+          "version": "detekt"
+        }
+      ],
+      "artifacts": [
+        {
+          "alias": "compose-rules-detekt",
+          "module": "io.nlopez.compose.rules:detekt",
+          "version": "compose-rules",
+          "configuration": "detektPlugins",
+          "requires": [
+            "compose"
+          ]
+        }
+      ],
+      "moduleAppend": [
+        "detekt {",
+        "    buildUponDefaultConfig = true",
+        "    config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))",
+        "}",
+        "",
+        "// KMP では detekt タスク自体は NO-SOURCE になるので、source set ごとのタスクをまとめて回す",
+        "tasks.named(\"detekt\") {",
+        "    dependsOn(tasks.withType<dev.detekt.gradle.Detekt>().matching { it.name != \"detekt\" && it.name.endsWith(\"SourceSet\") })",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "config/detekt/detekt.yml",
+          "content": [
+            "# detekt の既定の設定 (buildUponDefaultConfig) から変えるところだけを書く",
+            "naming:",
+            "  FunctionNaming:",
+            "    # Composable 関数は PascalCase",
+            "    ignoreAnnotated:",
+            "      - Composable",
+            "  TopLevelPropertyNaming:",
+            "    # const val は PascalCase (kotlin-style)",
+            "    constantPattern: '[A-Z][A-Za-z0-9]*'"
+          ]
+        }
+      ],
+      "notes": [
+        "detekt 2 系はまだ alpha なので、最新の alpha を入れている。./gradlew detekt を回し、出た指摘はユーザーと直すか baseline (detektBaseline) にするかを決める",
+        "ほかの module にも入れるときは、その module に --module を付けて install をやり直す"
+      ]
+    },
+    {
+      "id": "kermit",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Touchlab のマルチプラットフォームのロガー。各 platform の標準のログ (Logcat・OSLog・console) に出す。",
+      "docs": "https://kermit.touchlab.co/",
+      "versions": {
+        "kermit": {
+          "latestOf": "co.touchlab:kermit"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "kermit",
+          "module": "co.touchlab:kermit",
+          "version": "kermit"
+        }
+      ]
+    },
+    {
+      "id": "kotlinx-coroutines",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin 公式のコルーチン。テスト用の kotlinx-coroutines-test と、desktop の Dispatchers.Main (Swing) まで入れる。",
+      "docs": "https://github.com/Kotlin/kotlinx.coroutines",
+      "versions": {
+        "kotlinx-coroutines": {
+          "latestOf": "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "kotlinx-coroutines-core",
+          "module": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+          "version": "kotlinx-coroutines"
+        },
+        {
+          "alias": "kotlinx-coroutines-swing",
+          "module": "org.jetbrains.kotlinx:kotlinx-coroutines-swing",
+          "version": "kotlinx-coroutines",
+          "sourceSet": "jvmMain"
+        },
+        {
+          "alias": "kotlinx-coroutines-test",
+          "module": "org.jetbrains.kotlinx:kotlinx-coroutines-test",
+          "version": "kotlinx-coroutines",
+          "sourceSet": "commonTest"
+        }
+      ]
+    },
+    {
+      "id": "kotlinx-datetime",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "日付・時刻 (LocalDate・LocalDateTime・TimeZone) を扱う Kotlin 公式のマルチプラットフォームライブラリ。",
+      "docs": "https://github.com/Kotlin/kotlinx-datetime",
+      "versions": {
+        "kotlinx-datetime": {
+          "latestOf": "org.jetbrains.kotlinx:kotlinx-datetime"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "kotlinx-datetime",
+          "module": "org.jetbrains.kotlinx:kotlinx-datetime",
+          "version": "kotlinx-datetime"
+        }
+      ],
+      "androidDesugaringBelowApi": 26,
+      "notes": [
+        "Instant と Clock は kotlin.time のものを使う (kotlinx-datetime 0.7.0 で kotlinx.datetime から移った)"
+      ]
+    },
+    {
+      "id": "kotlinx-serialization",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin 公式のシリアライズ (JSON など)。@Serializable を付けたクラスを compiler plugin が変換できるようにする。",
+      "docs": "https://github.com/Kotlin/kotlinx.serialization",
+      "versions": {
+        "kotlin": {
+          "existing": true
+        },
+        "kotlinx-serialization": {
+          "latestOf": "org.jetbrains.kotlinx:kotlinx-serialization-json"
+        }
+      },
+      "plugins": [
+        {
+          "alias": "kotlin-serialization",
+          "id": "org.jetbrains.kotlin.plugin.serialization",
+          "version": "kotlin"
+        }
+      ],
+      "artifacts": [
+        {
+          "alias": "kotlinx-serialization-json",
+          "module": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+          "version": "kotlinx-serialization"
+        }
+      ]
+    },
+    {
+      "id": "ktor-client",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "マルチプラットフォームの HTTP クライアント。platform ごとのエンジンと、JSON の content negotiation まで入れる。",
+      "with": [
+        "kotlinx-serialization"
+      ],
+      "docs": "https://ktor.io/docs/client-create-multiplatform-application.html",
+      "versions": {
+        "ktor": {
+          "latestOf": "io.ktor:ktor-client-core"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "ktor-client-core",
+          "module": "io.ktor:ktor-client-core",
+          "version": "ktor"
+        },
+        {
+          "alias": "ktor-client-content-negotiation",
+          "module": "io.ktor:ktor-client-content-negotiation",
+          "version": "ktor"
+        },
+        {
+          "alias": "ktor-serialization-kotlinx-json",
+          "module": "io.ktor:ktor-serialization-kotlinx-json",
+          "version": "ktor"
+        },
+        {
+          "alias": "ktor-client-okhttp",
+          "module": "io.ktor:ktor-client-okhttp",
+          "version": "ktor",
+          "sourceSet": "androidMain"
+        },
+        {
+          "alias": "ktor-client-okhttp",
+          "module": "io.ktor:ktor-client-okhttp",
+          "version": "ktor",
+          "sourceSet": "jvmMain"
+        },
+        {
+          "alias": "ktor-client-darwin",
+          "module": "io.ktor:ktor-client-darwin",
+          "version": "ktor",
+          "sourceSet": "iosMain"
+        },
+        {
+          "alias": "ktor-client-js",
+          "module": "io.ktor:ktor-client-js",
+          "version": "ktor",
+          "sourceSet": "wasmJsMain"
+        },
+        {
+          "alias": "ktor-client-mock",
+          "module": "io.ktor:ktor-client-mock",
+          "version": "ktor",
+          "sourceSet": "commonTest"
+        }
+      ]
+    },
+    {
+      "id": "metro",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "compiler plugin で動く DI (Metro)。@DependencyGraph と @Inject で依存のグラフをコンパイル時に作る。",
+      "docs": "https://zacsweers.github.io/metro/",
+      "versions": {
+        "metro": {
+          "latestOf": "dev.zacsweers.metro:dev.zacsweers.metro.gradle.plugin"
+        }
+      },
+      "plugins": [
+        {
+          "alias": "metro",
+          "id": "dev.zacsweers.metro",
+          "version": "metro"
+        }
+      ],
+      "notes": [
+        "Metro は compiler plugin なので、対応する Kotlin の版が決まっている。build が Kotlin の版の不一致で落ちたら、Metro の docs の対応表で Kotlin か Metro の版を合わせる"
+      ]
+    },
+    {
+      "id": "navigation3",
+      "kind": "library",
+      "default": "always",
+      "requires": {
+        "kmp": true,
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "Navigation 3 のマルチプラットフォーム版 (JetBrains)。back stack を自分の状態として持つ画面遷移。画面ごとの ViewModel を back stack に合わせて破棄する lifecycle-viewmodel-navigation3 も入れる。",
+      "with": [
+        "androidx-lifecycle"
+      ],
+      "docs": "https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html",
+      "versions": {
+        "navigation3": {
+          "latestOf": "org.jetbrains.androidx.navigation3:navigation3-ui"
+        },
+        "androidx-lifecycle": {
+          "latestOf": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "navigation3-ui",
+          "module": "org.jetbrains.androidx.navigation3:navigation3-ui",
+          "version": "navigation3"
+        },
+        {
+          "alias": "androidx-lifecycle-viewmodel-navigation3",
+          "module": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3",
+          "version": "androidx-lifecycle"
+        }
+      ],
+      "notes": [
+        "メインタブの組み方は navigation3-main-tab skill が持つ"
+      ]
+    },
+    {
+      "id": "turbine",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Flow のテストの道具 (Turbine)。Flow から流れる値を 1 つずつ取り出して確かめる。",
+      "with": [
+        "kotlinx-coroutines"
+      ],
+      "docs": "https://github.com/cashapp/turbine",
+      "versions": {
+        "turbine": {
+          "latestOf": "app.cash.turbine:turbine"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "turbine",
+          "module": "app.cash.turbine:turbine",
+          "version": "turbine",
+          "sourceSet": "commonTest"
+        }
+      ]
+    },
+    {
       "id": "feedback-mode",
       "kind": "skill",
       "default": "recommended",
@@ -57,6 +469,83 @@
       },
       "renamedFrom": [],
       "summary": "A Claude Code rule that enforces a 4-layer architecture (App / UI / Domain / Data) for Kotlin Multiplatform + Compose p…"
+    },
+    {
+      "id": "arrow",
+      "kind": "library",
+      "default": "recommended",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin の関数型の道具 (Arrow)。エラーハンドリング (Either・Raise)、コルーチン (parZip などの arrow-fx-coroutines)、Optics を入れる。",
+      "docs": "https://arrow-kt.io/",
+      "versions": {
+        "arrow": {
+          "latestOf": "io.arrow-kt:arrow-core"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "arrow-core",
+          "module": "io.arrow-kt:arrow-core",
+          "version": "arrow"
+        },
+        {
+          "alias": "arrow-fx-coroutines",
+          "module": "io.arrow-kt:arrow-fx-coroutines",
+          "version": "arrow"
+        },
+        {
+          "alias": "arrow-optics",
+          "module": "io.arrow-kt:arrow-optics",
+          "version": "arrow"
+        }
+      ],
+      "notes": [
+        "@optics で Lens などを自動で作るには KSP (arrow-optics-ksp-plugin) も要る。KMP では入れ方がプロジェクトの構成で変わるので、使う場面が来たら Arrow の docs に沿って足す",
+        "エラーハンドリングの流儀は kotlin-error-handling skill (AppError を投げる) が正。Arrow の Either / Raise をどこで使うかはプロジェクトごとに決める"
+      ]
+    },
+    {
+      "id": "kotlinx-collections-immutable",
+      "kind": "library",
+      "default": "recommended",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin 公式の不変コレクション (ImmutableList など)。Compose に安定な型としてリストを渡せる。",
+      "docs": "https://github.com/Kotlin/kotlinx.collections.immutable",
+      "versions": {
+        "kotlinx-collections-immutable": {
+          "latestOf": "org.jetbrains.kotlinx:kotlinx-collections-immutable"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "kotlinx-collections-immutable",
+          "module": "org.jetbrains.kotlinx:kotlinx-collections-immutable",
+          "version": "kotlinx-collections-immutable"
+        }
+      ]
+    },
+    {
+      "id": "uri-kmp",
+      "kind": "library",
+      "default": "recommended",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Android の android.net.Uri と同じ使い方ができる、マルチプラットフォームの URI (eygraber/uri-kmp)。",
+      "docs": "https://github.com/eygraber/uri-kmp",
+      "versions": {
+        "uri-kmp": {
+          "latestOf": "com.eygraber:uri-kmp"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "uri-kmp",
+          "module": "com.eygraber:uri-kmp",
+          "version": "uri-kmp"
+        }
+      ]
     },
     {
       "id": "kotlin-cartesian-product",
@@ -101,6 +590,97 @@
       },
       "renamedFrom": [],
       "summary": "Generates a SimpleLoader state machine for async data loading in Kotlin/Compose Multiplatform projects."
+    },
+    {
+      "id": "composables-ui",
+      "kind": "library",
+      "default": "on-demand",
+      "requires": {
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "Compose Unstyled の上に作られた、見た目付きの部品集 (Composables UI)。",
+      "docs": "https://composables.com/ui",
+      "versions": {
+        "composables-ui": {
+          "latestOf": "com.composables:ui"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "composables-ui",
+          "module": "com.composables:ui",
+          "version": "composables-ui"
+        }
+      ]
+    },
+    {
+      "id": "compose-unstyled",
+      "kind": "library",
+      "default": "on-demand",
+      "requires": {
+        "compose": true
+      },
+      "renamedFrom": [],
+      "summary": "見た目を持たない Compose の部品集 (Compose Unstyled)。自前のデザインシステムの土台にする。",
+      "docs": "https://composeunstyled.com",
+      "versions": {
+        "compose-unstyled": {
+          "latestOf": "com.composables:composeunstyled"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "compose-unstyled",
+          "module": "com.composables:composeunstyled",
+          "version": "compose-unstyled"
+        }
+      ]
+    },
+    {
+      "id": "mokkery",
+      "kind": "library",
+      "default": "on-demand",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin Multiplatform で使えるモックの道具 (Mokkery)。compiler plugin で interface などのモックを作る。",
+      "docs": "https://mokkery.dev/",
+      "versions": {
+        "mokkery": {
+          "latestOf": "dev.mokkery:dev.mokkery.gradle.plugin"
+        }
+      },
+      "plugins": [
+        {
+          "alias": "mokkery",
+          "id": "dev.mokkery",
+          "version": "mokkery"
+        }
+      ],
+      "notes": [
+        "Mokkery は compiler plugin なので、対応する Kotlin の版が決まっている。build が Kotlin の版の不一致で落ちたら、Mokkery の docs の対応表で版を合わせる"
+      ]
+    },
+    {
+      "id": "okio",
+      "kind": "library",
+      "default": "on-demand",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "マルチプラットフォームのファイル・バイト列の入出力 (Okio)。",
+      "docs": "https://square.github.io/okio/",
+      "versions": {
+        "okio": {
+          "latestOf": "com.squareup.okio:okio"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "okio",
+          "module": "com.squareup.okio:okio",
+          "version": "okio"
+        }
+      ]
     }
   ]
 }

@@ -8,10 +8,13 @@ usage:
       プロジェクトの状態 (KMP か・Compose か・platform・入っている skill / rule・記録) を JSON で出す
   dev_app.py plan      [--project DIR] [--platforms android,desktop,web]
       platform の勧めと、入れる部品の案 (default: always / recommended / on-demand) を JSON で出す
-  dev_app.py install   [--project DIR] ID...
+  dev_app.py install   [--project DIR] [--module :composeApp] ID...
       skill を gh skill install で、rule を rules/install.sh で入れ、記録に selected として残す (入っていれば飛ばす)
+      library は最新の安定版を gradle/libs.versions.toml に書き、module の plugins と source set ごとの dependencies
+      (KMP でなければ dependencies) に足す。with に書いた library も先に入れる。候補の module が 2 つ以上なら --module で選ぶ
   dev_app.py update    [--project DIR] ID...
       入っている skill を gh skill update で、rule を入れ直して最新にする。self はこの skill 自身 (catalog を含む)
+      library の版は上げない (Renovate / Dependabot など依存の更新の仕組みに任せる)
   dev_app.py decline   [--project DIR] ID...
       勧められても入れないと決めた部品を記録する (verify で再び勧めない)
   dev_app.py platforms [--project DIR] android,desktop,web
@@ -41,6 +44,15 @@ CATALOG_PATH = SKILL_DIR / "assets" / "catalog.json"
 SELF_NAME = "dev-kotlin-android-app"
 STATE_REL = Path(".claude") / f"{SELF_NAME}.json"
 RAW_BASE = "https://raw.githubusercontent.com/{repo}/{ref}"
+# 版を調べる先。central は Maven Central と、その Google のミラー (Maven Central が 429 を返す環境がある)
+MAVEN_METADATA = {
+    "central": [
+        "https://repo1.maven.org/maven2/{path}/maven-metadata.xml",
+        "https://maven-central.storage-download.googleapis.com/maven2/{path}/maven-metadata.xml",
+    ],
+    "google": ["https://dl.google.com/android/maven2/{path}/maven-metadata.xml"],
+}
+TOML_REL = Path("gradle") / "libs.versions.toml"
 
 PLATFORM_PATTERNS = {
     "android": [
@@ -90,6 +102,8 @@ def next_step(entry: dict) -> dict:
     """入れた・更新した部品の次の一手。中身は各 skill が持つので、ここでは何を呼ぶかだけを返す。"""
     if entry["kind"] == "rule":
         return {"id": entry["id"], "do": "なし (rule は .claude/rules に置いた時点で効く)"}
+    if entry["kind"] == "library":
+        return {"id": entry["id"], "do": "results の todo を行い、Gradle の sync / build が通るかを確かめる", "docs": entry.get("docs", "")}
     return {"id": entry["id"], "do": f"{entry['id']} skill を読み、setup の手順があれば実行する (無ければ使う場面が来るまで何もしない)"}
 
 
@@ -193,6 +207,8 @@ def installed_rule(project: Path, name: str) -> Path | None:
 
 
 def entry_status(project: Path, entry: dict) -> dict:
+    if entry["kind"] == "library":
+        return library_status(project, entry)
     if entry["kind"] == "skill":
         inst = installed_skill(project, entry_names(entry))
         if inst is None:
@@ -270,6 +286,399 @@ def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
         return None
     digest = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()  # noqa: E731
     return digest(remote) != digest(local.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- library
+
+
+def read_toml(project: Path) -> str | None:
+    p = project / TOML_REL
+    return p.read_text(encoding="utf-8") if p.exists() else None
+
+
+def toml_section(text: str, name: str) -> tuple[int, int] | None:
+    """[name] の中身の行範囲 (見出しの次の行から、次の見出しの前まで)。"""
+    lines = text.splitlines()
+    start = next((i for i, l in enumerate(lines) if l.strip() == f"[{name}]"), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^\s*\[", lines[i])), len(lines))
+    return start + 1, end
+
+
+def toml_entries(text: str, section: str) -> list[tuple[str, str]]:
+    sec = toml_section(text, section)
+    if sec is None:
+        return []
+    out = []
+    for line in text.splitlines()[sec[0]:sec[1]]:
+        m = re.match(r"^\s*([A-Za-z0-9_.-]+)\s*=\s*(.+)$", line)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def toml_library_alias(text: str, module: str) -> str | None:
+    """[libraries] で module を指している alias。module = "g:a" / group + name / "g:a:v" の 3 つの書き方を見る。"""
+    group, name = module.split(":")
+    for alias, value in toml_entries(text, "libraries"):
+        if (
+            re.search(rf'module\s*=\s*"{re.escape(module)}"', value)
+            or (re.search(rf'group\s*=\s*"{re.escape(group)}"', value) and re.search(rf'name\s*=\s*"{re.escape(name)}"', value))
+            or re.match(rf'"{re.escape(module)}:[^"]+"', value)
+        ):
+            return alias
+    return None
+
+
+def toml_plugin_alias(text: str, plugin_id: str) -> str | None:
+    for alias, value in toml_entries(text, "plugins"):
+        if re.search(rf'id\s*=\s*"{re.escape(plugin_id)}"', value) or re.match(rf'"{re.escape(plugin_id)}:[^"]+"', value):
+            return alias
+    return None
+
+
+def toml_has_key(text: str, section: str, key: str) -> bool:
+    return any(k == key for k, _ in toml_entries(text, section))
+
+
+def accessor(alias: str, plugin: bool = False) -> str:
+    return ("libs.plugins." if plugin else "libs.") + re.sub(r"[-_]", ".", alias)
+
+
+def code_of(f: Path) -> str:
+    text = f.read_text(encoding="utf-8", errors="replace")
+    return "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("//"))
+
+
+def primary(entry: dict) -> tuple[str, dict]:
+    """入っているかを見る目印。最初の artifact (無ければ最初の plugin)。"""
+    if entry.get("artifacts"):
+        return "artifact", entry["artifacts"][0]
+    return "plugin", entry["plugins"][0]
+
+
+def library_users(project: Path, entry: dict) -> list[str]:
+    """ライブラリを使っている build ファイル (version catalog 経由か、座標・plugin ID の直書き)。"""
+    toml = read_toml(project) or ""
+    kind, item = primary(entry)
+    if kind == "artifact":
+        alias = toml_library_alias(toml, item["module"])
+        pats = [re.escape(item["module"]) + ":"] + ([re.escape(accessor(alias)) + r"(?![\w.])"] if alias else [])
+    else:
+        alias = toml_plugin_alias(toml, item["id"])
+        pats = [rf'id\(\s*"{re.escape(item["id"])}"\s*\)(?!.*apply\s+false)']
+        pats += [re.escape(accessor(alias, plugin=True)) + r"\s*\)(?!\s*apply\s+false)"] if alias else []
+    return [str(f.relative_to(project)) for f in gradle_files(project) if any(re.search(x, code_of(f)) for x in pats)]
+
+
+def library_status(project: Path, entry: dict) -> dict:
+    users = library_users(project, entry)
+    return {"installed": bool(users), **({"usedIn": users} if users else {})}
+
+
+def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
+    """最新の安定版。prerelease なら alpha / beta / rc も含めた最新 (maven-metadata の release)。"""
+    group, name = coordinate.split(":")
+    path = f"{group.replace('.', '/')}/{name}"
+    urls = [u.format(path=path) for u in MAVEN_METADATA[repo]]
+    xml = next((x for x in map(fetch_text, urls) if x is not None), None)
+    if xml is None:
+        fail(f"{coordinate} の最新版を調べられない", f"{' と '.join(urls)} を取得できない", "ネットワークを確かめて再実行する")
+    if prerelease:
+        m = re.search(r"<release>([^<]+)</release>", xml or "")
+        if m:
+            return m.group(1)
+    versions = [v for v in re.findall(r"<version>([^<]+)</version>", xml or "") if re.fullmatch(r"\d+(\.\d+)*", v)]
+    if not versions:
+        fail(f"{coordinate} の安定版が見つからない", f"{urls[0]} に数字だけの版が無い", "libraries.json の latestOf を確かめる")
+    return max(versions, key=lambda v: tuple(int(x) for x in v.split(".")))
+
+
+def insert_toml_line(text: str, section: str, line: str) -> str:
+    """[section] の最後の中身の行の後に line を足す。section が無ければ末尾に作る。"""
+    lines = text.splitlines()
+    sec = toml_section(text, section)
+    if sec is None:
+        while lines and not lines[-1].strip():
+            lines.pop()
+        lines += ["", f"[{section}]", line]
+    else:
+        at = sec[1]
+        while at > sec[0] and not lines[at - 1].strip():
+            at -= 1
+        lines.insert(at, line)
+    return "\n".join(lines) + "\n"
+
+
+def source_set_deps(name: str) -> re.Pattern:
+    """<name>.dependencies { / <name> { dependencies { / val <name> by getting { dependencies { の開き括弧の行。"""
+    return re.compile(
+        rf"^[ \t]*(?:{name}\.dependencies|(?:val\s+)?{name}(?:\s+by\s+getting)?\s*\{{\s*dependencies)\s*\{{[ \t]*$",
+        re.M,
+    )
+
+
+TOP_DEPS = re.compile(r"^dependencies\s*\{[ \t]*$", re.M)
+PLUGINS_BLOCK = re.compile(r"^plugins\s*\{[ \t]*$", re.M)
+ANDROID_APP = [r"com\.android\.application", r"libs\.plugins\.android\.?[Aa]pplication\b"]
+# source set → その source set が要る platform (無い platform の source set には足さない)
+SOURCE_SET_PLATFORM = {"androidMain": "android", "jvmMain": "desktop", "iosMain": "ios", "wasmJsMain": "web"}
+
+
+def dependency_modules(project: Path, kmp: bool) -> list[tuple[str, Path]]:
+    """ライブラリを足せる module。KMP は commonMain の dependencies があるもの、そうでなければ Android アプリの module。"""
+    out = []
+    for f in gradle_files(project):
+        if f.parent == project:
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        ok = source_set_deps("commonMain").search(text) if kmp else (TOP_DEPS.search(text) and any(re.search(x, text) for x in ANDROID_APP))
+        if ok:
+            out.append((":" + ":".join(f.parent.relative_to(project).parts), f))
+    return out
+
+
+def indent_of_line_at(text: str, pos: int) -> str:
+    line = text[text.rfind("\n", 0, pos) + 1 : pos]
+    return line[: len(line) - len(line.lstrip())]
+
+
+def insert_in_block(text: str, m: re.Match, body: str) -> str:
+    """開き括弧の行 (m) のブロックの最後 (閉じ括弧の行の前) に、その行より 1 段深く body を入れる。
+    plugins { } は書いた順に適用されるので、後ろに足す (Kotlin の plugin より前に置くと落ちる plugin がある)。"""
+    indent = indent_of_line_at(text, m.end()) + "    "
+    lines = "".join(f"{indent}{b}\n" if b else "\n" for b in body.splitlines())
+    depth, i = 1, m.end()
+    while depth and i < len(text) - 1:
+        i += 1
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+    if depth:
+        fail("build ファイルの括弧が閉じていない", f"{m.group(0).strip()} の閉じ括弧が見つからない", "build ファイルを直してから再実行する")
+    close = text.rfind("\n", 0, i) + 1  # 閉じ括弧の行の頭
+    if text[close:i].strip():
+        # 閉じ括弧の前に中身がある (1 行のブロック) なら、閉じ括弧の前で改行する
+        return text[:i] + "\n" + lines + indent_of_line_at(text, m.end()) + text[i:]
+    return text[:close] + lines + text[close:]
+
+
+def block_text(text: str, m: re.Match) -> str:
+    depth, i = 1, m.end()
+    while depth and i < len(text) - 1:
+        i += 1
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+    return text[m.end() : i]
+
+
+def source_set_text(text: str, kmp: bool, source_set: str) -> str:
+    """依存が既にあるかを見る範囲。KMP はその source set のブロック (無ければ空)、そうでなければ build ファイル全体。"""
+    if not kmp:
+        return text
+    if re.search(r"\bjvm\(\s*\"desktop\"\s*\)", text) and source_set == "jvmMain":
+        source_set = "desktopMain"
+    m = source_set_deps(source_set).search(text)
+    return block_text(text, m) if m else ""
+
+
+def uses(text: str, acc: str, module: str) -> bool:
+    return bool(re.search(re.escape(acc) + r"(?![\w.])", text)) or module + ":" in text
+
+
+def add_dependency(text: str, kmp: bool, source_set: str, line: str) -> tuple[str, str] | None:
+    """依存 1 行を足した text と、足した場所。足せない (KMP で sourceSets { が無い) ときは None。"""
+    if not kmp:
+        conf = "testImplementation" if source_set.endswith("Test") else "implementation"
+        return insert_in_block(text, TOP_DEPS.search(text), f"{conf}({line})"), "dependencies"  # type: ignore[arg-type]
+    if re.search(r"\bjvm\(\s*\"desktop\"\s*\)", text) and source_set == "jvmMain":
+        source_set = "desktopMain"  # 古い wizard は jvm("desktop")
+    m = source_set_deps(source_set).search(text)
+    if m:
+        return insert_in_block(text, m, f"implementation({line})"), f"{source_set}.dependencies"
+    ss = re.search(r"^[ \t]*sourceSets\s*\{[ \t]*$", text, re.M)
+    if ss is None:
+        return None
+    return insert_in_block(text, ss, f"{source_set}.dependencies {{\n    implementation({line})\n}}"), f"{source_set}.dependencies (作った)"
+
+
+def add_plugin(text: str, line: str) -> str | None:
+    m = PLUGINS_BLOCK.search(text)
+    return insert_in_block(text, m, line) if m else None
+
+
+def android_min_sdk(project: Path) -> int | None:
+    texts = [read_toml(project) or ""] + [f.read_text(encoding="utf-8", errors="replace") for f in gradle_files(project)]
+    found = [int(x) for t in texts for x in re.findall(r'minSdk\w*\s*=\s*"?(\d+)"?', t, re.I)]
+    return min(found) if found else None
+
+
+def desugaring_enabled(project: Path) -> bool:
+    return any(re.search(r"isCoreLibraryDesugaringEnabled\s*=\s*true", code_of(f)) for f in gradle_files(project))
+
+
+def pick_module(project: Path, kmp: bool, module: str | None, entry_id: str) -> tuple[str, Path]:
+    mods = dependency_modules(project, kmp)
+    where = "commonMain の dependencies { }" if kmp else "Android アプリの module の dependencies { }"
+    if module:
+        mods = [x for x in mods if x[0] == module]
+        if not mods:
+            fail(f"--module {module} に {where} が無い", f"{entry_id} を足す場所が見つからない", f"{where} がある module を渡す (例: --module :composeApp)")
+    if not mods:
+        fail(f"library {entry_id} を足す module が無い", f"{where} が 1 行で書かれた build ファイルが見つからない", f"足したい module の build.gradle.kts に {where} を作ってから --module で渡す")
+    if len(mods) > 1:
+        fail(
+            f"library {entry_id} を足す module の候補が {len(mods)} つある",
+            f"候補: {', '.join(x[0] for x in mods)}",
+            "アプリのコードがある module (例: :composeApp。共有の :shared があればそちら) をユーザーと決め、--module で渡して再実行する",
+            code=4,
+        )
+    return mods[0]
+
+
+def install_library(project: Path, entry: dict, module: str | None) -> dict:
+    proj = detect_project(project)
+    toml_path = project / TOML_REL
+    toml = read_toml(project)
+    if toml is None:
+        fail(
+            f"library {entry['id']} を入れられない",
+            f"{TOML_REL} (Gradle の version catalog) が無い",
+            "KMP wizard / Android Studio の雛形は version catalog を使う。gradle/libs.versions.toml を作ってから再実行する",
+        )
+    done: list[str] = []
+    todo: list[str] = []
+
+    # 1. [versions]
+    versions: dict[str, str] = {}
+    for key, spec in entry.get("versions", {}).items():
+        if toml_has_key(toml, "versions", key):  # type: ignore[arg-type]
+            continue
+        if spec.get("existing"):
+            fail(f"{TOML_REL} の [versions] に {key} が無い", f"{entry['id']} は {key} の版に合わせる", f"[versions] に {key} = \"<版>\" を書いてから再実行する")
+        versions[key] = latest_stable(spec["latestOf"], spec.get("repo", "central"), spec.get("prerelease", False))
+        toml = insert_toml_line(toml, "versions", f'{key} = "{versions[key]}"')  # type: ignore[arg-type]
+        done.append(f"[versions] {key} = {versions[key]}")
+
+    # 2. [libraries] / [plugins]
+    def alias_free(section: str, alias: str, what: str) -> None:
+        if toml_has_key(toml, section, alias):  # type: ignore[arg-type]
+            fail(f"{TOML_REL} の [{section}] に別のものを指す {alias} がある", f"{what} を {alias} という名前で足せない", f"{TOML_REL} の {alias} を確かめて直し、再実行する")
+
+    def wanted(a: dict) -> bool:
+        if "compose" in a.get("requires", []) and not proj["compose"]:
+            return False
+        if a.get("configuration"):
+            return True
+        ss = a.get("sourceSet", "commonMain")
+        plat = SOURCE_SET_PLATFORM.get(ss)
+        if plat and plat not in proj["platforms"]:
+            return False
+        return proj["kmp"] or ss not in ("iosMain", "wasmJsMain")
+
+    artifacts = [a for a in entry.get("artifacts", []) if wanted(a)]
+    lib_alias: dict[str, str] = {}
+    for a in artifacts:
+        found = toml_library_alias(toml, a["module"])  # type: ignore[arg-type]
+        if found is None:
+            alias_free("libraries", a["alias"], a["module"])
+            toml = insert_toml_line(toml, "libraries", f'{a["alias"]} = {{ module = "{a["module"]}", version.ref = "{a["version"]}" }}')  # type: ignore[arg-type]
+            done.append(f"[libraries] {a['alias']}")
+            found = a["alias"]
+        lib_alias[a["module"]] = found
+    plugin_alias: dict[str, str] = {}
+    for pl in entry.get("plugins", []):
+        found = toml_plugin_alias(toml, pl["id"])  # type: ignore[arg-type]
+        if found is None:
+            alias_free("plugins", pl["alias"], pl["id"])
+            toml = insert_toml_line(toml, "plugins", f'{pl["alias"]} = {{ id = "{pl["id"]}", version.ref = "{pl["version"]}" }}')  # type: ignore[arg-type]
+            done.append(f"[plugins] {pl['alias']}")
+            found = pl["alias"]
+        plugin_alias[pl["id"]] = found
+    toml_path.write_text(toml, encoding="utf-8")  # type: ignore[arg-type]
+
+    # 3. build ファイル
+    name, f = pick_module(project, proj["kmp"], module, entry["id"])
+    text = f.read_text(encoding="utf-8")
+    for pl in entry.get("plugins", []):
+        acc = accessor(plugin_alias[pl["id"]], plugin=True)
+        root = project / "build.gradle.kts"
+        if root.exists() and acc not in root.read_text(encoding="utf-8"):
+            new = add_plugin(root.read_text(encoding="utf-8"), f"alias({acc}) apply false")
+            if new:
+                root.write_text(new, encoding="utf-8")
+                done.append(f"build.gradle.kts に alias({acc}) apply false")
+        if re.search(re.escape(acc) + r"\s*\)(?!\s*apply\s+false)", text) or re.search(rf'id\(\s*"{re.escape(pl["id"])}"', text):
+            continue
+        new = add_plugin(text, f"alias({acc})")
+        if new is None:
+            todo.append(f"{f.relative_to(project)} の plugins {{ }} に alias({acc}) を足す (plugins ブロックが見つからなかった)")
+            continue
+        text = new
+        done.append(f"{f.relative_to(project)} の plugins に alias({acc})")
+    for a in artifacts:
+        acc = accessor(lib_alias[a["module"]])
+        if a.get("configuration"):
+            # sourceSets の外の設定 (detektPlugins など) は、build ファイル直下の dependencies { } に足す
+            conf = a["configuration"]
+            if re.search(rf"{re.escape(conf)}\(\s*{re.escape(acc)}\s*\)", text):
+                continue
+            m = TOP_DEPS.search(text)
+            if m:
+                text = insert_in_block(text, m, f"{conf}({acc})")
+            else:
+                text = text.rstrip("\n") + f"\n\ndependencies {{\n    {conf}({acc})\n}}\n"
+            done.append(f"{f.relative_to(project)} の dependencies に {conf}({acc})")
+            continue
+        ss = a.get("sourceSet", "commonMain")
+        if uses(source_set_text(text, proj["kmp"], ss), acc, a["module"]):
+            continue
+        added = add_dependency(text, proj["kmp"], ss, acc)
+        if added is None:
+            todo.append(f"{f.relative_to(project)} の {ss} の dependencies に implementation({acc}) を足す (sourceSets {{ }} が見つからなかった)")
+            continue
+        text, where = added
+        done.append(f"{f.relative_to(project)} の {where} に {acc}")
+    append = entry.get("moduleAppend")
+    if append and not re.search(rf"^{re.escape(append[0])}", text, re.M):
+        # 1 行目 (detekt { など) が既にあれば、プロジェクトの設定を尊重して足さない
+        text = text.rstrip("\n") + "\n\n" + "\n".join(append) + "\n"
+        done.append(f"{f.relative_to(project)} の末尾に {append[0].rstrip(' {')} の設定")
+    f.write_text(text, encoding="utf-8")
+
+    for file in entry.get("files", []):
+        path = project / file["path"]
+        if path.exists():
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(file["content"]) + "\n", encoding="utf-8")
+        done.append(f"{file['path']} を作った")
+
+    below = entry.get("androidDesugaringBelowApi")
+    if below and "android" in proj["platforms"] and not desugaring_enabled(project):
+        min_sdk = android_min_sdk(project)
+        if min_sdk is None or min_sdk < below:
+            todo.append(
+                f"Android の minSdk が {min_sdk if min_sdk is not None else '(見つからない)'} で {below} 未満なので、core library desugaring を有効にする "
+                "(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:<最新>\")。"
+                "https://developer.android.com/studio/write/java8-support#library-desugaring)"
+            )
+    todo += entry.get("notes", [])
+    return {"id": entry["id"], "result": "installed", "module": name, "done": done, "todo": todo}
+
+
+def with_dependencies(catalog: dict, entries: list[dict]) -> list[dict]:
+    """library の with (一緒に要る library) を、使う側より先に並べて足す。"""
+    by_id = {e["id"]: e for e in catalog["entries"]}
+    out: list[dict] = []
+
+    def visit(e: dict) -> None:
+        for dep in e.get("with", []):
+            visit(by_id[dep])
+        if e not in out:
+            out.append(e)
+
+    for e in entries:
+        visit(e)
+    return out
 
 
 # ---------------------------------------------------------------- plan logic
@@ -419,7 +828,7 @@ def cmd_install(args: argparse.Namespace) -> None:
     catalog = load_catalog()
     project = args.project
     require_git(project)
-    entries = find_entries(catalog, args.ids)
+    entries = with_dependencies(catalog, find_entries(catalog, args.ids))
     gh = require_gh() if any(e["kind"] == "skill" for e in entries) else ""
     state = load_state(project)
     results = []
@@ -427,6 +836,8 @@ def cmd_install(args: argparse.Namespace) -> None:
         st = entry_status(project, e)
         if st["installed"] and not st.get("renamed"):
             results.append({"id": e["id"], "result": "already-installed"})
+        elif e["kind"] == "library":
+            results.append(install_library(project, e, args.module))
         elif e["kind"] == "skill":
             install_skill(gh, catalog, project, e["id"], force=False)
             results.append({"id": e["id"], "result": "installed", **({"oldPath": st["path"]} if st.get("renamed") else {})})
@@ -436,7 +847,7 @@ def cmd_install(args: argparse.Namespace) -> None:
         state["selected"].append(e["id"])
         state["declined"] = [d for d in state["declined"] if d != e["id"]]
     save_state(project, state)
-    emit({"results": results, "next": [next_step(e) for e in entries if e["kind"] == "skill"]})
+    emit({"results": results, "next": [next_step(e) for e in entries if e["kind"] != "rule"]})
 
 
 def cmd_update(args: argparse.Namespace) -> None:
@@ -475,6 +886,8 @@ def cmd_update(args: argparse.Namespace) -> None:
         if e["kind"] == "rule":
             install_rule(catalog, project, e["id"])
             results.append({"id": e["id"], "result": "reinstalled"})
+        if e["kind"] == "library":
+            results.append({"id": e["id"], "result": "skipped", "why": "ライブラリの版は Renovate / Dependabot など依存の更新の仕組みに任せる"})
     emit({"results": results, "next": [next_step(e) for e in entries if e["kind"] == "skill"]})
 
 
@@ -580,7 +993,9 @@ def main() -> None:
 
     add("inspect", cmd_inspect)
     add("plan", cmd_plan).add_argument("--platforms")
-    add("install", cmd_install).add_argument("ids", nargs="+")
+    i = add("install", cmd_install)
+    i.add_argument("ids", nargs="+")
+    i.add_argument("--module", help="library を足す Gradle module (例: :composeApp)。候補が 2 つ以上のときに要る")
     add("update", cmd_update).add_argument("ids", nargs="+")
     add("decline", cmd_decline).add_argument("ids", nargs="+")
     add("platforms", cmd_platforms).add_argument("value")

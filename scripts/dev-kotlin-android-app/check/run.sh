@@ -5,8 +5,10 @@
 #   3. dev_app.py のネットワークを使わない分 (test_dev_app.py)
 #   4. --online を付けたとき: gh skill install / update で実際に TBSten/skills (main) から skill と rule を入れ、
 #      verify が更新を見つけ、update で消えるところまで (gh 2.90 以降が要る)
+#   5. --build を付けたとき: library-build/ (Compose Multiplatform の jvm だけのプロジェクト) に assets/libraries.json の
+#      library を全部 install し、Gradle のビルドと、それぞれを使うテストと detekt が通るか (Maven Central と JDK 17 以降が要る)
 #
-# usage: scripts/dev-kotlin-android-app/check/run.sh [--online]
+# usage: scripts/dev-kotlin-android-app/check/run.sh [--online] [--build]
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -48,7 +50,35 @@ echo "OK generate.py"
 echo "== 3. dev_app.py (offline)"
 python3 "$here/test_dev_app.py" 2>&1 | tail -3
 
-if [ "${1:-}" != "--online" ]; then
+online=false build=false
+for a in "$@"; do
+  case "$a" in
+    --online) online=true ;;
+    --build) build=true ;;
+    *) fail "知らない引数 $a (使えるのは --online と --build)" ;;
+  esac
+done
+
+if $build; then
+  echo "== 5. library を全部入れて Gradle でビルドする (--build)"
+  lb="$work/library-build"
+  cp -R "$here/library-build" "$lb"
+  git -C "$lb" init -q
+  ids="$(python3 -c 'import json,sys; print(" ".join(l["id"] for l in json.load(open(sys.argv[1]))["libraries"]))' "$repo/skills/dev-kotlin-android-app/assets/libraries.json")"
+  # shellcheck disable=SC2086
+  python3 "$app" install $ids --project "$lb" >"$work/lib-install"
+  python3 "$app" install $ids --project "$lb" | grep -q '"result": "installed"' && fail "2 回目の install で library を入れ直した"
+  # detekt は KMP の source set ごとのタスクも、置いた設定 (Composable の名前など) で指摘なしに通るか
+  "$repo/scripts/kotlin-style/preview-root-check/gradlew" -p "$lb" --console=plain jvmTest detekt
+  [ -f "$lb/shared/build/reports/detekt/commonMainSourceSet.sarif" ] || fail "detekt が commonMain を見ていない (KMP の source set のタスクが回っていない)"
+  result="$lb/shared/build/test-results/jvmTest/TEST-LibrariesTest.xml"
+  [ -f "$result" ] || fail "LibrariesTest が実行されなかった ($result が無い)"
+  grep -q 'tests="8"' "$result" && grep -q 'failures="0"' "$result" && grep -q 'errors="0"' "$result" ||
+    fail "LibrariesTest の結果が「8 件実行・失敗なし」でない — $result を見る"
+  echo "OK library build ($ids)"
+fi
+
+if ! $online; then
   echo "OK dev-kotlin-android-app check (offline)"
   exit 0
 fi

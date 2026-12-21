@@ -2,7 +2,8 @@ name: dev-kotlin-android-app-check
 
 # dev-kotlin-android-app skill の script を確かめる。
 # 部品一覧 (assets/catalog.json) が各 skill / rule の frontmatter と一致するか、追加漏れ・改名漏れを generate.py が弾くか、
-# dev_app.py の判定 (platform の検出・勧め・記録) と、gh skill で実際に TBSten/skills から入れて verify / update できるかを見る。
+# dev_app.py の判定 (platform の検出・勧め・記録) と、gh skill で実際に TBSten/skills から入れて verify / update できるか、
+# libraries.json の library を全部入れた Compose Multiplatform (jvm) のプロジェクトがビルドとテストを通るかを見る。
 on:
   pull_request:
     paths:
@@ -22,14 +23,21 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: gh のバージョン (gh skill は 2.90 以降)
         run: gh --version
 
-      - name: catalog・generate.py・dev_app.py と、gh skill での install / verify / update
+      - name: catalog・generate.py・dev_app.py と、gh skill での install / verify / update、library を入れたビルド
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/dev-kotlin-android-app/check/run.sh --online
+        run: scripts/dev-kotlin-android-app/check/run.sh --online --build

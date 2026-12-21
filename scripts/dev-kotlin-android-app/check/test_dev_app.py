@@ -145,6 +145,102 @@ class DevAppTest(unittest.TestCase):
         d = run(skill / "scripts" / "dev_app.py", "verify", "--offline", project=p)
         self.assertEqual(d["renamed"], [{"id": "dev-kotlin-tuple-new", "oldPath": str(old)}])
 
+    def seed_versions(self, p: Path) -> None:
+        """版を先に書いておき、install が Maven を見に行かないようにする (offline のテスト)。"""
+        lib = json.loads((SKILL / "assets" / "libraries.json").read_text(encoding="utf-8"))["libraries"]
+        toml = p / "gradle" / "libs.versions.toml"
+        text = toml.read_text(encoding="utf-8")
+        keys = sorted({k for e in lib for k, v in e.get("versions", {}).items() if "latestOf" in v})
+        text = text.replace("[versions]\n", "[versions]\n" + "".join(f'{k} = "1.0.0"\n' for k in keys), 1)
+        toml.write_text(text, encoding="utf-8")
+
+    def test_install_library_kmp(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        d = run(self.script, "install", "ktor-client", "metro", project=p)
+        # with の kotlinx-serialization が先に入る
+        self.assertEqual([r["id"] for r in d["results"]], ["kotlinx-serialization", "ktor-client", "metro"])
+        build = (p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8")
+        for line in (
+            "implementation(libs.ktor.client.core)",
+            "implementation(libs.kotlinx.serialization.json)",
+            "alias(libs.plugins.kotlin.serialization)",
+            "alias(libs.plugins.metro)",
+        ):
+            self.assertIn(line, build)
+        # plugin は Kotlin の plugin の後ろに足す (前に置くと落ちる plugin がある)
+        self.assertLess(build.index("libs.plugins.kotlinMultiplatform"), build.index("libs.plugins.metro"))
+        # platform ごとのエンジンは source set を作って入れる
+        for ss, acc in (("androidMain", "okhttp"), ("jvmMain", "okhttp"), ("iosMain", "darwin"), ("wasmJsMain", "js")):
+            self.assertRegex(build, rf"{ss}\.dependencies \{{\s*implementation\(libs\.ktor\.client\.{acc}\)")
+        self.assertRegex(build, r"commonTest\.dependencies \{\s*implementation\(libs\.kotlin\.test\)\s*implementation\(libs\.ktor\.client\.mock\)")
+        toml = (p / "gradle" / "libs.versions.toml").read_text(encoding="utf-8")
+        self.assertIn('kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }', toml)
+        # 2 回目は何も変えない
+        again = run(self.script, "install", "ktor-client", "metro", project=p)
+        self.assertEqual({r["result"] for r in again["results"]}, {"already-installed"})
+        self.assertEqual((p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8"), build)
+        state = json.loads((p / ".claude" / "dev-kotlin-android-app.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["selected"], ["kotlinx-serialization", "ktor-client", "metro"])
+
+    def test_install_library_android_only(self) -> None:
+        p = self.project("android-only")
+        self.seed_versions(p)
+        d = run(self.script, "install", "ktor-client", "kotlinx-datetime", project=p)
+        build = (p / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+        self.assertEqual(build.count("implementation(libs.ktor.client.okhttp)"), 1)
+        self.assertIn("testImplementation(libs.ktor.client.mock)", build)
+        self.assertNotIn("darwin", build + (p / "gradle" / "libs.versions.toml").read_text(encoding="utf-8"))
+        # minSdk 26 なので desugaring の todo は出ない
+        todo = [t for r in d["results"] for t in r["todo"]]
+        self.assertFalse([t for t in todo if "desugaring" in t])
+
+    def test_install_library_needs_desugaring_note(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        d = run(self.script, "install", "kotlinx-datetime", project=p)
+        self.assertTrue([t for t in d["results"][0]["todo"] if "minSdk が 24" in t])
+
+    def test_install_library_asks_module_when_ambiguous(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        shutil.copytree(p / "composeApp", p / "shared")
+        r = subprocess.run(
+            [sys.executable, str(self.script), "install", "kermit", "--project", str(p)], capture_output=True, text=True
+        )
+        self.assertEqual(r.returncode, 4)
+        self.assertIn(":composeApp, :shared", r.stderr)
+        run(self.script, "install", "kermit", "--module", ":shared", project=p)
+        self.assertIn("libs.kermit", (p / "shared" / "build.gradle.kts").read_text(encoding="utf-8"))
+        self.assertNotIn("libs.kermit", (p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8"))
+
+    def test_library_is_suggested_by_verify(self) -> None:
+        p = self.project("kmp-full")
+        run(self.script, "platforms", "android,ios,desktop,web", project=p)
+        before = [e["id"] for e in run(self.script, "verify", "--offline", project=p)["newEntries"]]
+        self.assertIn("kotlinx-datetime", before)
+        self.seed_versions(p)
+        run(self.script, "install", "kotlinx-datetime", project=p)
+        after = [e["id"] for e in run(self.script, "verify", "--offline", project=p)["newEntries"]]
+        self.assertNotIn("kotlinx-datetime", after)
+
+    def test_install_detekt_writes_config_once(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        run(self.script, "install", "detekt", project=p)
+        build = (p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8")
+        # detektPlugins は sourceSets の外の dependencies { } (無ければ作る)
+        self.assertRegex(build, r"\ndependencies \{\n    detektPlugins\(libs\.compose\.rules\.detekt\)\n\}")
+        self.assertIn("config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))", build)
+        config = p / "config" / "detekt" / "detekt.yml"
+        self.assertIn("- Composable", config.read_text(encoding="utf-8"))
+        # 手で直した設定は上書きしない。2 回目は何も変えない
+        config.write_text("# mine\n", encoding="utf-8")
+        (p / ".claude" / "dev-kotlin-android-app.json").unlink()
+        run(self.script, "install", "detekt", project=p)
+        self.assertEqual(config.read_text(encoding="utf-8"), "# mine\n")
+        self.assertEqual((p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8"), build)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
