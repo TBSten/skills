@@ -170,3 +170,8 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 
 - `skills/kotlin-error-handling/` の `assets/kotlin/`・`scripts/`・`references/conventions.md` を変えたら `scripts/kotlin-error-handling/check/run.sh` を通す (setup.py で置いた基盤のビルド・fix-abnormal-cases の例のテスト・check.py の fixture)。CI は `.github/workflows/kotlin-error-handling-check.yml`
 - setup が入れる rule (`.claude/rules/kotlin-error-handling.md`) の本文の SSoT は `references/conventions.md`。旧 rule `rules/kmp-error-handling/` は Archived で、直さない
+
+## kotlin-domain-model の script と KSP processor
+
+- `skills/kotlin-domain-model/` の `assets/`・`scripts/`・`references/conventions.md` を変えたら `scripts/kotlin-domain-model/check/run.sh` を通す (setup.py で置いた基盤と KSP processor のビルド・生成された Arb のテスト・scaffold_samples.py の出力と `expected/` の一致・check / inventory / move_model)。CI は `.github/workflows/kotlin-domain-model-check.yml`
+- Arb を持つ型の一覧は KSP processor の `Builtins` (`assets/ksp/.../ArbTypes.kt`) と `scripts/scaffold_samples.py` の `BUILTINS` の 2 か所にある。足すときは両方に足し、`check/domain/model/.../coverage/Coverage.kt` にもプロパティを足す

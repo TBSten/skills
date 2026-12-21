@@ -51,6 +51,7 @@
         "./skills/dev-kmp-snapshot-testing",
         "./skills/dev-kotlin-android-app",
         "./skills/kotlin-cartesian-product",
+        "./skills/kotlin-domain-model",
         "./skills/kotlin-error-handling",
         "./skills/kotlin-style",
         "./skills/kotlin-tuple",

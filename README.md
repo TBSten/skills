@@ -280,6 +280,19 @@ gh skill install tbsten/skills kotlin-error-handling
 </tr>
 <tr>
 <td></td>
+<td><a href="./skills/kotlin-domain-model.md">kotlin-domain-model</a></td>
+<td>
+
+```sh
+gh skill install tbsten/skills kotlin-domain-model
+```
+
+</td>
+<td>🧪 Experimental</td>
+<td>Gathers domain models into :domain:model with Samples and Arb for tests</td>
+</tr>
+<tr>
+<td></td>
 <td><a href="./skills/kotlin-style.md">kotlin-style</a></td>
 <td>
 
