@@ -2,14 +2,16 @@
   "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter から作る",
   "entries": [
     {
-      "id": "kmp-snapshot-testing-setup",
+      "id": "dev-kmp-snapshot-testing",
       "kind": "skill",
       "default": "always",
       "requires": {
         "kmp": true,
         "compose": true
       },
-      "renamedFrom": [],
+      "renamedFrom": [
+        "kmp-snapshot-testing-setup"
+      ],
       "summary": "Sets up snapshot testing infrastructure for Kotlin Multiplatform + Compose projects."
     },
     {

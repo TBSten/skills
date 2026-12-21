@@ -51,7 +51,7 @@ The list of parts is built from the value each skill / rule writes in its own fr
 
 | Value | Meaning | Parts (as of 2026-12) |
 |---|---|---|
-| `always` | Always recommended to projects it applies to | kotlin-style, kotlin-error-handling, kmp-snapshot-testing-setup, rule kmp-snapshot-testing |
+| `always` | Always recommended to projects it applies to | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing |
 | `recommended` | Recommended (fine to decline) | feedback-mode, rule kmp-layered-architecture |
 | `on-demand` | Installed when the need comes up | simple-loader, navigation3-main-tab, kotlin-tuple, kotlin-cartesian-product, pr-fix-loop |
 

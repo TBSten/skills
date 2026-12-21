@@ -51,7 +51,7 @@ flowchart LR
 
 | 値 | 意味 | 部品 (2026-12 時点) |
 |---|---|---|
-| `always` | 当てはまるプロジェクトには必ず勧める | kotlin-style, kotlin-error-handling, kmp-snapshot-testing-setup, rule kmp-snapshot-testing |
+| `always` | 当てはまるプロジェクトには必ず勧める | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing |
 | `recommended` | 勧める (断ってもよい) | feedback-mode, rule kmp-layered-architecture |
 | `on-demand` | 使う場面が来たら入れる | simple-loader, navigation3-main-tab, kotlin-tuple, kotlin-cartesian-product, pr-fix-loop |
 

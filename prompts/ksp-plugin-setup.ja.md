@@ -2,7 +2,7 @@
 
 [English](./ksp-plugin-setup.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-[ksp-plugin-setup スキル](../skills/ksp-plugin-setup.ja.md)の一回限りプロンプト版。スキルを
+[dev-ksp-plugin スキル](../skills/dev-ksp-plugin.ja.md)の一回限りプロンプト版。スキルを
 インストールせずに、KSP plugin (Symbol Processor) プロジェクトを一式スキャフォールドする。
 構成は [cream.kt](https://github.com/TBSten/cream) が到達したものに合わせる。runtime / ksp / test の 3 モジュール、
 4 層の processor 設計、golden ファイルによるテスト基盤、生成先に配置するアーキテクチャルールを含む。
@@ -34,12 +34,12 @@ https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/ksp-plug
 
 プロンプトはローカルのスキルインストールの代わりに、以下を GitHub から sparse clone して使う:
 
-- [skills/ksp-plugin-setup/scripts/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/scripts) — `scaffold.sh` (コピー / 置換 / rename の仕様の SSoT) と `verify.sh` (ビルド確認)
-- [skills/ksp-plugin-setup/example/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/example) — build ファイル、processor 骨組み、テスト基盤、CI workflow
-- [skills/ksp-plugin-setup/references/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/references) — ビルド/CI の詳細、processor の設計判断、テスト基盤ガイド
-- [skills/ksp-plugin-setup/assets/rules/](https://github.com/TBSten/skills/tree/main/skills/ksp-plugin-setup/assets/rules) — `.claude/rules/*.md` のテンプレート
+- [skills/dev-ksp-plugin/scripts/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/scripts) — `scaffold.sh` (コピー / 置換 / rename の仕様の SSoT) と `verify.sh` (ビルド確認)
+- [skills/dev-ksp-plugin/example/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/example) — build ファイル、processor 骨組み、テスト基盤、CI workflow
+- [skills/dev-ksp-plugin/references/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/references) — ビルド/CI の詳細、processor の設計判断、テスト基盤ガイド
+- [skills/dev-ksp-plugin/assets/rules/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/assets/rules) — `.claude/rules/*.md` のテンプレート
 
 ## 関連
 
-- スキル版: [skills/ksp-plugin-setup](../skills/ksp-plugin-setup.ja.md) — `gh skill install tbsten/skills ksp-plugin-setup` でインストール
+- スキル版: [skills/dev-ksp-plugin](../skills/dev-ksp-plugin.ja.md) — `gh skill install tbsten/skills dev-ksp-plugin` でインストール
 - [kotlin-maven-central-publish](./kotlin-maven-central-publish.ja.md) — このプロンプトが委譲する Maven Central 公開の完全手順

@@ -254,11 +254,11 @@ gh skill install tbsten/skills navigation3-main-tab
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/kmp-snapshot-testing-setup.md">kmp-snapshot-testing-setup</a></td>
+<td><a href="./skills/dev-kmp-snapshot-testing.md">dev-kmp-snapshot-testing</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills kmp-snapshot-testing-setup
+gh skill install tbsten/skills dev-kmp-snapshot-testing
 ```
 
 </td>
@@ -332,11 +332,11 @@ gh skill install tbsten/skills intellij-plugin-dev
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/kotlin-library-bootup.md">kotlin-library-bootup</a></td>
+<td><a href="./skills/dev-kotlin-library.md">dev-kotlin-library</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills kotlin-library-bootup
+gh skill install tbsten/skills dev-kotlin-library
 ```
 
 </td>
@@ -345,11 +345,11 @@ gh skill install tbsten/skills kotlin-library-bootup
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/ksp-plugin-setup.md">ksp-plugin-setup</a></td>
+<td><a href="./skills/dev-ksp-plugin.md">dev-ksp-plugin</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills ksp-plugin-setup
+gh skill install tbsten/skills dev-ksp-plugin
 ```
 
 </td>
@@ -358,11 +358,11 @@ gh skill install tbsten/skills ksp-plugin-setup
 </tr>
 <tr>
 <td>🔵 Web Frontend</td>
-<td><a href="./skills/react-vite-supabase-starter.md">react-vite-supabase-starter</a></td>
+<td><a href="./skills/dev-react-vite-supabase.md">dev-react-vite-supabase</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills react-vite-supabase-starter
+gh skill install tbsten/skills dev-react-vite-supabase
 ```
 
 </td>
@@ -371,11 +371,11 @@ gh skill install tbsten/skills react-vite-supabase-starter
 </tr>
 <tr>
 <td>⚫️ Git / GitHub</td>
-<td><a href="./skills/exploratory-pr-verification.md">exploratory-pr-verification</a></td>
+<td><a href="./skills/verify-exploratory-pr.md">verify-exploratory-pr</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills exploratory-pr-verification
+gh skill install tbsten/skills verify-exploratory-pr
 ```
 
 </td>
@@ -384,11 +384,11 @@ gh skill install tbsten/skills exploratory-pr-verification
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/exploratory-nightly-verification.md">exploratory-nightly-verification</a></td>
+<td><a href="./skills/verify-exploratory-nightly.md">verify-exploratory-nightly</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills exploratory-nightly-verification
+gh skill install tbsten/skills verify-exploratory-nightly
 ```
 
 </td>
@@ -615,11 +615,11 @@ Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/ks
 </tr>
 <tr>
 <td>🔵 Web Frontend</td>
-<td><a href="./prompts/react-vite-supabase-starter.md">react-vite-supabase-starter</a></td>
+<td><a href="./prompts/react-vite-supabase-setup.md">react-vite-supabase-setup</a></td>
 <td>
 
 ```
-Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/react-vite-supabase-starter/PROMPT.md and follow its instructions
+Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/react-vite-supabase-setup/PROMPT.md and follow its instructions
 ```
 
 </td>

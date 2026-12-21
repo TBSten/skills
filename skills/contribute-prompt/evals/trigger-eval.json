@@ -12,7 +12,7 @@
   {"query": "CLAUDE.md の A〜E の知見を skill / rule / prompt に仕分けて、1 つの PR にまとめて TBSten/skills に出したい", "should_trigger": false},
   {"query": "https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/ksp-plugin-setup/PROMPT.md を取得して、その指示どおりにこのリポジトリに KSP プラグインをセットアップして", "should_trigger": false},
   {"query": "このプロジェクトの CLAUDE.md の書き方を見直して、Claude への指示が伝わりやすいプロンプトに改善して", "should_trigger": false},
-  {"query": "prompts/react-vite-supabase-starter/PROMPT.md の手順で pnpm のバージョン指定が古いので、10 系に上げる修正をして", "should_trigger": false},
+  {"query": "prompts/react-vite-supabase-setup/PROMPT.md の手順で pnpm のバージョン指定が古いので、10 系に上げる修正をして", "should_trigger": false},
   {"query": "Claude API で使うシステムプロンプトを書いてほしい。カスタマーサポート用で、返金ポリシーを守らせたい", "should_trigger": false},
   {"query": "prompts/kotlin-compiler-plugin-setup の status を Active に変えて README も揃えて", "should_trigger": false},
   {"query": "TBSten/skills の README の Available Prompts テーブルで、グループの並び順が崩れてる行を直して", "should_trigger": false}

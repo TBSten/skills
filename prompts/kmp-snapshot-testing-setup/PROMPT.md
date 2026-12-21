@@ -10,10 +10,10 @@
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/TBSten/skills.git /tmp/tbsten-skills
-git -C /tmp/tbsten-skills sparse-checkout set skills/kmp-snapshot-testing-setup
+git -C /tmp/tbsten-skills sparse-checkout set skills/dev-kmp-snapshot-testing
 ```
 
-以降の手順では、sparse clone 後の `/tmp/tbsten-skills/skills/kmp-snapshot-testing-setup/` を `<SKILL_DIR>` と表記する。
+以降の手順では、sparse clone 後の `/tmp/tbsten-skills/skills/dev-kmp-snapshot-testing/` を `<SKILL_DIR>` と表記する。
 
 ## 確認事項
 
@@ -34,7 +34,7 @@ sparse clone した `<SKILL_DIR>/scripts/install.sh` を **そのまま実行す
 script を読解・書き換え・再実装してはならない。調整するのは引数のみ。
 
 ```bash
-bash /tmp/tbsten-skills/skills/kmp-snapshot-testing-setup/scripts/install.sh \
+bash /tmp/tbsten-skills/skills/dev-kmp-snapshot-testing/scripts/install.sh \
   --project <PROJECT_DIR> \
   --package <your.package>
 ```
@@ -107,8 +107,8 @@ warnings (特に version の TODO) と followups を次の Step で解消する�
    併せて `ui` モジュール `build.gradle.kts` の TODO コメント (theme モジュールへの依存) を解消する。
 
 テスト基盤のアーキテクチャ詳細は
-`https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/kmp-snapshot-testing-setup/references/architecture.md`
-(sparse clone 後は `/tmp/tbsten-skills/skills/kmp-snapshot-testing-setup/references/architecture.md`) を参照する。
+`https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/skills/dev-kmp-snapshot-testing/references/architecture.md`
+(sparse clone 後は `/tmp/tbsten-skills/skills/dev-kmp-snapshot-testing/references/architecture.md`) を参照する。
 
 ### Step 3: 対象モジュールへの適用
 
