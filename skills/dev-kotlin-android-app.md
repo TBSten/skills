@@ -52,8 +52,8 @@ Libraries have no frontmatter, so they are written by hand in [`assets/libraries
 
 | Value | Meaning | Skills / rules (as of 2026-12) | Libraries (as of 2026-12) |
 |---|---|---|---|
-| `always` | Always recommended to projects it applies to | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing | kotlinx-datetime, kotlinx-serialization, kotlinx-coroutines, Turbine, Kermit, Ktor client, Coil, DataStore, Metro, androidx lifecycle, Navigation 3 |
-| `recommended` | Recommended (fine to decline) | feedback-mode, rule kmp-layered-architecture | Arrow, uri-kmp, kotlinx-collections-immutable |
+| `always` | Always recommended to projects it applies to | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing | kotlinx-datetime, kotlinx-serialization, kotlinx-coroutines, Turbine, Kermit, Ktor client, Coil, DataStore, Metro, detekt, androidx lifecycle, Navigation 3 |
+| `recommended` | Recommended (fine to decline) | feedback-mode, rule kmp-layered-architecture | Arrow (core, fx-coroutines, optics), uri-kmp, kotlinx-collections-immutable |
 | `on-demand` | Installed when the need comes up | simple-loader, navigation3-main-tab, kotlin-tuple, kotlin-cartesian-product, pr-fix-loop | Mokkery, Okio, Compose Unstyled, Composables UI |
 
 Parts that require KMP or Compose are not recommended to projects that do not meet the requirement.
@@ -69,6 +69,8 @@ The script looks up the latest stable version of each library on Maven Central (
 - Adds dependencies to the `dependencies { }` of each source set. Per-platform ones (such as Ktor engines) are added only for the platforms the project has. A non-KMP project gets them in `dependencies { }`
 - Installs the libraries a library needs first (kotlinx-serialization for Ktor, Ktor for Coil)
 - When there are two or more candidate modules, decides with the user which module to add them to
+
+detekt is installed at the latest 2.x (still alpha). It creates the config file `config/detekt/detekt.yml` (allowing PascalCase for composable functions and const val) if missing, and makes `./gradlew detekt` run the per-source-set checks even in KMP.
 
 Things written differently in each project, such as the desugaring setup or where DataStore keeps its file, are output by the script as things to do, and the AI does them.
 Bumping library versions is left to Renovate or Dependabot, not this skill.
@@ -124,4 +126,4 @@ metadata:
 - Verification status: `scripts/dev-kotlin-android-app/check/run.sh --online --build` confirmed the following (CI is [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml)). Handing over to the setup of each skill has not been run on a real project yet
   - Platform detection, recording and recommendation
   - Installing real skills and rules with gh skill, verify finding an update, and update clearing it
-  - With `--build`, installing every library in the list into a Compose Multiplatform project, and building and testing code that uses each one (Kotlin 2.5.0, Compose Multiplatform 1.13.0). Only the JVM target was checked; the Android, iOS and Web targets have not been run yet
+  - With `--build`, installing every library in the list into a Compose Multiplatform project, and building and testing code that uses each one, with detekt passing (Kotlin 2.5.0, Compose Multiplatform 1.13.0). Only the JVM target was checked; the Android, iOS and Web targets have not been run yet

@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills" / "dev-kotlin-android-app"
 BASE = SKILL / "assets" / "base.json"
 LIBRARIES = SKILL / "assets" / "libraries.json"
-LIBRARY_KEYS = ("with", "docs", "versions", "plugins", "artifacts", "androidDesugaringBelowApi", "notes")
+LIBRARY_KEYS = ("with", "docs", "versions", "plugins", "artifacts", "moduleAppend", "files", "androidDesugaringBelowApi", "notes")
 SOURCE_SETS = ("commonMain", "androidMain", "jvmMain", "iosMain", "wasmJsMain", "commonTest")
 OUT = SKILL / "assets" / "catalog.json"
 KEY = "dev-kotlin-android-app"
@@ -170,6 +170,8 @@ def build() -> dict:
         for item in lib.get("artifacts", []) + lib.get("plugins", []):
             if item.get("version") not in keys:
                 die(f"{where} の {item.get('alias')} の version '{item.get('version')}' が versions に無い", "[versions] に書く名前を versions で決める", "versions に足すか version を直す")
+            if item.get("configuration") and item.get("sourceSet"):
+                die(f"{where} の {item.get('alias')} に configuration と sourceSet の両方がある", "configuration は sourceSets の外の dependencies に入れる", "どちらかにする")
             if item.get("sourceSet", "commonMain") not in SOURCE_SETS:
                 die(f"{where} の {item.get('alias')} の sourceSet が不正", " / ".join(SOURCE_SETS), "値を直す")
         bad = [r for r in lib.get("requires", []) if r not in REQUIRES]

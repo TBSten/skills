@@ -1,5 +1,5 @@
 {
-  "$comment": "dev-kotlin-android-app が入れるライブラリの手書きの一覧 (SSoT)。scripts/dev-kotlin-android-app/generate.py が catalog.json に kind: library として載せる。versions は gradle/libs.versions.toml の [versions] の名前 (latestOf: その座標の最新の安定版を書く / existing: プロジェクトにある版に合わせる。repo は central か google)。artifacts の sourceSet は commonMain (既定) / androidMain / jvmMain / iosMain / wasmJsMain / commonTest。with は一緒に入れる library。skill が依存ごと面倒を見るもの (kotest の plugin と依存は dev-kmp-snapshot-testing) はここに書かない。detekt は設定ファイルも要るので、まだ載せていない",
+  "$comment": "dev-kotlin-android-app が入れるライブラリの手書きの一覧 (SSoT)。scripts/dev-kotlin-android-app/generate.py が catalog.json に kind: library として載せる。versions は gradle/libs.versions.toml の [versions] の名前 (latestOf: その座標の最新の安定版を書く。prerelease: true なら alpha なども含めた最新 / existing: プロジェクトにある版に合わせる。repo は central か google)。artifacts の configuration は sourceSets の外の dependencies に入れる設定 (detektPlugins など)、requires: [compose] はその artifact だけの前提。sourceSet は commonMain (既定) / androidMain / jvmMain / iosMain / wasmJsMain / commonTest。with は一緒に入れる library。moduleAppend は module の build ファイルの末尾に足す行 (1 行目が既にあれば足さない)、files はプロジェクトに無ければ作るファイル。skill が依存ごと面倒を見るもの (kotest の plugin と依存は dev-kmp-snapshot-testing) はここに書かない",
   "libraries": [
     {
       "id": "kotlinx-datetime",
@@ -255,6 +255,70 @@
       ]
     },
     {
+      "id": "detekt",
+      "default": "always",
+      "summary": "Kotlin の静的解析 (detekt 2 系)。Compose を使っていれば Compose の規約 (compose-rules) も入れる。",
+      "docs": "https://detekt.dev/",
+      "versions": {
+        "detekt": {
+          "latestOf": "dev.detekt:dev.detekt.gradle.plugin",
+          "prerelease": true
+        },
+        "compose-rules": {
+          "latestOf": "io.nlopez.compose.rules:detekt"
+        }
+      },
+      "plugins": [
+        {
+          "alias": "detekt",
+          "id": "dev.detekt",
+          "version": "detekt"
+        }
+      ],
+      "artifacts": [
+        {
+          "alias": "compose-rules-detekt",
+          "module": "io.nlopez.compose.rules:detekt",
+          "version": "compose-rules",
+          "configuration": "detektPlugins",
+          "requires": [
+            "compose"
+          ]
+        }
+      ],
+      "notes": [
+        "detekt 2 系はまだ alpha なので、最新の alpha を入れている。./gradlew detekt を回し、出た指摘はユーザーと直すか baseline (detektBaseline) にするかを決める",
+        "ほかの module にも入れるときは、その module に --module を付けて install をやり直す"
+      ],
+      "moduleAppend": [
+        "detekt {",
+        "    buildUponDefaultConfig = true",
+        "    config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))",
+        "}",
+        "",
+        "// KMP では detekt タスク自体は NO-SOURCE になるので、source set ごとのタスクをまとめて回す",
+        "tasks.named(\"detekt\") {",
+        "    dependsOn(tasks.withType<dev.detekt.gradle.Detekt>().matching { it.name != \"detekt\" && it.name.endsWith(\"SourceSet\") })",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "config/detekt/detekt.yml",
+          "content": [
+            "# detekt の既定の設定 (buildUponDefaultConfig) から変えるところだけを書く",
+            "naming:",
+            "  FunctionNaming:",
+            "    # Composable 関数は PascalCase",
+            "    ignoreAnnotated:",
+            "      - Composable",
+            "  TopLevelPropertyNaming:",
+            "    # const val は PascalCase (kotlin-style)",
+            "    constantPattern: '[A-Z][A-Za-z0-9]*'"
+          ]
+        }
+      ]
+    },
+    {
       "id": "androidx-lifecycle",
       "default": "always",
       "requires": [
@@ -319,7 +383,7 @@
     {
       "id": "arrow",
       "default": "recommended",
-      "summary": "Kotlin の関数型の道具 (Either・Raise・NonEmptyList など) をまとめた Arrow の core。",
+      "summary": "Kotlin の関数型の道具 (Arrow)。エラーハンドリング (Either・Raise)、コルーチン (parZip などの arrow-fx-coroutines)、Optics を入れる。",
       "docs": "https://arrow-kt.io/",
       "versions": {
         "arrow": {
@@ -331,7 +395,21 @@
           "alias": "arrow-core",
           "module": "io.arrow-kt:arrow-core",
           "version": "arrow"
+        },
+        {
+          "alias": "arrow-fx-coroutines",
+          "module": "io.arrow-kt:arrow-fx-coroutines",
+          "version": "arrow"
+        },
+        {
+          "alias": "arrow-optics",
+          "module": "io.arrow-kt:arrow-optics",
+          "version": "arrow"
         }
+      ],
+      "notes": [
+        "@optics で Lens などを自動で作るには KSP (arrow-optics-ksp-plugin) も要る。KMP では入れ方がプロジェクトの構成で変わるので、使う場面が来たら Arrow の docs に沿って足す",
+        "エラーハンドリングの流儀は kotlin-error-handling skill (AppError を投げる) が正。Arrow の Either / Raise をどこで使うかはプロジェクトごとに決める"
       ]
     },
     {

@@ -52,8 +52,8 @@ flowchart LR
 
 | 値 | 意味 | skill / rule (2026-12 時点) | ライブラリ (2026-12 時点) |
 |---|---|---|---|
-| `always` | 当てはまるプロジェクトには必ず勧める | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing | kotlinx-datetime, kotlinx-serialization, kotlinx-coroutines, Turbine, Kermit, Ktor client, Coil, DataStore, Metro, androidx lifecycle, Navigation 3 |
-| `recommended` | 勧める (断ってもよい) | feedback-mode, rule kmp-layered-architecture | Arrow, uri-kmp, kotlinx-collections-immutable |
+| `always` | 当てはまるプロジェクトには必ず勧める | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing | kotlinx-datetime, kotlinx-serialization, kotlinx-coroutines, Turbine, Kermit, Ktor client, Coil, DataStore, Metro, detekt, androidx lifecycle, Navigation 3 |
+| `recommended` | 勧める (断ってもよい) | feedback-mode, rule kmp-layered-architecture | Arrow (core・fx-coroutines・optics), uri-kmp, kotlinx-collections-immutable |
 | `on-demand` | 使う場面が来たら入れる | simple-loader, navigation3-main-tab, kotlin-tuple, kotlin-cartesian-product, pr-fix-loop | Mokkery, Okio, Compose Unstyled, Composables UI |
 
 KMP や Compose が前提の部品は、前提を満たさないプロジェクトには勧めない。
@@ -69,6 +69,8 @@ script が、各ライブラリの最新の安定版を Maven Central (DataStore
 - source set ごとの `dependencies { }` に足す。platform ごとのもの (Ktor のエンジンなど) は、プロジェクトにある platform の分だけ入れる。KMP でないプロジェクトは `dependencies { }` に入れる
 - 一緒に要るライブラリも先に入れる (Ktor には kotlinx-serialization、Coil には Ktor)
 - 足す module の候補が 2 つ以上あるときは、どの module に足すかをユーザーと決める
+
+detekt は 2 系 (まだ alpha) の最新を入れる。設定ファイル `config/detekt/detekt.yml` (Composable 関数と const val を PascalCase で許す) が無ければ作り、KMP でも `./gradlew detekt` で source set ごとの検査が回るようにする。
 
 desugaring の設定や DataStore のファイルの置き場所のように、プロジェクトごとに書き方が違うものは、script がやることとして出し、AI が行う。
 ライブラリの版を上げるのは、この skill ではなく Renovate や Dependabot に任せる。
@@ -124,4 +126,4 @@ metadata:
 - 検証状況: `scripts/dev-kotlin-android-app/check/run.sh --online --build` で次を確かめた (CI は [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml))。各 skill の setup への引き継ぎは、まだ実際のプロジェクトで通していない
   - platform の検出・記録・勧め
   - gh skill で実際に skill と rule を入れ、verify が更新を見つけ、update で消えること
-  - `--build` で、一覧のライブラリを全部 Compose Multiplatform のプロジェクトに入れ、それぞれを使うコードのビルドとテストが通ること (Kotlin 2.5.0・Compose Multiplatform 1.13.0)。確かめたのは JVM の target だけで、Android・iOS・Web の target ではまだ通していない
+  - `--build` で、一覧のライブラリを全部 Compose Multiplatform のプロジェクトに入れ、それぞれを使うコードのビルドとテスト、detekt が通ること (Kotlin 2.5.0・Compose Multiplatform 1.13.0)。確かめたのは JVM の target だけで、Android・iOS・Web の target ではまだ通していない

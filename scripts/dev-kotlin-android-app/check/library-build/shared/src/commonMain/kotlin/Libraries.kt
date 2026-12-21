@@ -87,8 +87,17 @@ class CounterViewModel : androidx.lifecycle.ViewModel() {
 }
 
 @Composable
-fun Counter(): Int {
+fun counter(): Int {
     val vm = androidx.lifecycle.viewmodel.compose.viewModel { CounterViewModel() }
     androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator<NavKey>()
     return kotlinx.coroutines.flow.MutableStateFlow(vm.names.size).collectAsStateWithLifecycle().value
 }
+
+data class Profile(val name: String)
+
+val profileName: arrow.optics.Lens<Profile, String> = arrow.optics.Lens(
+    get = { it.name },
+    set = { p, n -> p.copy(name = n) },
+)
+
+suspend fun both(): Pair<Int, Int> = arrow.fx.coroutines.parZip({ 1 }, { 2 }) { a, b -> a to b }

@@ -19,7 +19,9 @@ class LibrariesTest {
 
     @Test
     fun ktorWithSerialization() = runBlocking {
-        val engine = MockEngine { respond("""{"message":"hi"}""", headers = headersOf(HttpHeaders.ContentType, "application/json")) }
+        val engine = MockEngine {
+            respond("""{"message":"hi"}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }
         assertEquals(Greeting("hi"), fetchGreeting(engine))
     }
 
@@ -46,4 +48,10 @@ class LibrariesTest {
 
     @Test
     fun uri() = assertEquals("example.com", hostOf("https://example.com/a"))
+
+    @Test
+    fun arrowOpticsAndFx() = runTest {
+        assertEquals(Profile("b"), profileName.set(Profile("a"), "b"))
+        assertEquals(1 to 2, both())
+    }
 }

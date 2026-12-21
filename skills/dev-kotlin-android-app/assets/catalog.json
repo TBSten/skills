@@ -125,6 +125,73 @@
       ]
     },
     {
+      "id": "detekt",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin の静的解析 (detekt 2 系)。Compose を使っていれば Compose の規約 (compose-rules) も入れる。",
+      "docs": "https://detekt.dev/",
+      "versions": {
+        "detekt": {
+          "latestOf": "dev.detekt:dev.detekt.gradle.plugin",
+          "prerelease": true
+        },
+        "compose-rules": {
+          "latestOf": "io.nlopez.compose.rules:detekt"
+        }
+      },
+      "plugins": [
+        {
+          "alias": "detekt",
+          "id": "dev.detekt",
+          "version": "detekt"
+        }
+      ],
+      "artifacts": [
+        {
+          "alias": "compose-rules-detekt",
+          "module": "io.nlopez.compose.rules:detekt",
+          "version": "compose-rules",
+          "configuration": "detektPlugins",
+          "requires": [
+            "compose"
+          ]
+        }
+      ],
+      "moduleAppend": [
+        "detekt {",
+        "    buildUponDefaultConfig = true",
+        "    config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))",
+        "}",
+        "",
+        "// KMP では detekt タスク自体は NO-SOURCE になるので、source set ごとのタスクをまとめて回す",
+        "tasks.named(\"detekt\") {",
+        "    dependsOn(tasks.withType<dev.detekt.gradle.Detekt>().matching { it.name != \"detekt\" && it.name.endsWith(\"SourceSet\") })",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "config/detekt/detekt.yml",
+          "content": [
+            "# detekt の既定の設定 (buildUponDefaultConfig) から変えるところだけを書く",
+            "naming:",
+            "  FunctionNaming:",
+            "    # Composable 関数は PascalCase",
+            "    ignoreAnnotated:",
+            "      - Composable",
+            "  TopLevelPropertyNaming:",
+            "    # const val は PascalCase (kotlin-style)",
+            "    constantPattern: '[A-Z][A-Za-z0-9]*'"
+          ]
+        }
+      ],
+      "notes": [
+        "detekt 2 系はまだ alpha なので、最新の alpha を入れている。./gradlew detekt を回し、出た指摘はユーザーと直すか baseline (detektBaseline) にするかを決める",
+        "ほかの module にも入れるときは、その module に --module を付けて install をやり直す"
+      ]
+    },
+    {
       "id": "kermit",
       "kind": "library",
       "default": "always",
@@ -409,7 +476,7 @@
       "default": "recommended",
       "requires": {},
       "renamedFrom": [],
-      "summary": "Kotlin の関数型の道具 (Either・Raise・NonEmptyList など) をまとめた Arrow の core。",
+      "summary": "Kotlin の関数型の道具 (Arrow)。エラーハンドリング (Either・Raise)、コルーチン (parZip などの arrow-fx-coroutines)、Optics を入れる。",
       "docs": "https://arrow-kt.io/",
       "versions": {
         "arrow": {
@@ -421,7 +488,21 @@
           "alias": "arrow-core",
           "module": "io.arrow-kt:arrow-core",
           "version": "arrow"
+        },
+        {
+          "alias": "arrow-fx-coroutines",
+          "module": "io.arrow-kt:arrow-fx-coroutines",
+          "version": "arrow"
+        },
+        {
+          "alias": "arrow-optics",
+          "module": "io.arrow-kt:arrow-optics",
+          "version": "arrow"
         }
+      ],
+      "notes": [
+        "@optics で Lens などを自動で作るには KSP (arrow-optics-ksp-plugin) も要る。KMP では入れ方がプロジェクトの構成で変わるので、使う場面が来たら Arrow の docs に沿って足す",
+        "エラーハンドリングの流儀は kotlin-error-handling skill (AppError を投げる) が正。Arrow の Either / Raise をどこで使うかはプロジェクトごとに決める"
       ]
     },
     {

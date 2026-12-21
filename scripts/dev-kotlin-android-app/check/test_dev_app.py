@@ -224,6 +224,23 @@ class DevAppTest(unittest.TestCase):
         after = [e["id"] for e in run(self.script, "verify", "--offline", project=p)["newEntries"]]
         self.assertNotIn("kotlinx-datetime", after)
 
+    def test_install_detekt_writes_config_once(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        run(self.script, "install", "detekt", project=p)
+        build = (p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8")
+        # detektPlugins は sourceSets の外の dependencies { } (無ければ作る)
+        self.assertRegex(build, r"\ndependencies \{\n    detektPlugins\(libs\.compose\.rules\.detekt\)\n\}")
+        self.assertIn("config.setFrom(rootProject.file(\"config/detekt/detekt.yml\"))", build)
+        config = p / "config" / "detekt" / "detekt.yml"
+        self.assertIn("- Composable", config.read_text(encoding="utf-8"))
+        # 手で直した設定は上書きしない。2 回目は何も変えない
+        config.write_text("# mine\n", encoding="utf-8")
+        (p / ".claude" / "dev-kotlin-android-app.json").unlink()
+        run(self.script, "install", "detekt", project=p)
+        self.assertEqual(config.read_text(encoding="utf-8"), "# mine\n")
+        self.assertEqual((p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8"), build)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -377,13 +377,18 @@ def library_status(project: Path, entry: dict) -> dict:
     return {"installed": bool(users), **({"usedIn": users} if users else {})}
 
 
-def latest_stable(coordinate: str, repo: str) -> str:
+def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
+    """最新の安定版。prerelease なら alpha / beta / rc も含めた最新 (maven-metadata の release)。"""
     group, name = coordinate.split(":")
     path = f"{group.replace('.', '/')}/{name}"
     urls = [u.format(path=path) for u in MAVEN_METADATA[repo]]
     xml = next((x for x in map(fetch_text, urls) if x is not None), None)
     if xml is None:
         fail(f"{coordinate} の最新版を調べられない", f"{' と '.join(urls)} を取得できない", "ネットワークを確かめて再実行する")
+    if prerelease:
+        m = re.search(r"<release>([^<]+)</release>", xml or "")
+        if m:
+            return m.group(1)
     versions = [v for v in re.findall(r"<version>([^<]+)</version>", xml or "") if re.fullmatch(r"\d+(\.\d+)*", v)]
     if not versions:
         fail(f"{coordinate} の安定版が見つからない", f"{urls[0]} に数字だけの版が無い", "libraries.json の latestOf を確かめる")
@@ -549,7 +554,7 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
             continue
         if spec.get("existing"):
             fail(f"{TOML_REL} の [versions] に {key} が無い", f"{entry['id']} は {key} の版に合わせる", f"[versions] に {key} = \"<版>\" を書いてから再実行する")
-        versions[key] = latest_stable(spec["latestOf"], spec.get("repo", "central"))
+        versions[key] = latest_stable(spec["latestOf"], spec.get("repo", "central"), spec.get("prerelease", False))
         toml = insert_toml_line(toml, "versions", f'{key} = "{versions[key]}"')  # type: ignore[arg-type]
         done.append(f"[versions] {key} = {versions[key]}")
 
@@ -559,6 +564,10 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
             fail(f"{TOML_REL} の [{section}] に別のものを指す {alias} がある", f"{what} を {alias} という名前で足せない", f"{TOML_REL} の {alias} を確かめて直し、再実行する")
 
     def wanted(a: dict) -> bool:
+        if "compose" in a.get("requires", []) and not proj["compose"]:
+            return False
+        if a.get("configuration"):
+            return True
         ss = a.get("sourceSet", "commonMain")
         plat = SOURCE_SET_PLATFORM.get(ss)
         if plat and plat not in proj["platforms"]:
@@ -606,8 +615,20 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
         text = new
         done.append(f"{f.relative_to(project)} の plugins に alias({acc})")
     for a in artifacts:
-        ss = a.get("sourceSet", "commonMain")
         acc = accessor(lib_alias[a["module"]])
+        if a.get("configuration"):
+            # sourceSets の外の設定 (detektPlugins など) は、build ファイル直下の dependencies { } に足す
+            conf = a["configuration"]
+            if re.search(rf"{re.escape(conf)}\(\s*{re.escape(acc)}\s*\)", text):
+                continue
+            m = TOP_DEPS.search(text)
+            if m:
+                text = insert_in_block(text, m, f"{conf}({acc})")
+            else:
+                text = text.rstrip("\n") + f"\n\ndependencies {{\n    {conf}({acc})\n}}\n"
+            done.append(f"{f.relative_to(project)} の dependencies に {conf}({acc})")
+            continue
+        ss = a.get("sourceSet", "commonMain")
         if uses(source_set_text(text, proj["kmp"], ss), acc, a["module"]):
             continue
         added = add_dependency(text, proj["kmp"], ss, acc)
@@ -616,7 +637,20 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
             continue
         text, where = added
         done.append(f"{f.relative_to(project)} の {where} に {acc}")
+    append = entry.get("moduleAppend")
+    if append and not re.search(rf"^{re.escape(append[0])}", text, re.M):
+        # 1 行目 (detekt { など) が既にあれば、プロジェクトの設定を尊重して足さない
+        text = text.rstrip("\n") + "\n\n" + "\n".join(append) + "\n"
+        done.append(f"{f.relative_to(project)} の末尾に {append[0].rstrip(' {')} の設定")
     f.write_text(text, encoding="utf-8")
+
+    for file in entry.get("files", []):
+        path = project / file["path"]
+        if path.exists():
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(file["content"]) + "\n", encoding="utf-8")
+        done.append(f"{file['path']} を作った")
 
     below = entry.get("androidDesugaringBelowApi")
     if below and "android" in proj["platforms"] and not desugaring_enabled(project):

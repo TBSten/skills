@@ -6,7 +6,7 @@
 #   4. --online を付けたとき: gh skill install / update で実際に TBSten/skills (main) から skill と rule を入れ、
 #      verify が更新を見つけ、update で消えるところまで (gh 2.90 以降が要る)
 #   5. --build を付けたとき: library-build/ (Compose Multiplatform の jvm だけのプロジェクト) に assets/libraries.json の
-#      library を全部 install し、Gradle のビルドと、それぞれを使うテストが通るか (Maven Central と JDK 17 以降が要る)
+#      library を全部 install し、Gradle のビルドと、それぞれを使うテストと detekt が通るか (Maven Central と JDK 17 以降が要る)
 #
 # usage: scripts/dev-kotlin-android-app/check/run.sh [--online] [--build]
 set -euo pipefail
@@ -68,11 +68,13 @@ if $build; then
   # shellcheck disable=SC2086
   python3 "$app" install $ids --project "$lb" >"$work/lib-install"
   python3 "$app" install $ids --project "$lb" | grep -q '"result": "installed"' && fail "2 回目の install で library を入れ直した"
-  "$repo/scripts/kotlin-style/preview-root-check/gradlew" -p "$lb" --console=plain jvmTest
+  # detekt は KMP の source set ごとのタスクも、置いた設定 (Composable の名前など) で指摘なしに通るか
+  "$repo/scripts/kotlin-style/preview-root-check/gradlew" -p "$lb" --console=plain jvmTest detekt
+  [ -f "$lb/shared/build/reports/detekt/commonMainSourceSet.sarif" ] || fail "detekt が commonMain を見ていない (KMP の source set のタスクが回っていない)"
   result="$lb/shared/build/test-results/jvmTest/TEST-LibrariesTest.xml"
   [ -f "$result" ] || fail "LibrariesTest が実行されなかった ($result が無い)"
-  grep -q 'tests="7"' "$result" && grep -q 'failures="0"' "$result" && grep -q 'errors="0"' "$result" ||
-    fail "LibrariesTest の結果が「7 件実行・失敗なし」でない — $result を見る"
+  grep -q 'tests="8"' "$result" && grep -q 'failures="0"' "$result" && grep -q 'errors="0"' "$result" ||
+    fail "LibrariesTest の結果が「8 件実行・失敗なし」でない — $result を見る"
   echo "OK library build ($ids)"
 fi
 
