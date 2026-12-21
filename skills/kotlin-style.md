@@ -91,6 +91,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `dedicated-exception` | Library exceptions get their own class and take no message argument | review (library) |
 | `runcatching-rethrow-fatal` | `runCatching` rethrows fatal exceptions | review |
 | `no-crashing-collection-api` | Avoid APIs that can crash such as `first()`; use `find { }?.let { }` | script |
+| `invoke-on-completion-callbacks` | Do not branch on success / failure inside `invokeOnCompletion { }`; pass `onSuccess` / `onCancel` / `onFailure` as named arguments | script |
 
 ### Functions and API shape
 

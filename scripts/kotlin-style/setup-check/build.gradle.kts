@@ -18,8 +18,10 @@ kotlin {
     }
 }
 
-// references/setup/kotest.md
 dependencies {
+    // references/rules/invoke-on-completion-callbacks.md の拡張
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    // references/setup/kotest.md
     testImplementation("io.kotest:kotest-runner-junit5:6.2.7")
     testImplementation("io.kotest:kotest-assertions-core:6.2.7")
     // JUnit 4 のテストが残る module を再現する

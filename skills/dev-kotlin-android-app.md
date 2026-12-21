@@ -96,14 +96,14 @@ metadata:
   dev-kotlin-android-app-requires: kmp compose
 ```
 
-- Running `scripts/marketplace/generate.sh` also rebuilds the list of parts (`skills/dev-kotlin-android-app/assets/catalog.json`)
-- CI rejects a missing value and an ID that disappeared from the list without a record (`renames` in `assets/base.json` for a rename, `removed` if it was dropped)
+- Running [`scripts/marketplace/generate.sh`](../scripts/marketplace/generate.sh) also rebuilds the list of parts ([`skills/dev-kotlin-android-app/assets/catalog.json`](../skills/dev-kotlin-android-app/assets/catalog.json))
+- CI rejects a missing value and an ID that disappeared from the list without a record (`renames` in [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) for a rename, `removed` if it was dropped)
 
 ## Requirements and known limitations
 
 - GitHub CLI 2.90 or later (`gh skill`). Skills are installed from the main branch of TBSten/skills
 - For a new project, the user creates the template with the official KMP wizard (the wizard has no API a script can call)
 - Skills installed as a plugin (`/plugin install tbsten-kotlin-android-app@tbsten-skills`) are not checked for updates. Updating the plugin brings them up to date
-- Verification status: `scripts/dev-kotlin-android-app/check/run.sh --online` confirmed the following (CI is `.github/workflows/dev-kotlin-android-app-check.yml`). Handing over to the setup of each skill has not been run on a real project yet
+- Verification status: `scripts/dev-kotlin-android-app/check/run.sh --online` confirmed the following (CI is [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml)). Handing over to the setup of each skill has not been run on a real project yet
   - Platform detection, recording and recommendation
   - Installing real skills and rules with gh skill, verify finding an update, and update clearing it

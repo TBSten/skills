@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, branching on the cause in `invokeOnCompletion { }`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer.
@@ -430,6 +430,9 @@ def extension_file_name(code_lines: list[str], path: str, display: str) -> list[
 WHEN_WITH_SUBJECT = re.compile(r"(?<![\w.])when\s*\(")
 ELSE_BRANCH = re.compile(r"(?<![\w.])else\s*->")
 LAUNCHED_EFFECT = re.compile(r"(?<![\w.])LaunchedEffect\s*\(")
+INVOKE_ON_COMPLETION_LAMBDA = re.compile(r"\.invokeOnCompletion\s*\{")
+INVOKE_ON_COMPLETION_DECL = re.compile(r"(?<![\w.])fun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?invokeOnCompletion\s*\(")
+LAMBDA_PARAM = re.compile(r"\s*(\w+)\s*->")
 # Calls that are suspend (or start suspending work) and commonly appear in a LaunchedEffect.
 KNOWN_SUSPEND = re.compile(
     r"(?<![\w])(delay|withContext|withTimeout\w*|collect\w*|emit|await\w*|send|receive|snapshotFlow|"
@@ -716,6 +719,34 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
+    if not INVOKE_ON_COMPLETION_DECL.search(text):
+        for m in INVOKE_ON_COMPLETION_LAMBDA.finditer(text):
+            brace = m.end() - 1
+            end = _match_brace(text, brace)
+            if end < 0:
+                continue
+            body = text[brace + 1 : end]
+            param = LAMBDA_PARAM.match(body)
+            name = param.group(1) if param else "it"
+            if name == "_":
+                continue
+            n = re.escape(name)
+            branches = re.compile(
+                rf"(?<![\w.]){n}\s*[!=]=\s*null\b|\bnull\s*[!=]=\s*{n}(?![\w])|(?<![\w.]){n}\s+!?is\s"
+                rf"|(?<![\w.])when\s*\(\s*{n}\s*\)"
+            )
+            if branches.search(body):
+                lineno = line_of(m.start())
+                findings.append(
+                    Finding(
+                        "invoke-on-completion-callbacks",
+                        display,
+                        lineno,
+                        "Branching on the cause inside invokeOnCompletion { }. Call the project's extension with "
+                        "named arguments: invokeOnCompletion(onSuccess = ..., onCancel = ..., onFailure = ...).",
+                        snippet(lineno),
+                    )
+                )
     for m in PREVIEW_PROVIDER_SUPER.finditer(text):
         decl = max(text.rfind("class ", 0, m.start()), text.rfind("object ", 0, m.start()))
         if decl < 0 or re.search(r"(?<![\w.])abstract\s+$", text[text.rfind("\n", 0, decl) + 1 : decl]):

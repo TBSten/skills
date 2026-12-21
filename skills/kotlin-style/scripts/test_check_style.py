@@ -363,6 +363,39 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "coroutine-scope-name"), [1, 2, 3, 4, 5])
 
+    def test_invoke_on_completion_callbacks(self):
+        src = (
+            "val a = launch { work() }.invokeOnCompletion { e ->\n"   # 1
+            "    if (e == null) done() else fail(e)\n"
+            "}\n"
+            "job.invokeOnCompletion {\n"                              # 4
+            "    if (it != null) fail(it)\n"
+            "}\n"
+            "job.invokeOnCompletion { cause ->\n"                     # 7
+            "    when (cause) { null -> done()\n is CancellationException -> Unit\n else -> fail(cause) }\n"
+            "}\n"
+            "job.invokeOnCompletion { file.close() }\n"               # ok: no branch on the cause
+            "job.invokeOnCompletion { _ -> if (x == null) done() }\n"  # ok: cause is ignored
+            "job.invokeOnCompletion(\n"                               # ok: the extension
+            "    onSuccess = { done() },\n"
+            "    onCancel = { /* closed */ },\n"
+            "    onFailure = { fail(it) },\n"
+            ")\n"
+        )
+        self.assertEqual(self.only(src, "invoke-on-completion-callbacks"), [1, 4, 7])
+
+    def test_invoke_on_completion_extension_itself_is_allowed(self):
+        src = (
+            "fun Job.invokeOnCompletion(\n"
+            "    onSuccess: () -> Unit,\n"
+            "    onCancel: (CancellationException) -> Unit,\n"
+            "    onFailure: (Throwable) -> Unit,\n"
+            "): DisposableHandle = invokeOnCompletion { cause ->\n"
+            "    if (cause == null) onSuccess() else onFailure(cause)\n"
+            "}\n"
+        )
+        self.assertEqual(self.only(src, "invoke-on-completion-callbacks"), [])
+
     def test_no_redundant_suffix(self):
         src = (
             "class PriceValue(val v: Int)\n"              # 1
