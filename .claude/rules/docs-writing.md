@@ -31,9 +31,12 @@ scripts/docs-check/check.sh --base origin/main   # PR 前。--fix で言い換�
 | 検査 | 中身 |
 |---|---|
 | structure | 日英の組がそろっている、冒頭に相手の言語へのリンクがある、見出しとコードブロックの構成が一致、相対リンクが切れていない、インストール / 実行の方法がある、英語版に日本語・全角文字が無い、日本語版の見出しが英語だけになっていない |
+| path-links | 詳細ドキュメントのインラインコードに書いた同梱ファイル・repo のファイルのパスがリンクになっている (`--fix` でリンクにする) |
 | readme | README の一覧表が SSoT (SKILL.md の `metadata` / 詳細ドキュメントの frontmatter) と一致、グループの並び、説明は 80 文字以内 |
 | pairs-changed | `--base` のとき、日本語版だけ・英語版だけを変えていない |
 | textlint | 日本語版の言い換え辞書 (`scripts/docs-check/prh.yml`)、である調、1 文 150 文字まで |
+
+同梱ファイルと同じ名前でも、使う側のプロジェクトのパス (コピー先など) を指すインラインコードは、`scripts/docs-check/path-link-ignore.tsv` に「ファイル・行に含まれる文字列・理由」を足してリンクにしない。
 
 英語版に日本語を意図して残すときは、`scripts/docs-check/en-allowlist.tsv` に「ファイル・文字列・理由」を足す。
 その前に、インラインコードやコードブロックに入れられないかを考える (UI の文字列・プロンプトの例はコード表記にすれば検査の対象外になる)。
@@ -65,6 +68,9 @@ scripts/docs-check/check.sh --base origin/main   # PR 前。--fix で言い換�
   - 🆖 「過去 phase で最も多くユーザーに繰り返し指摘された 2 ルールを「上書き level」に昇格」
   - 🆗 「次の 2 つは、skill のほかのどの指示よりも優先する」
 - **事実は実体と合わせる。** 同梱ファイル・script 名・オプション・件数・status・対応環境を書いたら、SKILL.md と同梱ファイルを見て確かめる。食い違いは `.claude/skills/review-docs.md` で洗い出す。
+- **同梱ファイルのパスはリンクにする。** GitHub で読む人がクリックで中身へ飛べるようにする。リンクのテキストはインラインコードのまま残す (path-links が検査し、`--fix` で直す)。
+  - 🆖 ``スキルは `scripts/scaffold.sh` を実行する`` → 🆗 ``スキルは [`scripts/scaffold.sh`](./<name>/scripts/scaffold.sh) を実行する``
+  - 使う側のプロジェクトのパス (`.gitignore`・`.github/workflows/`・`<module>/build.gradle.kts` など) はリンクにしない
 - **README の説明は一覧のための 1 行にする。** 80 文字以内で「何をするか」だけを書き、条件や補足は詳細ドキュメントに回す (readme が検査する)。
 
 ## 人に直されたら

@@ -37,13 +37,13 @@ Even for a **single PR**, it's a fit when you want CI-fix and review-comment han
 
 | Step | What it does |
 |------|--------------|
-| 1 | `scripts/rebase-pass.sh` — rebase each PR branch onto the latest of its own base (parent branch for stacks, else default branch) |
+| 1 | [`scripts/rebase-pass.sh`](./pr-fix-loop/scripts/rebase-pass.sh) — rebase each PR branch onto the latest of its own base (parent branch for stacks, else default branch) |
 | 2 | (Optional) Tidy commits when a branch is ≥ 10 commits ahead — non-interactively, never losing a commit |
-| 3 | `scripts/fetch-pr-state.sh` — batch-fetch CI status + review threads + issue comments (both fully paginated) |
-| 4 | `scripts/classify-failure.sh` per failing check, then delegate to the matching `fix-ci-*` skill |
-| 5 | Fix, then `scripts/resolve-thread.sh` (native resolve) / `scripts/mark-comment-handled.sh` (handled-marker wrap) |
-| 6 | Re-run `scripts/rebase-pass.sh` to chain stacked PRs in topological order |
-| 7 | `scripts/streak.sh` — exit after N consecutive no-change passes (default 5) |
+| 3 | [`scripts/fetch-pr-state.sh`](./pr-fix-loop/scripts/fetch-pr-state.sh) — batch-fetch CI status + review threads + issue comments (both fully paginated) |
+| 4 | [`scripts/classify-failure.sh`](./pr-fix-loop/scripts/classify-failure.sh) per failing check, then delegate to the matching `fix-ci-*` skill |
+| 5 | Fix, then [`scripts/resolve-thread.sh`](./pr-fix-loop/scripts/resolve-thread.sh) (native resolve) / [`scripts/mark-comment-handled.sh`](./pr-fix-loop/scripts/mark-comment-handled.sh) (handled-marker wrap) |
+| 6 | Re-run [`scripts/rebase-pass.sh`](./pr-fix-loop/scripts/rebase-pass.sh) to chain stacked PRs in topological order |
+| 7 | [`scripts/streak.sh`](./pr-fix-loop/scripts/streak.sh) — exit after N consecutive no-change passes (default 5) |
 
 ## Scripts (the deterministic core)
 

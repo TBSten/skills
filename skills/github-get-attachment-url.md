@@ -29,8 +29,8 @@ The model does **not** improvise browser automation. It only runs the bundled ru
 
 ## How it works
 
-1. `scripts/run.sh` locates Python 3.11+ and, on first run, installs Playwright `1.61.0` + Chromium into a dedicated per-user cache (`$XDG_CACHE_HOME/github-get-attachment-url`). Installation only happens when `--allow-install` is passed, so the first run reports `setup_required` and asks for confirmation.
-2. `scripts/upload.py` launches a visible Chromium against `https://github.com/TBSten/actions-test/issues/new`, waits up to 5 minutes for a manual GitHub sign-in (persisted in a local profile for later runs), attaches each file to the issue draft, and waits for GitHub to finish uploading.
+1. [`scripts/run.sh`](./github-get-attachment-url/scripts/run.sh) locates Python 3.11+ and, on first run, installs Playwright `1.61.0` + Chromium into a dedicated per-user cache (`$XDG_CACHE_HOME/github-get-attachment-url`). Installation only happens when `--allow-install` is passed, so the first run reports `setup_required` and asks for confirmation.
+2. [`scripts/upload.py`](./github-get-attachment-url/scripts/upload.py) launches a visible Chromium against `https://github.com/TBSten/actions-test/issues/new`, waits up to 5 minutes for a manual GitHub sign-in (persisted in a local profile for later runs), attaches each file to the issue draft, and waits for GitHub to finish uploading.
 3. Only the JSON printed to stdout is interpreted — never the on-screen browser state.
 
 ## Usage

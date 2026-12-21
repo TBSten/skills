@@ -3,15 +3,16 @@
 # 書き方の決まりは .claude/rules/docs-writing.md。CI (.github/workflows/docs-check.yml) も同じものを回す。
 #
 # usage: scripts/docs-check/check.sh [--fix] [--base <git-ref>] [--no-textlint]
-#   --fix          textlint の prh (言い換え辞書) で直せるものを自動で直す
+#   --fix          textlint の prh (言い換え辞書) で直せるものと、リンクになっていないパスを自動で直す
 #   --base <ref>   <ref>...HEAD で日英の片方だけが変わった組も検出する (PR 用。例: --base origin/main)
 #   --no-textlint  Node.js が無い環境用。textlint (日本語の文章の検査) を飛ばす
 #
 # 検査するもの:
 #   1. structure  日英の組がそろっている・言語の切り替えリンク・見出しとコードブロックの構成が一致・相対リンクが切れていない・英語版に日本語が残っていない
-#   2. readme     README の一覧表が SSoT (SKILL.md の metadata / 詳細ドキュメントの frontmatter) と一致・説明は 80 文字以内
-#   3. pairs      (--base のとき) 日本語版だけ / 英語版だけを変えていない
-#   4. textlint   日本語版の言い換え辞書 (prh.yml)・である調の統一・1 文 150 文字まで
+#   2. path-links 詳細ドキュメントに書いた同梱ファイル・repo のファイルのパスがリンクになっている (--fix でリンクにする)
+#   3. readme     README の一覧表が SSoT (SKILL.md の metadata / 詳細ドキュメントの frontmatter) と一致・説明は 80 文字以内
+#   4. pairs      (--base のとき) 日本語版だけ / 英語版だけを変えていない
+#   5. textlint   日本語版の言い換え辞書 (prh.yml)・である調の統一・1 文 150 文字まで
 # stdout: すべて通れば最後に "OK docs-check"
 set -euo pipefail
 
@@ -52,6 +53,11 @@ run() {
 }
 
 run "structure" python3 "$HERE/docs_check.py" structure
+if $fix; then
+  run "path-links" python3 "$HERE/docs_check.py" path-links --fix
+else
+  run "path-links" python3 "$HERE/docs_check.py" path-links
+fi
 run "readme" python3 "$HERE/docs_check.py" readme
 if [ -n "$base" ]; then
   git -C "$ROOT" rev-parse --verify --quiet "$base" >/dev/null ||

@@ -31,7 +31,7 @@ contribute rule: このプロジェクトのコミットメッセージルール
 1. 現プロジェクトから知見を **収集** (CLAUDE.md, ルール, コードベース)
 2. 知見を rule 形式 (RULE.md) に **整理**
 3. TBSten/skills を一時ディレクトリに **clone**
-4. リポジトリの規約に従いルールファイルを **作成** し、ドキュメントの機械検査 (`scripts/docs-check/check.sh`) を通す
+4. リポジトリの規約に従いルールファイルを **作成** し、ドキュメントの機械検査 ([`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh)) を通す
 5. TBSten/skills に対して **PR を作成**
 
 ## 前提条件

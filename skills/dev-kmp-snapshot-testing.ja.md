@@ -20,7 +20,7 @@ gh skill install tbsten/skills dev-kmp-snapshot-testing
 
 ## インストールの仕組み
 
-ファイル配置・置換は `scripts/install.sh` が一括で行う
+ファイル配置・置換は [`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh) が一括で行う
 (必須: `--project` / `--package`、任意: `--module-path`, `--ui-module-path`,
 `--skip-compose`, `--dry-run`, `--force`)。script は冪等で、再実行しても
 catalog エントリや `settings.gradle.kts` の include が二重追記されることはなく、

@@ -65,17 +65,17 @@ cat1 → cat5 を sequential に walk して 60 分以内に発見を Markdown i
 
 | Script | 役割 |
 |--------|------|
-| `scripts/init-run.sh` | run ディレクトリの scaffold + 開始 epoch 記録 + `{"date","commit","dir","startedAt"}` 出力 |
+| [`scripts/init-run.sh`](./verify-exploratory-nightly/scripts/init-run.sh) | run ディレクトリの scaffold + 開始 epoch 記録 + `{"date","commit","dir","startedAt"}` 出力 |
 | `scripts/new-issue.sh <catN> <P0..P3> <slug> [title]` | 次の `<NN>` をアトミックに採番 (並列安全・gapless) して issue 雛形を生成 |
-| `scripts/summary.sh` | `issues/*.md` を集計して SUMMARY.md を生成 + format lint を JSON 報告 |
-| `scripts/check-upstream.sh` | cat4 の上流ソースを取得して version drift 表 `[{"tool","latest","project","drift"}]` を出力 |
+| [`scripts/summary.sh`](./verify-exploratory-nightly/scripts/summary.sh) | `issues/*.md` を集計して SUMMARY.md を生成 + format lint を JSON 報告 |
+| [`scripts/check-upstream.sh`](./verify-exploratory-nightly/scripts/check-upstream.sh) | cat4 の上流ソースを取得して version drift 表 `[{"tool","latest","project","drift"}]` を出力 |
 
 issue の採番・metadata 行・SUMMARY.md・上流 version 比較は script の責務。AI は issue 本文の
 記述と breaking change 判定だけを担う。
 
 ## Issue ファイル format
 
-各発見は `scripts/new-issue.sh` で生成する (手書き禁止)。パスは
+各発見は [`scripts/new-issue.sh`](./verify-exploratory-nightly/scripts/new-issue.sh) で生成する (手書き禁止)。パスは
 `.local/tmp/exploratory-nightly-<date>/issues/<NN>-<slug>.md` で、AI は本文 section だけを埋める:
 
 ```markdown

@@ -92,7 +92,7 @@ making full-screen displays trivial.
 
 | File | Description |
 |---|---|
-| `scripts/install.sh` | Copies the example tree into your project with package rename (`--package` / `--dest`) |
+| [`scripts/install.sh`](./navigation3-main-tab/scripts/install.sh) | Copies the example tree into your project with package rename (`--package` / `--dest`) |
 | `example/.../maintab/MainTab.kt` | Tab enum |
 | `example/.../maintab/MainTabNavigator.kt` | Navigator interface |
 | `example/.../maintab/MainTabScene.kt` | Scene implementation |
@@ -102,5 +102,5 @@ making full-screen displays trivial.
 | `example/.../navigation/Screen.kt` | Screen definitions + tab mapping |
 | `example/.../navigation/AppNavigation.kt` | NavDisplay integration |
 | `example/.../navigation/AppNavigator.kt` | Backstack + switchTab |
-| `references/switch-tab-logic.md` | switchTab logic explanation |
-| `references/screen-tab-mapping.md` | Screen ↔ MainTab mapping guide |
+| [`references/switch-tab-logic.md`](./navigation3-main-tab/references/switch-tab-logic.md) | switchTab logic explanation |
+| [`references/screen-tab-mapping.md`](./navigation3-main-tab/references/screen-tab-mapping.md) | Screen ↔ MainTab mapping guide |

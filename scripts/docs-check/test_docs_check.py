@@ -158,9 +158,12 @@ class DocsCheckTest(unittest.TestCase):
         self.repo = make_repo(self.root)
         self._root = docs_check.ROOT
         docs_check.ROOT = self.root
+        self._ignore = docs_check.PATH_LINK_IGNORE
+        docs_check.PATH_LINK_IGNORE = self.root / "path-link-ignore.tsv"
 
     def tearDown(self):
         docs_check.ROOT = self._root
+        docs_check.PATH_LINK_IGNORE = self._ignore
         self.tmp.cleanup()
 
     def assertOk(self, cmd, *args):
@@ -230,6 +233,48 @@ class DocsCheckTest(unittest.TestCase):
     def test_link_inside_code_block_is_ignored(self):
         self.repo.replace("skills/alpha.ja.md", "```sh\n", "```sh\n[x](./nope.md)\n")
         self.assertOk("structure")
+
+    # ---- path-links
+    def test_unlinked_bundled_path(self):
+        self.repo.write("skills/alpha/scripts/run.sh", "echo\n")
+        self.repo.replace("skills/alpha.ja.md", "何かをする。", "`scripts/run.sh` を実行する。")
+        self.assertNg("path-links", "skills/alpha.ja.md:")
+        self.assertOk("path-links", "--fix")
+        self.assertIn("[`scripts/run.sh`](./alpha/scripts/run.sh) を実行する。", self.repo.read("skills/alpha.ja.md"))
+        self.assertOk("path-links")
+        self.assertOk("structure")
+
+    def test_linked_path_and_non_paths_pass(self):
+        self.repo.write("skills/alpha/scripts/run.sh", "echo\n")
+        self.repo.replace(
+            "skills/alpha.ja.md",
+            "何かをする。",
+            "[`scripts/run.sh`](./alpha/scripts/run.sh)・`.gitignore`・`scripts/missing.sh`・`references/<mode>/guide.md`・`scripts/run.sh --fresh`",
+        )
+        self.assertOk("path-links")
+
+    def test_unlinked_repo_path_needs_three_segments(self):
+        self.repo.write("scripts/docs-check/check.sh", "echo\n")
+        self.repo.write("scripts/x.sh", "echo\n")
+        self.repo.replace("skills/alpha.ja.md", "何かをする。", "`scripts/x.sh` と `scripts/docs-check/check.sh`")
+        code, out = run("path-links")
+        self.assertEqual(code, 1, out)
+        self.assertIn("../scripts/docs-check/check.sh", out)
+        self.assertNotIn("`scripts/x.sh`", out)
+
+    def test_path_in_heading_is_ignored(self):
+        self.repo.write("skills/alpha/SKILL.md", "x\n")
+        self.repo.replace("skills/alpha.ja.md", "## 使い方", "## `SKILL.md` の使い方")
+        self.assertOk("path-links")
+
+    def test_path_link_ignore(self):
+        self.repo.write("skills/alpha/scripts/run.sh", "echo\n")
+        self.repo.replace("skills/alpha.ja.md", "何かをする。", "コピー先: `scripts/run.sh`")
+        self.assertNg("path-links", "skills/alpha.ja.md:")
+        docs_check.PATH_LINK_IGNORE.write_text("# c\nskills/alpha.ja.md\tコピー先: `scripts/run.sh`\tテスト\n", encoding="utf-8")
+        self.assertOk("path-links")
+        self.repo.replace("skills/alpha.ja.md", "コピー先: `scripts/run.sh`", "何かをする。")
+        self.assertNg("path-links", "どこにも使われていない")
 
     def test_missing_install_command(self):
         self.repo.replace("skills/beta.md", "gh skill install tbsten/skills beta", "echo hi")

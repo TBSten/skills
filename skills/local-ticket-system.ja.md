@@ -49,7 +49,7 @@ gh skill install tbsten/skills local-ticket-system
 
 | Script | 用途 |
 |--------|------|
-| `scripts/setup.sh` | 冪等なワンショットセットアップ: `.local/ticket/` + ステータスサブディレクトリの作成、テンプレートのコピー、`.gitignore` への `.local/` 追記 |
+| [`scripts/setup.sh`](./local-ticket-system/scripts/setup.sh) | 冪等なワンショットセットアップ: `.local/ticket/` + ステータスサブディレクトリの作成、テンプレートのコピー、`.gitignore` への `.local/` 追記 |
 | `scripts/new-ticket.sh <task\|bug\|chapter> <slug>` | 次の連番を算出 (`done/` `closed/` `deferred/` `archived/` も種別ごとに走査) してテンプレートからチケットを作成し、パスを出力 |
 | `scripts/move-ticket.sh <file> <done\|closed\|deferred\|archived>` | チケットのステータス移動。`deferred` 指定時は理由ブロック雛形 (実行日付き) を追記してから移動 |
 

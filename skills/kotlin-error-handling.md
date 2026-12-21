@@ -141,7 +141,7 @@ The full conventions are in [`references/conventions.md`](./kotlin-error-handlin
 
 ## Verification status
 
-`scripts/kotlin-error-handling/check/run.sh` (CI: `.github/workflows/kotlin-error-handling-check.yml`) checks the following.
+[`scripts/kotlin-error-handling/check/run.sh`](../scripts/kotlin-error-handling/check/run.sh) (CI: [`.github/workflows/kotlin-error-handling-check.yml`](../.github/workflows/kotlin-error-handling-check.yml)) checks the following.
 
 - setup.py places the base code into 5 Kotlin/JVM modules (common, domain, data, ui, testing), and it compiles with Kotlin 2.5.0, Ktor 3.6.3 and Compose runtime 1.13.1
 - Code written the fix-abnormal-cases way (`toAppError()` at the boundary, `retryIf`, Warning, `invokeSuspend`) passes its tests, and cancellation is not treated as an Error

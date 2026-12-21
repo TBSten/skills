@@ -44,7 +44,7 @@ This rule is always loaded (no path trigger). It tells Claude:
 
 ## Files
 
-The rule ships only `RULE.md` (installed as `.claude/rules/visual-explanation.md`). It deliberately
+The rule ships only [`RULE.md`](./visual-explanation/RULE.md) (installed as `.claude/rules/visual-explanation.md`). It deliberately
 has no reference files: the installer overwrites files in the current directory, and a bundled
 `.github/pull_request_template.md` would clobber an existing template. The skill's
 `setup-pr-template.sh` handles the template instead.

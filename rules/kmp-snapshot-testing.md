@@ -34,7 +34,7 @@ This is a **path-triggered rule**. When snapshot test code or test infrastructur
 
 ### Test skeleton templates
 
-New tests start from the skeletons in `docs/test/templates/` (copy & fill the TODOs) instead of having the AI write the boilerplate from scratch:
+New tests start from the skeletons in [`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) (copy & fill the TODOs) instead of having the AI write the boilerplate from scratch:
 
 | Template | For |
 |---|---|
@@ -47,12 +47,12 @@ New tests start from the skeletons in `docs/test/templates/` (copy & fill the TO
 | File | Description |
 |---|---|
 | `.claude/rules/kmp-snapshot-testing.md` | Rule definition (path-triggered) |
-| `docs/test/README.md` | Testing strategy overview |
-| `docs/test/snapshot-test.md` | Snapshot PBT testing guide (state holders, logic) |
-| `docs/test/compose-snapshot-test.md` | Compose UI snapshot testing guide |
+| [`docs/test/README.md`](./kmp-snapshot-testing/docs/test/README.md) | Testing strategy overview |
+| [`docs/test/snapshot-test.md`](./kmp-snapshot-testing/docs/test/snapshot-test.md) | Snapshot PBT testing guide (state holders, logic) |
+| [`docs/test/compose-snapshot-test.md`](./kmp-snapshot-testing/docs/test/compose-snapshot-test.md) | Compose UI snapshot testing guide |
 | `docs/test/templates/*.kt` | Test skeleton templates (copy & fill the TODOs) |
 
-> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under `docs/test/`.
+> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under [`docs/test/`](./kmp-snapshot-testing/docs/test/).
 
 ## Related
 

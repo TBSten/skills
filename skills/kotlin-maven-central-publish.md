@@ -14,13 +14,13 @@ gh skill install tbsten/skills kotlin-maven-central-publish
 
 This skill automates the setup of Maven Central publishing for Kotlin and Kotlin Multiplatform projects. The mechanical setup is done by two bundled scripts, which the agent runs as-is (no reading, rewriting, or reimplementing):
 
-- **`scripts/setup-publish.sh`** — does these three in one go.
+- **[`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh)** — does these three in one go.
   - Idempotently adds the Vanniktech Maven Publish plugin and your library version to the version catalog. The plugin version is chosen to match the Gradle wrapper / Kotlin version
   - Generates the convention plugin (`publish-convention.gradle.kts`) in `buildSrc` or an included build such as `build-logic`. GitHub URL, license, and developer info are inferred from `git remote` and the `LICENSE` file
   - Creates the GitHub Actions workflows. The runner is chosen by whether Apple targets exist
 
   It also reports plugin requests that must be rewritten for the chosen layout. Safe to re-run; never overwrites existing files without `--force`; emits a one-line result JSON.
-- **`scripts/setup-secrets.sh`** — interactive script that generates a GPG key, sends the public key to keyservers, exports the private key, and registers all 5 GitHub Secrets via `gh secret set`. The only remaining manual step is issuing the Sonatype Central Portal user token. Supports `--dry-run`.
+- **[`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh)** — interactive script that generates a GPG key, sends the public key to keyservers, exports the private key, and registers all 5 GitHub Secrets via `gh secret set`. The only remaining manual step is issuing the Sonatype Central Portal user token. Supports `--dry-run`.
 
 ## What Gets Generated
 
@@ -38,7 +38,7 @@ This skill automates the setup of Maven Central publishing for Kotlin and Kotlin
 - Kotlin project with Gradle and version catalog
 - GitHub repository
 - Sonatype Central Portal account with verified namespace
-- GPG key for artifact signing (`scripts/setup-secrets.sh` can generate one)
+- GPG key for artifact signing ([`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) can generate one)
 
 ## Usage
 
@@ -47,13 +47,13 @@ After installation, invoke with:
 - "Set up Maven Central publishing"
 - "Make publishToMavenLocal work"
 
-The skill collects project information, runs `scripts/setup-publish.sh` to generate the configuration files, applies the convention plugin to the modules to publish, and runs `scripts/setup-secrets.sh` to set up GPG keys and GitHub Secrets. `references/gpg-setup.md` and `references/github-secrets.md` serve as fallback manual instructions for environments where the scripts cannot run.
+The skill collects project information, runs [`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) to generate the configuration files, applies the convention plugin to the modules to publish, and runs [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) to set up GPG keys and GitHub Secrets. [`references/gpg-setup.md`](./kotlin-maven-central-publish/references/gpg-setup.md) and [`references/github-secrets.md`](./kotlin-maven-central-publish/references/github-secrets.md) serve as fallback manual instructions for environments where the scripts cannot run.
 
 Further references:
 
-- `references/convention-options.md` — buildSrc vs build-logic, signing strategies, artifactId / coordinates, version SSoT (catalog vs `VERSION_NAME`, no-SNAPSHOT policy), Dokka javadoc, `languageVersion` / `apiVersion` floor for older Kotlin consumers, publishing Gradle plugin modules (`GradlePlugin`)
-- `references/release-flow.md` — why the workflow looks the way it does, and the tag-push + auto GitHub Release alternative
-- `references/troubleshooting.md` — common errors (classpath conflicts, `SonatypeHost` removal, `is final`, 401, `BAD_PASSPHRASE`, ...)
+- [`references/convention-options.md`](./kotlin-maven-central-publish/references/convention-options.md) — buildSrc vs build-logic, signing strategies, artifactId / coordinates, version SSoT (catalog vs `VERSION_NAME`, no-SNAPSHOT policy), Dokka javadoc, `languageVersion` / `apiVersion` floor for older Kotlin consumers, publishing Gradle plugin modules (`GradlePlugin`)
+- [`references/release-flow.md`](./kotlin-maven-central-publish/references/release-flow.md) — why the workflow looks the way it does, and the tag-push + auto GitHub Release alternative
+- [`references/troubleshooting.md`](./kotlin-maven-central-publish/references/troubleshooting.md) — common errors (classpath conflicts, `SonatypeHost` removal, `is final`, 401, `BAD_PASSPHRASE`, ...)
 
 ## Key Technical Details
 

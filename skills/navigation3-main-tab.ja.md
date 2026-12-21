@@ -91,7 +91,7 @@ Navigation 3 の公式レシピでは、トップレベルの `Scaffold` で `Na
 
 | ファイル | 説明 |
 |---|---|
-| `scripts/install.sh` | example ツリーをパッケージ置換付きでプロジェクトにコピーする (`--package` / `--dest`) |
+| [`scripts/install.sh`](./navigation3-main-tab/scripts/install.sh) | example ツリーをパッケージ置換付きでプロジェクトにコピーする (`--package` / `--dest`) |
 | `example/.../maintab/MainTab.kt` | タブ enum |
 | `example/.../maintab/MainTabNavigator.kt` | Navigator interface |
 | `example/.../maintab/MainTabScene.kt` | Scene 実装 |
@@ -101,5 +101,5 @@ Navigation 3 の公式レシピでは、トップレベルの `Scaffold` で `Na
 | `example/.../navigation/Screen.kt` | Screen 定義 + タブマッピング |
 | `example/.../navigation/AppNavigation.kt` | NavDisplay 統合 |
 | `example/.../navigation/AppNavigator.kt` | バックスタック + switchTab |
-| `references/switch-tab-logic.md` | switchTab ロジック解説 |
-| `references/screen-tab-mapping.md` | Screen ↔ MainTab マッピングガイド |
+| [`references/switch-tab-logic.md`](./navigation3-main-tab/references/switch-tab-logic.md) | switchTab ロジック解説 |
+| [`references/screen-tab-mapping.md`](./navigation3-main-tab/references/screen-tab-mapping.md) | Screen ↔ MainTab マッピングガイド |

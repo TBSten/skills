@@ -29,7 +29,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 ### テスト骨格テンプレート
 
-新規テストは AI にボイラープレートをゼロから書かせるのではなく、`docs/test/templates/` の骨格をコピーして TODO を埋める:
+新規テストは AI にボイラープレートをゼロから書かせるのではなく、[`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) の骨格をコピーして TODO を埋める:
 
 | テンプレート | 用途 |
 |---|---|
@@ -42,12 +42,12 @@ curl -fsSL https://rules.tbsten.me/i | \
 | ファイル | 説明 |
 |---|---|
 | `.claude/rules/kmp-snapshot-testing.md` | ルール定義 (パストリガー) |
-| `docs/test/README.md` | テスト戦略の概要 |
-| `docs/test/snapshot-test.md` | スナップショット PBT テストガイド (状態ホルダー、ロジック) |
-| `docs/test/compose-snapshot-test.md` | Compose UI スナップショットテストガイド |
+| [`docs/test/README.md`](./kmp-snapshot-testing/docs/test/README.md) | テスト戦略の概要 |
+| [`docs/test/snapshot-test.md`](./kmp-snapshot-testing/docs/test/snapshot-test.md) | スナップショット PBT テストガイド (状態ホルダー、ロジック) |
+| [`docs/test/compose-snapshot-test.md`](./kmp-snapshot-testing/docs/test/compose-snapshot-test.md) | Compose UI スナップショットテストガイド |
 | `docs/test/templates/*.kt` | テスト骨格テンプレート (コピーして TODO を埋める) |
 
-> **注意:** 再インストールするとインストールされるファイルは上書きされる。`docs/test/` 以下へのローカルなカスタマイズも上書きされる点に注意する。
+> **注意:** 再インストールするとインストールされるファイルは上書きされる。[`docs/test/`](./kmp-snapshot-testing/docs/test/) 以下へのローカルなカスタマイズも上書きされる点に注意する。
 
 ## 関連
 

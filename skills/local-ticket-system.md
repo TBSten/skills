@@ -49,7 +49,7 @@ The deterministic work is handled by bundled scripts (run them as-is; no need to
 
 | Script | Usage |
 |--------|-------|
-| `scripts/setup.sh` | Idempotent one-shot setup: creates `.local/ticket/` with the status subdirectories, copies the templates, and adds `.local/` to `.gitignore` if missing |
+| [`scripts/setup.sh`](./local-ticket-system/scripts/setup.sh) | Idempotent one-shot setup: creates `.local/ticket/` with the status subdirectories, copies the templates, and adds `.local/` to `.gitignore` if missing |
 | `scripts/new-ticket.sh <task\|bug\|chapter> <slug>` | Computes the next sequence number (scanning `done/` `closed/` `deferred/` `archived/` too, per type) and creates the ticket from its template; prints the created path |
 | `scripts/move-ticket.sh <file> <done\|closed\|deferred\|archived>` | Moves a ticket between statuses; for `deferred`, appends the reason block skeleton (with today's date) before moving |
 
