@@ -51,8 +51,8 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 ## 関連
 
-プロジェクトにスナップショットテスト基盤がまだない場合は、`kmp-snapshot-testing-setup` スキルでセットアップできる:
+プロジェクトにスナップショットテスト基盤がまだない場合は、`dev-kmp-snapshot-testing` スキルでセットアップできる:
 
 ```bash
-gh skill install tbsten/skills kmp-snapshot-testing-setup
+gh skill install tbsten/skills dev-kmp-snapshot-testing
 ```

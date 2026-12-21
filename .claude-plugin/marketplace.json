@@ -48,7 +48,7 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
-        "./skills/kmp-snapshot-testing-setup",
+        "./skills/dev-kmp-snapshot-testing",
         "./skills/kotlin-cartesian-product",
         "./skills/kotlin-error-handling",
         "./skills/kotlin-style",
@@ -69,11 +69,11 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
+        "./skills/dev-kotlin-library",
+        "./skills/dev-ksp-plugin",
         "./skills/intellij-plugin-dev",
         "./skills/kotlin-compiler-plugin",
-        "./skills/kotlin-library-bootup",
-        "./skills/kotlin-maven-central-publish",
-        "./skills/ksp-plugin-setup"
+        "./skills/kotlin-maven-central-publish"
       ]
     },
     {
@@ -88,7 +88,7 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
-        "./skills/react-vite-supabase-starter"
+        "./skills/dev-react-vite-supabase"
       ]
     },
     {
@@ -103,9 +103,9 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
-        "./skills/exploratory-nightly-verification",
-        "./skills/exploratory-pr-verification",
         "./skills/pr-fix-loop",
+        "./skills/verify-exploratory-nightly",
+        "./skills/verify-exploratory-pr",
         "./skills/visual-explanation"
       ]
     },

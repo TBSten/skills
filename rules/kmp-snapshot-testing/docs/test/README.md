@@ -24,7 +24,7 @@
 ./gradlew jvmTest -Ppbt.iteration.count=100
 ```
 
-`tools/snapshot-diff.sh` が無い場合は `kmp-snapshot-testing-setup` skill (`gh skill install tbsten/skills kmp-snapshot-testing-setup`) で導入する。
+`tools/snapshot-diff.sh` が無い場合は `dev-kmp-snapshot-testing` skill (`gh skill install tbsten/skills dev-kmp-snapshot-testing`) で導入する。
 
 ## テスト骨格テンプレート
 

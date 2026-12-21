@@ -56,8 +56,8 @@ New tests start from the skeletons in [`docs/test/templates/`](./kmp-snapshot-te
 
 ## Related
 
-If your project doesn't have snapshot testing infrastructure set up yet, use the `kmp-snapshot-testing-setup` skill:
+If your project doesn't have snapshot testing infrastructure set up yet, use the `dev-kmp-snapshot-testing` skill:
 
 ```bash
-gh skill install tbsten/skills kmp-snapshot-testing-setup
+gh skill install tbsten/skills dev-kmp-snapshot-testing
 ```

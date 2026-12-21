@@ -71,7 +71,7 @@ scripts/library-watch/discover-candidates.sh --libraries /tmp/lw.yml --max 5
 
 `libraries.yml` は手で編集してよい (script 経由ならコメントを保ったまま書き換えられる)。
 
-- **追加**: `scripts/library-watch/update-state.sh add TBSten/foo --skills ksp-plugin-setup --paths '*.gradle.kts,gradle/,.github/,.claude/'` (`last_commit` には今の HEAD が入る = 次回以降の変更から調べる)
+- **追加**: `scripts/library-watch/update-state.sh add TBSten/foo --skills dev-ksp-plugin --paths '*.gradle.kts,gradle/,.github/,.claude/'` (`last_commit` には今の HEAD が入る = 次回以降の変更から調べる)
 - **見るパスの調整**: `paths` は git pathspec。`*` は階層をまたいでマッチする。生成物・snapshot のように大きくて技法を含まないパスは入れない (diff の上限を食う)
 - **調べ直す**: `last_commit` を古い commit に戻すか、`force` 付きで手動実行する
 - **外す**: `update-state.sh remove TBSten/foo`。候補に再び上がらないようにするなら続けて `ignore TBSten/foo --reason '...'`
