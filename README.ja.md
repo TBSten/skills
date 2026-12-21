@@ -198,7 +198,7 @@ gh skill install tbsten/skills dev-kotlin-android-app
 
 </td>
 <td>🧪 Experimental</td>
-<td>Android を含む KMP プロジェクトを始め、要る skill を入れて構成を最新に保つ</td>
+<td>Android を含む KMP プロジェクトを始め、要る skill とライブラリを入れて構成を最新に保つ</td>
 </tr>
 <tr>
 <td></td>

@@ -1,5 +1,5 @@
 {
-  "$comment": "dev-kotlin-android-app の手書きの設定。部品 (skill / rule) の一覧は catalog.json で、各 skill / rule の frontmatter から scripts/dev-kotlin-android-app/generate.py が作る (手で編集しない)。",
+  "$comment": "dev-kotlin-android-app の手書きの設定。部品 (skill / rule / library) の一覧は catalog.json で、各 skill / rule の frontmatter と libraries.json から scripts/dev-kotlin-android-app/generate.py が作る (手で編集しない)。",
   "repo": "TBSten/skills",
   "platforms": {
     "android": {

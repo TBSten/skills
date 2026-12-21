@@ -3,7 +3,7 @@
 [English](./dev-kotlin-android-app.md)
 
 Android アプリを含む Kotlin Multiplatform プロジェクトを始め、その後も構成を最新に保つ [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
-platform を勧め、プロジェクトに要る TBSten の skill と rule を入れる。入れた skill の中身の setup は、それぞれの skill に任せる。
+platform を勧め、プロジェクトに要る TBSten の skill と rule、とりあえず入れておくライブラリを入れる。入れた skill の中身の setup は、それぞれの skill に任せる。
 
 ## インストール
 
@@ -21,7 +21,7 @@ gh skill install tbsten/skills dev-kotlin-android-app --agent claude-code --scop
 
 | モード | 頼み方の例 | すること |
 |---|---|---|
-| setup | 「Android アプリのプロジェクトを始めたい」「このアプリに要る skill を入れて」 | platform を決め、要る skill / rule を選んで入れ、各 skill の setup に引き継ぐ |
+| setup | 「Android アプリのプロジェクトを始めたい」「このアプリに要る skill を入れて」「標準のライブラリを入れて」 | platform を決め、要る skill / rule / ライブラリを選んで入れ、各 skill の setup に引き継ぐ |
 | verify | 「プロジェクトの構成をチェックして」「skill の更新に追いつかせて」 | 入れた skill / rule の更新・改名・新しく増えた部品・足りない platform を調べ、選んだものを直す |
 
 プロジェクトを始めるとき、構成を見直したいとき、skill の更新を取り込みたいときに呼ぶ。
@@ -47,17 +47,33 @@ flowchart LR
 
 ## 入れる部品
 
-部品の一覧は、各 skill / rule が自分の frontmatter に書いた値から作る。この skill の側に一覧を手で書かないので、新しい skill を足したときに載せ忘れることがない。
+部品は skill・rule・ライブラリの 3 種類。skill と rule の一覧は、各 skill / rule が自分の frontmatter に書いた値から作る。この skill の側に一覧を手で書かないので、新しい skill を足したときに載せ忘れることがない。
+ライブラリには frontmatter が無いので、[`assets/libraries.json`](./dev-kotlin-android-app/assets/libraries.json) に手で書く。
 
-| 値 | 意味 | 部品 (2026-12 時点) |
-|---|---|---|
-| `always` | 当てはまるプロジェクトには必ず勧める | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing |
-| `recommended` | 勧める (断ってもよい) | feedback-mode, rule kmp-layered-architecture |
-| `on-demand` | 使う場面が来たら入れる | simple-loader, navigation3-main-tab, kotlin-tuple, kotlin-cartesian-product, pr-fix-loop |
+| 値 | 意味 | skill / rule (2026-12 時点) | ライブラリ (2026-12 時点) |
+|---|---|---|---|
+| `always` | 当てはまるプロジェクトには必ず勧める | kotlin-style, kotlin-error-handling, dev-kmp-snapshot-testing, rule kmp-snapshot-testing | kotlinx-datetime, kotlinx-serialization, kotlinx-coroutines, Turbine, Kermit, Ktor client, Coil, DataStore, Metro, androidx lifecycle, Navigation 3 |
+| `recommended` | 勧める (断ってもよい) | feedback-mode, rule kmp-layered-architecture | Arrow, uri-kmp, kotlinx-collections-immutable |
+| `on-demand` | 使う場面が来たら入れる | simple-loader, navigation3-main-tab, kotlin-tuple, kotlin-cartesian-product, pr-fix-loop | Mokkery, Okio, Compose Unstyled, Composables UI |
 
 KMP や Compose が前提の部品は、前提を満たさないプロジェクトには勧めない。
 
 skill がまだ無い要素 (KMP の雛形を作る、Android だけのプロジェクトを KMP にする、Desktop での Compose Hot Reload、PR ごとの Web プレビュー) は、穴として伝えるだけにする。
+
+## ライブラリの入れ方
+
+script が、各ライブラリの最新の安定版を Maven Central (DataStore は Google Maven) で調べて、次のように入れる。
+
+- `gradle/libs.versions.toml` の `[versions]` `[libraries]` `[plugins]` に書く。同じ座標や同じ名前の版が既にあれば、それを使う
+- module の `plugins { }` の後ろに plugin を足す (Kotlin の plugin より前に置くと落ちる plugin があるため)
+- source set ごとの `dependencies { }` に足す。platform ごとのもの (Ktor のエンジンなど) は、プロジェクトにある platform の分だけ入れる。KMP でないプロジェクトは `dependencies { }` に入れる
+- 一緒に要るライブラリも先に入れる (Ktor には kotlinx-serialization、Coil には Ktor)
+- 足す module の候補が 2 つ以上あるときは、どの module に足すかをユーザーと決める
+
+desugaring の設定や DataStore のファイルの置き場所のように、プロジェクトごとに書き方が違うものは、script がやることとして出し、AI が行う。
+ライブラリの版を上げるのは、この skill ではなく Renovate や Dependabot に任せる。
+
+kotest は dev-kmp-snapshot-testing が plugin と依存ごと入れるので、ライブラリの一覧には載せない。
 
 ## verify で見るもの
 
@@ -67,7 +83,7 @@ skill がまだ無い要素 (KMP の雛形を作る、Android だけのプロジ
 | skill の更新 | `gh skill update --dry-run` で新しい版があるものを出す |
 | rule の変更 | 入れた rule の本文と repo の最新を比べる |
 | 改名 | 旧名のまま入っている skill を見つけ、新名を入れる |
-| 新しい部品 | 前回の後に増えた `always` / `recommended` の部品 |
+| 新しい部品 | 前回の後に増えた `always` / `recommended` の部品 (ライブラリも含む) |
 | platform | まだ無い開発用の platform |
 
 `verify --fail-on-actions` は、やることがあると終了コード 3 で終わる。CI で定期的に回し、構成が古くなったことに気づく合図にできる。
@@ -98,12 +114,14 @@ metadata:
 
 - [`scripts/marketplace/generate.sh`](../scripts/marketplace/generate.sh) を回すと、部品の一覧 ([`skills/dev-kotlin-android-app/assets/catalog.json`](../skills/dev-kotlin-android-app/assets/catalog.json)) も作り直す
 - 値の書き忘れと、一覧から消えた ID の記録漏れ (改名は [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) の `renames`、外すなら `removed`) は、CI が弾く
+- ライブラリを足すときは [`assets/libraries.json`](./dev-kotlin-android-app/assets/libraries.json) に書き、[`scripts/dev-kotlin-android-app/check/library-build/`](../scripts/dev-kotlin-android-app/check/library-build/) のテストにそのライブラリを使うコードを足す
 
 ## 前提条件・既知の制約
 
 - GitHub CLI 2.90 以降 (`gh skill`)。skill は TBSten/skills の main から入る
 - 新規プロジェクトの雛形は、ユーザーが公式の KMP wizard で作る (wizard には script から呼べる API が無い)
 - plugin (`/plugin install tbsten-kotlin-android-app@tbsten-skills`) で入れた skill は、更新の確認の対象外である。plugin の更新で最新になる
-- 検証状況: `scripts/dev-kotlin-android-app/check/run.sh --online` で次を確かめた (CI は [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml))。各 skill の setup への引き継ぎは、まだ実際のプロジェクトで通していない
+- 検証状況: `scripts/dev-kotlin-android-app/check/run.sh --online --build` で次を確かめた (CI は [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml))。各 skill の setup への引き継ぎは、まだ実際のプロジェクトで通していない
   - platform の検出・記録・勧め
   - gh skill で実際に skill と rule を入れ、verify が更新を見つけ、update で消えること
+  - `--build` で、一覧のライブラリを全部 Compose Multiplatform のプロジェクトに入れ、それぞれを使うコードのビルドとテストが通ること (Kotlin 2.5.0・Compose Multiplatform 1.13.0)。確かめたのは JVM の target だけで、Android・iOS・Web の target ではまだ通していない

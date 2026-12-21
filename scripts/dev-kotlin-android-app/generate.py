@@ -4,6 +4,7 @@
 入力 (SSoT):
   - skills/<name>/SKILL.md の metadata.dev-kotlin-android-app (と -requires)
   - rules/<name>.md の frontmatter の dev-kotlin-android-app (と -requires)
+  - skills/dev-kotlin-android-app/assets/libraries.json (とりあえず入れておくライブラリ。skill / rule と違い frontmatter が無いので手書き)
   - skills/dev-kotlin-android-app/assets/base.json の renames / removed (改名・削除の記録)
 
 値:
@@ -29,6 +30,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills" / "dev-kotlin-android-app"
 BASE = SKILL / "assets" / "base.json"
+LIBRARIES = SKILL / "assets" / "libraries.json"
+LIBRARY_KEYS = ("with", "docs", "versions", "plugins", "artifacts", "androidDesugaringBelowApi", "notes")
+SOURCE_SETS = ("commonMain", "androidMain", "jvmMain", "iosMain", "wasmJsMain", "commonTest")
 OUT = SKILL / "assets" / "catalog.json"
 KEY = "dev-kotlin-android-app"
 GROUP = "Kotlin / Android アプリ開発"
@@ -155,7 +159,44 @@ def build() -> dict:
                 "summary": it["summary"],
             }
         )
-    entries.sort(key=lambda e: (ORDER[e["default"]], e["kind"] != "skill", e["id"]))
+    for lib in json.loads(LIBRARIES.read_text(encoding="utf-8"))["libraries"]:
+        where = f"{LIBRARIES.relative_to(ROOT)} の {lib.get('id')}"
+        for k in ("id", "default", "summary"):
+            if not lib.get(k):
+                die(f"{where} に {k} が無い", "ライブラリを入れる script が使う", f"{k} を書く")
+        if not lib.get("artifacts") and not lib.get("plugins"):
+            die(f"{where} に artifacts も plugins も無い", "入れるものが無い", "artifacts か plugins を書く")
+        keys = lib.get("versions", {})
+        for item in lib.get("artifacts", []) + lib.get("plugins", []):
+            if item.get("version") not in keys:
+                die(f"{where} の {item.get('alias')} の version '{item.get('version')}' が versions に無い", "[versions] に書く名前を versions で決める", "versions に足すか version を直す")
+            if item.get("sourceSet", "commonMain") not in SOURCE_SETS:
+                die(f"{where} の {item.get('alias')} の sourceSet が不正", " / ".join(SOURCE_SETS), "値を直す")
+        bad = [r for r in lib.get("requires", []) if r not in REQUIRES]
+        if bad:
+            die(f"{where} の requires に知らない値: {' '.join(bad)}", f"使えるのは {' '.join(REQUIRES)}", "値を直す")
+        if lib["default"] not in ORDER:
+            die(f"{where} の default '{lib['default']}' が不正", " / ".join(ORDER), "値を直す (載せないなら一覧から消して removed に足す)")
+        if lib["id"] in {e["id"] for e in entries}:
+            die(f"{where} の id が skill / rule と重なる", "install / decline は ID で部品を選ぶ", "別の id にする")
+        entries.append(
+            {
+                "id": lib["id"],
+                "kind": "library",
+                "default": lib["default"],
+                "requires": {r: True for r in lib.get("requires", [])},
+                "renamedFrom": sorted(old for old, new in renames.items() if new == lib["id"]),
+                "summary": lib["summary"],
+                **{k: lib[k] for k in LIBRARY_KEYS if k in lib},
+            }
+        )
+    libs = {e["id"] for e in entries if e["kind"] == "library"}
+    for e in entries:
+        missing = [w for w in e.get("with", []) if w not in libs]
+        if missing:
+            die(f"{LIBRARIES.relative_to(ROOT)} の {e['id']} の with に無い library: {' '.join(missing)}", "with は libraries.json の id を指す", "id を直す")
+    kind_order = {"skill": 0, "rule": 1, "library": 2}
+    entries.sort(key=lambda e: (ORDER[e["default"]], kind_order[e["kind"]], e["id"]))
 
     if OUT.exists():
         prev = {e["id"] for e in json.loads(OUT.read_text(encoding="utf-8"))["entries"]}
@@ -169,7 +210,7 @@ def build() -> dict:
             )
 
     return {
-        "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter から作る",
+        "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter と libraries.json から作る",
         "entries": entries,
     }
 

@@ -37,7 +37,7 @@ python3 "$S" decline platform:web --project <root>     # 断ったときだけ
 
 ## 4. 入れる部品を決めて入れる
 
-`plan` の `entries` を、`preselect` が true のもの (always / recommended のうち、このプロジェクトに当てはまるもの) を選んだ状態で一覧にして見せる。
+`plan` の `entries` を、`preselect` が true のもの (always / recommended のうち、このプロジェクトに当てはまるもの) を選んだ状態で一覧にして見せる。`kind` (skill / rule / library) ごとにまとめる。
 
 - `on-demand` は「使う場面が来たら入れる」部品。一覧には出すが、ユーザーが望まなければ入れない
 - `applicable` が false のものは、`notApplicableBecause` を添えて「今は入れない」側に置く
@@ -50,9 +50,14 @@ python3 "$S" decline <ID...> --project <root>
 
 `install` は skill を `gh skill install --agent claude-code --scope project` で `<root>/.claude/skills/` に、rule を `<root>/.claude/rules/` に入れる。入っているものは飛ばす。
 
+library は、最新の安定版を `gradle/libs.versions.toml` に書き、module の `plugins { }` と source set ごとの `dependencies { }` に足す (一緒に要る library も先に入れる)。
+
+- 終了コード 4 で「module の候補が 2 つ以上ある」と出たら、候補からアプリのコードがある module をユーザーと決め、`--module <:名前>` を付けて同じ `install` をやり直す
+- 結果の `todo` (desugaring を有効にする・DataStore の置き場所を作るなど) は、ここで AI が行う。終わったら Gradle の sync / build が通るかを確かめる
+
 ## 5. 入れた skill の setup に引き継ぐ
 
-`install` の出力の `next` の順に、各 skill を読んで、その skill の setup の手順があれば実行する。中身の判断はその skill の手順に従い、ここでは何も足さない。
+`install` の出力の `next` の順に、各 skill を読んで、その skill の setup の手順があれば実行する。中身の判断はその skill の手順に従い、ここでは何も足さない。library の `next` は 4. の `todo` と build の確認で済んでいる。
 
 - 入れたばかりの skill が見えないときは、Claude Code を開き直すようユーザーに伝える
-- 最後に、入れたもの・断ったもの・残った穴 (`gaps`) を短くまとめ、`.claude/` の変更をコミットするよう勧める
+- 最後に、入れたもの・断ったもの・残った穴 (`gaps`) を短くまとめ、`.claude/` と Gradle の変更をコミットするよう勧める
