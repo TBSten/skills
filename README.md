@@ -11,14 +11,16 @@
 
 ## 🧩 Install as Plugins
 
-This repository is also a Claude Code plugin marketplace (`tbsten-skills`). Skills are bundled into one plugin per group; installing a plugin installs every non-archived skill in that group. Skills are invoked as `<plugin>:<skill>` (e.g. `/tbsten-kotlin-android-app:kotlin-style`). Plugins installed under the old names without `tbsten-` move to the new names after you run `/plugin marketplace update tbsten-skills`.
+This repository is also a Claude Code plugin marketplace (`tbsten-skills`). There is one plugin per group, and installing a plugin installs every non-archived skill in that group. Skills are invoked as `<plugin>:<skill>` (e.g. `/tbsten-kotlin-android-app:kotlin-style`). Plugins installed under the old names without `tbsten-` move to the new names after you run `/plugin marketplace update tbsten-skills`.
 
 ```sh
 /plugin marketplace add TBSten/skills
 /plugin install tbsten-kotlin-library-dev@tbsten-skills
 ```
 
-On Claude Code 2.1.275 or later, the single line in the table below adds the marketplace and installs in one step. Rules and prompts are not part of the plugins; use them as described in their sections.
+The commands above add the marketplace and install a plugin in two lines. On Claude Code 2.1.275 or later, the single line in the table below does both at once.
+
+Rules and prompts are not part of the plugins. Use them as described in their own sections.
 
 <table>
 <tr>
@@ -133,7 +135,7 @@ copilot plugin marketplace add 'TBSten/skills#agent-plugins'
 copilot plugin install tbsten-kotlin-library-dev@tbsten-agent-plugins
 ```
 
-For other agents (VS Code, Cursor, Kiro, and so on), point the agent's own plugin install at `plugins/<plugin>/`. This has not been tested.
+For other agents (VS Code, Cursor, Kiro, and so on), point the agent's own plugin install method at `plugins/<plugin>/`. These agents have not been tested.
 
 </p>
 </details>
@@ -533,7 +535,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 <summary> Installing Rules </summary>
 
-Rules are installed via `rules/install.sh`. It downloads `RULE.md` into `.claude/rules/` and reference files into the current directory.
+Rules are installed via `rules/install.sh`. It downloads `RULE.md` into `.claude/rules/` and the files the rule refers to (such as documents) into the current directory.
 
 ```sh
 curl -fsSL https://rules.tbsten.me/i | \
@@ -564,7 +566,7 @@ curl -fsSL https://rules.tbsten.me/i | bash -s -- kmp-snapshot-testing -r=abc123
 
 ## 💬 Available Prompts
 
-One-shot prompts that need no skill installation. Copy the prompt in the Run column and paste it into Claude Code.
+Prompts you run once on the spot, without installing a skill. Copy the prompt in the Run column and paste it into Claude Code.
 
 <table>
 <tr>

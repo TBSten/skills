@@ -2,7 +2,7 @@
 
 [English](./navigation3-main-tab.md)
 
-Navigation 3 の SceneStrategy を活用した下タブ (BottomNavigation) 管理パターン。Kotlin Multiplatform + Compose プロジェクト向け。
+Navigation 3 の SceneStrategy を使って下タブ (BottomNavigation) を管理するパターン。Kotlin Multiplatform + Compose プロジェクト向け。
 
 ## インストール
 
@@ -12,8 +12,8 @@ gh skill install tbsten/skills navigation3-main-tab
 
 ## 概要
 
-Navigation 3 の `SceneStrategy` API を活用して下タブナビゲーションを実装するスキル。
-`MainTabScene` の `key` を固定値にすることで、タブ切り替え時に Scaffold を破棄せず中身だけ入れ替える設計。
+Navigation 3 の `SceneStrategy` API で下タブを実装するスキル。
+要点は `MainTabScene` の `key` を固定値にすることで、タブを切り替えても Scaffold を破棄せず、中身だけを入れ替える。
 
 ## アーキテクチャ
 
@@ -32,7 +32,7 @@ NavEntry.Content()    ← 実際のタブコンテンツ (Home, Chat, MyPage 等
 | コンポーネント | 役割 |
 |---|---|
 | `MainTab` | タブ種類を定義する enum |
-| `MainTabNavigator` | タブ切り替えの contract (feature モジュールの依存) |
+| `MainTabNavigator` | タブ切り替えのための interface (feature モジュールはこれに依存する) |
 | `MainTabScene` | 固定 `key` を持つ `Scene<T>` 実装 |
 | `MainTabSceneStrategy` | タブエントリをラップする `SceneStrategy<T>` |
 | `MainTabScaffold` | Material3 `NavigationBar` を含む UI |
@@ -48,7 +48,7 @@ MainTabSceneStrategy<Screen>()       // タブ画面 → MainTabScene
 
 ### metadata によるタブ判定
 
-タブ画面は型チェックではなく `NavEntry.metadata` で判定する:
+タブ画面かどうかは、画面の型ではなく `NavEntry.metadata` で判定する。
 
 ```kotlin
 entry<Home>(
@@ -56,10 +56,10 @@ entry<Home>(
 ) { HomeScreen() }
 ```
 
-### switchTab: in-place 置換
+### switchTab: その場で置き換える
 
-タブ切り替えはバックスタック内の最後のタブ画面を置換する (push ではない)。
-タブ画面がスタックに積み重ならないようにする。
+タブを切り替えるときは、バックスタックの最後のタブ画面を新しいタブ画面に置き換える (push はしない)。
+こうすることで、タブ画面がバックスタックに積み重ならない。
 
 ## なぜ公式レシピではなく SceneStrategy を使うのか？
 
@@ -67,19 +67,19 @@ Navigation 3 の公式レシピでは、トップレベルの `Scaffold` で `Na
 `NavigationBar` をナビゲーショングラフの外側に配置する方法が紹介されている。
 セットアップは簡単だが、**すべての画面が Scaffold の内側に描画される**という大きなデメリットがある。
 
-そのため、全画面表示が必要な画面（没入型メディアプレーヤー、オンボーディングフロー、カメラ画面など）の
-実装が難しくなる。`NavigationBar` と Scaffold の padding が常に存在するためである。
-ルートに応じてバーを条件付きで非表示にする回避策は複雑さを増し、
-画面遷移時に視覚的なグリッチを引き起こす可能性がある。
+そのため、全画面表示が必要な画面 (没入型のメディアプレーヤー、オンボーディング、カメラ画面など) は
+実装しにくい。`NavigationBar` と Scaffold の padding が常にあるからである。
+表示中のルートに応じてバーを隠す回避策もあるが、コードが複雑になり、
+画面遷移のときに表示が乱れることがある。
 
 本スキルの `SceneStrategy` アプローチでは、**タブ画面のみ**を Scaffold でラップする。
-非タブ画面は `SinglePaneSceneStrategy` にフォールスルーし、タブ UI なしで描画されるため、
-全画面表示が自然に実現できる。
+非タブ画面はフォールバックの `SinglePaneSceneStrategy` が受け持ち、タブの UI なしで描画される。
+そのため全画面表示も特別な対応なしでできる。
 
 | アプローチ | タブ画面 | 非タブ画面 | 全画面表示 |
 |---|---|---|---|
 | 公式レシピ (トップレベル Scaffold) | Scaffold で囲まれる | Scaffold で囲まれる | 回避策が必要 |
-| 本スキル (SceneStrategy) | MainTabScene で Scaffold | Scaffold なし | そのまま可能 |
+| 本スキル (SceneStrategy) | MainTabScene が Scaffold で囲む | Scaffold なし | そのまま可能 |
 
 ## 前提条件
 
@@ -91,7 +91,7 @@ Navigation 3 の公式レシピでは、トップレベルの `Scaffold` で `Na
 
 | ファイル | 説明 |
 |---|---|
-| [`scripts/install.sh`](./navigation3-main-tab/scripts/install.sh) | example ツリーをパッケージ置換付きでプロジェクトにコピーする (`--package` / `--dest`) |
+| [`scripts/install.sh`](./navigation3-main-tab/scripts/install.sh) | example のファイル一式を、パッケージ名を書き換えてプロジェクトにコピーする (`--package` / `--dest`) |
 | `example/.../maintab/MainTab.kt` | タブ enum |
 | `example/.../maintab/MainTabNavigator.kt` | Navigator interface |
 | `example/.../maintab/MainTabScene.kt` | Scene 実装 |

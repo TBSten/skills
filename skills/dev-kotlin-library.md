@@ -47,7 +47,7 @@ Command Line Tools still builds. `-PenableAppleTargets=true` / `-PdisableAppleTa
 |---|---|
 | `<name>-core/` | The first library module: `explicitApi()`, `@Internal<Name>Api` / `@Experimental<Name>Api` opt-in markers, a sample API and a kotest spec |
 | `build-logic/` | Included build with convention plugins `<name>.kmp` / `.jvm` / `.publish` / `.lint` / `.test`, sharing the root version catalog |
-| `integrationTest/` | A standalone Gradle build that depends on the library through its Maven coordinates, substituted by `includeBuild("../")` (optional) |
+| `integrationTest/` | A standalone Gradle build that depends on the library through its Maven coordinates, with that dependency substituted by the local sources via `includeBuild("../")` (optional) |
 | `docs/` | Astro Starlight site (en / ja) with the Dokka API reference under `/api-docs/` (optional) |
 | `.github/workflows/` | `ci.yml`, `publish.yml`, `docs.yml`, `clear-ci-cache.yml` (optional) |
 | `README.md` / `README.ja.md` / `CLAUDE.md` / `.claude/rules/` | Project docs and conventions for humans and agents |
@@ -62,7 +62,7 @@ Command Line Tools still builds. `-PenableAppleTargets=true` / `-PdisableAppleTa
 | binary-compatibility-validator | `apiDump` / `apiCheck`, with klib validation for KMP |
 | ktlint | Rules live in `.editorconfig` |
 | Backward-compatibility floor | Published metadata readable by Kotlin 2.2 on JVM / Android |
-| vanniktech maven-publish | Coordinates derived from the project path, Dokka javadoc jar, signing skipped for `publishToMavenLocal` |
+| vanniktech maven-publish | Derives coordinates from the project path and builds the javadoc jar with Dokka. Signing is skipped for `publishToMavenLocal` |
 
 ### CI & Release
 
@@ -78,18 +78,18 @@ Command Line Tools still builds. `-PenableAppleTargets=true` / `-PdisableAppleTa
 
 This skill only builds the foundation of a plain library. KSP processors, compiler plugins,
 snapshot testing, Maven Central secrets and IntelliJ plugins are handled by the dedicated skills
-listed below, which can be used on top of a project generated here.
+listed below. Each of them can be used on top of a project generated here.
 
 ### Every choice has a source
 
-Each technique in the generated project is taken from a library that runs it in production, and
-[`references/techniques.md`](./dev-kotlin-library/references/techniques.md) records where it came from and why it is there.
+Each technique in the generated project is taken from a library that runs it in production.
+[`references/techniques.md`](./dev-kotlin-library/references/techniques.md) records which library it came from and why it was added.
 
 ### The Kotlin floor on KMP
 
 Lowering `coreLibrariesVersion` breaks JS / Wasm compilation, because their stdlib klib must match
 the compiler's ABI. The build resolves the stdlib at the compiler version for JS / Wasm only, while
-the published metadata keeps the floor. JVM / Android consumers need Kotlin 2.2+, and JS / Wasm /
+the published metadata stays at the floor version. JVM / Android consumers need Kotlin 2.2+, and JS / Wasm /
 Native consumers need the Kotlin version the library was built with.
 
 ## Related Skills

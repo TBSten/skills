@@ -19,11 +19,11 @@ This skill sets up a `.local/ticket/` directory structure for managing tasks, bu
 - **Ticket type selection** — Analyzes requirements to choose the right type (task / bug / chapter) before creating
 - **Task tickets** (`task-{NNN}-{slug}.md`) — Track feature implementation with checklists
 - **Bug tickets** (`bug-{NNN}-{slug}.md`) — Document bugs with reproduction steps and fix candidates
-- **Chapter tickets** (`chapter-{slug}.md`) — Group related tasks/bugs under a higher-level goal, with scope, motivation, and a breakdown plan
-- **Lifecycle management** — Tasks/bugs: active → `done/` → `closed/`. Chapters: active → split into tasks → `archived/`. Intentional deferral → `deferred/`
-- **Emoji prefix titles** — Tickets carry a leading emoji prefix (e.g. `🗑️ Remove dead code`, `✨ Add login`, `🐛 Null pointer in user lookup`) for at-a-glance categorization
+- **Chapter tickets** (`chapter-{slug}.md`) — Group related tasks/bugs under one higher-level goal; the ticket records scope, motivation, and a breakdown plan
+- **Lifecycle management** — Tasks/bugs move from in progress → `done/` → `closed/`. Chapters move from in progress → split into tasks → `archived/`. Intentionally postponed tickets move to `deferred/`
+- **Emoji prefix titles** — Each ticket title starts with an emoji (e.g. `🗑️ Remove dead code`, `✨ Add login`, `🐛 Null pointer in user lookup`), so the kind of ticket is visible at a glance in a list
 - **Template-based** — Consistent ticket format with built-in checklist items
-- **Script-driven operations** — Bundled scripts handle the deterministic work (directory setup, sequence numbering, status moves); the AI focuses on judgment (ticket type, emoji, title, body)
+- **Script-driven operations** — Bundled scripts handle the work that always gives the same result (directory setup, sequence numbering, status moves); the AI focuses on judgment (ticket type, emoji, title, body)
 - **Language/framework agnostic** — Works with any project type
 
 ## Directory Structure
@@ -45,13 +45,13 @@ This skill sets up a `.local/ticket/` directory structure for managing tasks, bu
 
 ## Scripts
 
-The deterministic work is handled by bundled scripts (run them as-is; no need to read or reimplement them). On failure they print `ERROR:` / `WHY:` / `FIX:` to stderr.
+Work that always gives the same result is handled by bundled scripts. The AI runs them as-is instead of reading or reimplementing them. On failure they print `ERROR:` / `WHY:` / `FIX:` to stderr.
 
 | Script | Usage |
 |--------|-------|
-| [`scripts/setup.sh`](./local-ticket-system/scripts/setup.sh) | Idempotent one-shot setup: creates `.local/ticket/` with the status subdirectories, copies the templates, and adds `.local/` to `.gitignore` if missing |
-| `scripts/new-ticket.sh <task\|bug\|chapter> <slug>` | Computes the next sequence number (scanning `done/` `closed/` `deferred/` `archived/` too, per type) and creates the ticket from its template; prints the created path |
-| `scripts/move-ticket.sh <file> <done\|closed\|deferred\|archived>` | Moves a ticket between statuses; for `deferred`, appends the reason block skeleton (with today's date) before moving |
+| [`scripts/setup.sh`](./local-ticket-system/scripts/setup.sh) | One-step setup that is safe to run repeatedly: creates `.local/ticket/` with a subdirectory for each status, copies the templates, and adds `.local/` to `.gitignore` if missing |
+| `scripts/new-ticket.sh <task\|bug\|chapter> <slug>` | Computes the next sequence number per type, creates the ticket from its template, and prints the created path. The number also accounts for tickets in `done/`, `closed/`, `deferred/` and `archived/` |
+| `scripts/move-ticket.sh <file> <done\|closed\|deferred\|archived>` | Moves a ticket to the directory of the given status. For `deferred`, it first appends a skeleton for the reason (with today's date) |
 
 ## Ticket Types
 
@@ -81,7 +81,7 @@ The deterministic work is handled by bundled scripts (run them as-is; no need to
 
 ### deferred/ rules
 
-`scripts/move-ticket.sh <file> deferred` appends the following skeleton (with today's date) to the ticket before moving it; fill in the TODO placeholders afterwards:
+`scripts/move-ticket.sh <file> deferred` appends the following skeleton (with today's date) to the end of the ticket before moving it. After the move, replace the `TODO:` placeholders with the actual content.
 
 ```markdown
 **Deferred 理由**: TODO:DeferredReason

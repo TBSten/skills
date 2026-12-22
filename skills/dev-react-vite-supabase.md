@@ -2,7 +2,7 @@
 
 [日本語](./dev-react-vite-supabase.ja.md)
 
-Scaffold a new web application with React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack Router + TanStack Query + Supabase.
+A skill that scaffolds a new web application. The stack is React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack Router + TanStack Query + Supabase.
 
 ## Install
 
@@ -12,7 +12,7 @@ gh skill install tbsten/skills dev-react-vite-supabase
 
 ## Overview
 
-This skill provides a complete project scaffold for building modern SPAs with:
+This skill provides a complete project scaffold for building SPAs with the following stack.
 
 - **React 19** with TypeScript (strict mode)
 - **Vite** as build tool with `@` path aliases
@@ -25,11 +25,15 @@ This skill provides a complete project scaffold for building modern SPAs with:
 - **Playwright** for E2E tests
 - **pnpm workspace** monorepo structure
 
-The single source of truth for setup is [`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh): it places the entire
-self-contained [`example/`](./dev-react-vite-supabase/example/) (which compiles as-is), substitutes the project name, app
-display name, and primary color, runs `pnpm install`, generates shadcn/ui components,
-and creates the `.env.local` template — in one deterministic run. The AI executes the
-script as-is instead of reimplementing the steps.
+The setup steps live in one place, [`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh) (the single source of truth).
+One run of the script does all of the following, with the same result every time for the same input.
+
+- Places every file of the self-contained [`example/`](./dev-react-vite-supabase/example/) (it compiles as-is)
+- Substitutes the project name, app display name, and primary color
+- Runs `pnpm install` and generates shadcn/ui components
+- Creates the `.env.local` template
+
+The AI executes the script as-is instead of reimplementing the steps.
 
 ```sh
 scripts/scaffold.sh --name <project> --app-name "<display name>" --primary "#RRGGBB"
@@ -82,7 +86,7 @@ CSS variables in `index.css` control the entire color scheme. `scaffold.sh --pri
 
 - Node.js 20+
 - pnpm 9+
-- Network access (`pnpm install` + shadcn/ui generation; use `--skip-install` to place files only)
+- Network access (needed for `pnpm install` and shadcn/ui generation; not needed with `--skip-install` if you only place the files)
 - Supabase project (if using auth/database)
 
 ## Usage
@@ -91,4 +95,4 @@ CSS variables in `index.css` control the entire color scheme. `scaffold.sh --pri
 /dev-react-vite-supabase
 ```
 
-The skill asks for the project name, app display name, theme color, and whether to use Supabase, then runs [`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh) and verifies `pnpm test` / `pnpm build`. Without Supabase, the script emits an ACTION_REQUIRED checklist and the AI removes the auth-related code afterwards.
+The skill asks for the project name, app display name, theme color, and whether to use Supabase, then runs [`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh) and verifies `pnpm test` / `pnpm build`. Without Supabase, the script emits an ACTION_REQUIRED checklist, and the AI then removes the auth-related code.

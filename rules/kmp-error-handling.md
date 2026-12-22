@@ -7,7 +7,7 @@ group: Kotlin / Android アプリ開発
 
 [Japanese](./kmp-error-handling.ja.md)
 
-> **Archived:** This rule moved to the [kotlin-error-handling skill](../skills/kotlin-error-handling.md). The skill's setup installs the same conventions as a rule.
+> **Archived:** This rule moved to the [kotlin-error-handling skill](../skills/kotlin-error-handling.md). Running the skill's setup adds the same conventions to the project as a rule.
 
 A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) rule for error handling and warning detection in Kotlin Multiplatform + Compose projects.
 
@@ -27,15 +27,15 @@ When you modify error handling related files (`domain/**/error/`, `domain/**/uti
 
 ## What it does
 
-This is a **path-triggered rule** that enforces consistent error handling patterns across a 4-layer KMP architecture:
+This is a **path-triggered rule**, loaded when files under specific paths are modified. It enforces consistent error handling patterns across a 4-layer KMP architecture:
 
 ### Key Conventions
 
 1. **AppError sealed class** — Categorized error model with error codes (1xxx=Network, 2xxx=Auth, 3xxx=Data, 9xxx=Other) and `shouldAutoRetry` flag
 2. **Error mapping** — Data layer converts raw exceptions (HTTP, IO, Serialization) to `AppError` via `toAppError()`
 3. **CancellationException handling** — Always rethrown, never swallowed. Use `runSuspendCatching` instead of `runCatching` in suspend functions
-4. **HandleError / HandleWarning** — Composable handler interfaces defined in Domain, implemented in UI/Data, wired in App via DI
-5. **Retry/Recovery utilities** — Functional-style extension functions on `suspend () -> R` for retry, backoff, recover, timeout, measure
+4. **HandleError / HandleWarning** — Error and warning handlers. Their interfaces are defined in Domain, implemented in UI/Data, and combined in App via DI
+5. **Retry/Recovery utilities** — retry, backoff, recover, timeout, measure as extension functions on `suspend () -> R`. They can be chained together
 
 ### Layer Responsibilities
 
@@ -48,7 +48,7 @@ This is a **path-triggered rule** that enforces consistent error handling patter
 
 ### Ready-to-copy implementations
 
-The rule ships complete implementations under [`docs/error-handling/examples/`](./kmp-error-handling/docs/error-handling/examples/). Instead of having the AI re-implement them every time, copy the relevant file and replace the package (each file has a TODO header describing where it belongs):
+The rule ships complete implementations under [`docs/error-handling/examples/`](./kmp-error-handling/docs/error-handling/examples/). Instead of having the AI re-implement them every time, copy the relevant file and rewrite the package name. The TODO comment at the top of each file says where it belongs.
 
 | File | Content | Target layer |
 |---|---|---|
@@ -58,7 +58,7 @@ The rule ships complete implementations under [`docs/error-handling/examples/`](
 | `SuspendFunctionChain.kt` | All 9 retry/recovery chain utilities | Domain |
 | `HandleError.kt` / `HandleWarning.kt` | Handler interfaces | Domain |
 | `HandleErrorDefault.kt` | Default UI implementation (observable error list) | UI |
-| `ErrorHandlingProviders.kt` | DI bindings (Metro-style, adapt to your DI) | App |
+| `ErrorHandlingProviders.kt` | DI bindings (written for Metro; rewrite them for the DI library you use) | App |
 | `HandleErrorForTest.kt` | Test fakes (HandleErrorForTest / HandleWarningForTest) | Test code |
 
 ## Installed files
@@ -72,4 +72,4 @@ The rule ships complete implementations under [`docs/error-handling/examples/`](
 
 After installation, adapt the error code categories and retry strategies to match your project's specific requirements.
 
-> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under [`docs/error-handling/`](./kmp-error-handling/docs/error-handling/).
+> **Note:** Re-running the installer overwrites the installed files. Any local changes you made are lost, including those under [`docs/error-handling/`](./kmp-error-handling/docs/error-handling/).

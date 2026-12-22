@@ -2,7 +2,7 @@
 
 [English](./dev-react-vite-supabase.md)
 
-React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack Router + TanStack Query + Supabase のスタックで新規 Web アプリをスキャフォールドする。
+新しい Web アプリの雛形を作るスキル。スタックは React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui + TanStack Router + TanStack Query + Supabase である。
 
 ## インストール
 
@@ -12,12 +12,12 @@ gh skill install tbsten/skills dev-react-vite-supabase
 
 ## 概要
 
-以下の技術スタックで SPA を構築するための完全なプロジェクト雛形を提供する:
+次の技術スタックで SPA を作るための、一式そろったプロジェクト雛形を用意する。
 
 - **React 19** + TypeScript (strict モード)
 - **Vite** (ビルドツール、`@` パスエイリアス)
 - **Tailwind CSS v4** (CSS 変数によるテーマ)
-- **shadcn/ui** (Radix UI ベースのアクセシブルコンポーネント)
+- **shadcn/ui** (Radix UI ベースで、アクセシビリティに配慮したコンポーネント)
 - **TanStack Router** (型安全ルーティング + 認証ガード)
 - **TanStack Query** (サーバー状態管理)
 - **Supabase** (認証・データベース、省略可)
@@ -25,10 +25,15 @@ gh skill install tbsten/skills dev-react-vite-supabase
 - **Playwright** (E2E テスト)
 - **pnpm workspace** (モノレポ構成)
 
-セットアップの SSoT は [`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh)。自己完結した [`example/`](./dev-react-vite-supabase/example/) (そのままコンパイルが通る)
-の全ファイル配置、プロジェクト名・アプリ表示名・プライマリカラーの置換、`pnpm install`、
-shadcn/ui コンポーネント生成、`.env.local` 雛形作成までを 1 回の実行で決定的に行う。
-AI は手順を再実装せず、script をそのまま実行する。
+セットアップの手順は [`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh) に一本化している (SSoT)。
+script は 1 回の実行で、次のことをすべて行う。同じ入力なら毎回同じ結果になる。
+
+- 自己完結した [`example/`](./dev-react-vite-supabase/example/) の全ファイルの配置 (雛形はそのままでコンパイルが通る)
+- プロジェクト名・アプリ表示名・プライマリカラーの置換
+- `pnpm install` と shadcn/ui コンポーネントの生成
+- `.env.local` 雛形の作成
+
+AI は手順を自分で組み直さず、script をそのまま実行する。
 
 ```sh
 scripts/scaffold.sh --name <project> --app-name "<アプリ名>" --primary "#RRGGBB"
@@ -65,7 +70,7 @@ scripts/scaffold.sh --name <project> --app-name "<アプリ名>" --primary "#RRG
 
 ### データアクセス層
 
-画面コンポーネントから Supabase を直接 import しない。全データ操作は `src/data/<domain>/` の Hook 経由 (サンプル: `use-login.ts`, `use-user-profile.ts`)。詳細は [`references/data-layer-pattern.md`](./dev-react-vite-supabase/references/data-layer-pattern.md) を参照。
+画面コンポーネントから Supabase を直接 import しない。データ操作はすべて `src/data/<domain>/` の Hook を通す (サンプル: `use-login.ts`, `use-user-profile.ts`)。詳細は [`references/data-layer-pattern.md`](./dev-react-vite-supabase/references/data-layer-pattern.md) を参照。
 
 ### 認証フロー
 
@@ -75,13 +80,13 @@ scripts/scaffold.sh --name <project> --app-name "<アプリ名>" --primary "#RRG
 
 ### テーマ
 
-`index.css` の CSS 変数でカラースキーム全体を制御。`scaffold.sh --primary` が `--primary` と `--ring` を設定する。`--accent` などはブランドに合わせて変更する。
+`index.css` の CSS 変数でカラースキーム全体を制御する。`scaffold.sh --primary` が `--primary` と `--ring` を設定する。`--accent` などはブランドに合わせて変更する。
 
 ## 前提条件
 
 - Node.js 20+
 - pnpm 9+
-- ネットワークアクセス (`pnpm install` + shadcn/ui 生成に必要。配置だけなら `--skip-install`)
+- ネットワークアクセス (`pnpm install` と shadcn/ui の生成に必要。ファイルを配置するだけなら、`--skip-install` を付ければ不要)
 - Supabase プロジェクト (認証・DB を使う場合)
 
 ## 使い方
@@ -90,4 +95,4 @@ scripts/scaffold.sh --name <project> --app-name "<アプリ名>" --primary "#RRG
 /dev-react-vite-supabase
 ```
 
-プロジェクト名・アプリ表示名・テーマカラー・Supabase の利用有無を確認した後、[`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh) を実行し、`pnpm test` / `pnpm build` で動作確認する。Supabase を使わない場合は script が ACTION_REQUIRED を出力し、AI が認証関連コードを除去する。
+スキルはプロジェクト名・アプリ表示名・テーマカラー・Supabase を使うかどうかを確認したあと、[`scripts/scaffold.sh`](./dev-react-vite-supabase/scripts/scaffold.sh) を実行し、`pnpm test` / `pnpm build` で動作を確かめる。Supabase を使わない場合、script は ACTION_REQUIRED を出力し、それを受けて AI が認証関連のコードを取り除く。

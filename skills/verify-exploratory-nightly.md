@@ -13,7 +13,7 @@ gh skill install tbsten/skills verify-exploratory-nightly
 ## Overview
 
 Designed to run from a nightly CI job (e.g. `anthropics/claude-code-action` on a cron schedule).
-The skill walks cat1 → cat5 sequentially within a 60-minute budget, writing each finding to a
+The skill goes through the five categories described below (cat1–cat5) in order within a 60-minute budget, writing each finding to a
 Markdown issue file as it goes. At the end it produces a SUMMARY.md. **No PR side effects** —
 nightly runs are read-only.
 
@@ -23,19 +23,19 @@ but the constraints are very different:
 | | verify-exploratory-pr | verify-exploratory-nightly |
 |--|----------------------------|---------------------------------|
 | Target | a specific PR diff | the latest `main` |
-| Time budget | open-ended (loop until deadline) | 60 min, single shot |
+| Time available | repeats until the deadline | 60 min, one run only |
 | Parallelism | 5 parallel subagents | 1 agent, sequential cat1 → cat5 |
 | Output channel | PR comments + tickets | issue Markdown files only |
 | Side effects | posts PR comments | **none** (read-only) |
-| Loop / reentry | yes | no |
+| Repeat / rerun | yes | no |
 
 ## When to use
 
 - A nightly job needs to do a 60-min quality sweep of `main` without touching any PR
-- You want sequential cat coverage (parallelism is unsafe at this budget)
+- Covering the categories one at a time is enough (parallel runs are unsafe within a 60-minute budget)
 - You want findings written to disk as they're discovered (job timeout doesn't lose them)
-- You may want a downstream CI step to ship the findings to Slack / Discord / a GitHub issue —
-  this skill's output format is the contract
+- You may want a later CI step to ship the findings to Slack / Discord / a GitHub issue (this skill's
+  output format serves as the agreement with that step)
 
 ## Invariants
 
@@ -55,15 +55,15 @@ but the constraints are very different:
   if present)
 - **cat4 — Upstream release watching**: Kotlin / Compose Multiplatform / Gradle / AGP releases
   vs. the project's `libs.versions.toml`
-- **cat5 — Comparison / leftover angles**: sibling-library audit, residual TODO grep,
-  sample-app launch sanity, semver / BCP review, locale / case-folding edge cases
+- **cat5 — Comparison / remaining angles**: comparison with sibling libraries, residual TODO grep,
+  a check that the sample app launches, semver / BCP review, locale / case-folding edge cases
 
 Full details in [`categories.md`](./verify-exploratory-nightly/references/categories.md).
 
 ## Bundled scripts
 
-The deterministic parts of the run are shipped as scripts (`bash` / `git` / `curl` / `jq`),
-which the agent runs as-is instead of re-deriving the logic each night:
+The parts of the run that always give the same result are shipped as scripts (`bash` / `git` / `curl` / `jq`).
+The agent runs them as-is instead of re-deriving the logic each night.
 
 | Script | Purpose |
 |--------|---------|
@@ -102,14 +102,14 @@ Full spec in [`issue-format.md`](./verify-exploratory-nightly/references/issue-f
 ## Notification integration (optional)
 
 The skill writes Markdown; **the notification step is outside the skill's scope**. If you want
-Slack / Discord / email / GitHub Issues sync, a separate CI step parses the directory in `sort`
-order and produces the notification payload. The strict filename / metadata-line / heading
-contract in `issue-format.md` is what makes this parsing reliable.
+Slack / Discord / email / GitHub Issues sync, a separate CI step reads the files in that directory in `sort`
+order and produces the notification payload. `issue-format.md` strictly fixes the filename / metadata lines / heading
+levels so that this reading does not break easily.
 
 ## Prerequisites
 
 - Git-managed Kotlin / Gradle project (Android / JVM / KMP / Compose / server-side)
 - `gh` CLI available in the CI environment; `jq` + `curl` for the bundled scripts
 - `.local/` in `.gitignore`
-- The CI workflow file (e.g. `.github/workflows/nightly-checking.yml`) drives this skill on a
+- A CI workflow file (e.g. `.github/workflows/nightly-checking.yml`) that starts this skill runs on a
   schedule

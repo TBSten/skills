@@ -2,7 +2,7 @@
 
 [日本語](./navigation3-main-tab.ja.md)
 
-Bottom tab (BottomNavigation) management pattern using Navigation 3's SceneStrategy for Kotlin Multiplatform + Compose projects.
+A pattern for managing bottom tabs (BottomNavigation) with Navigation 3's SceneStrategy, for Kotlin Multiplatform + Compose projects.
 
 ## Install
 
@@ -31,7 +31,7 @@ NavEntry.Content()    ← Actual tab content (Home, Chat, MyPage, etc.)
 | Component | Role |
 |---|---|
 | `MainTab` | Enum defining available tabs |
-| `MainTabNavigator` | Interface for tab switching (feature module dependency) |
+| `MainTabNavigator` | Interface for tab switching (feature modules depend on it) |
 | `MainTabScene` | `Scene<T>` implementation with fixed `key` |
 | `MainTabSceneStrategy` | `SceneStrategy<T>` that wraps tab entries |
 | `MainTabScaffold` | UI with Material3 `NavigationBar` |
@@ -47,7 +47,7 @@ MainTabSceneStrategy<Screen>()       // Tab screens → MainTabScene
 
 ### Tab Detection via Metadata
 
-Tab screens are identified by `NavEntry.metadata`, not by type checking:
+Whether a screen is a tab screen is decided by `NavEntry.metadata`, not by the screen's type.
 
 ```kotlin
 entry<Home>(
@@ -59,8 +59,8 @@ This decouples the tab strategy from specific screen types.
 
 ### switchTab: In-Place Replacement
 
-Tab switching replaces the last tab screen in the backstack rather than pushing,
-preventing tab screens from stacking.
+Switching tabs replaces the last tab screen in the backstack with the new tab screen instead of pushing.
+This keeps tab screens from piling up in the backstack.
 
 ## Why SceneStrategy instead of the official recipe?
 
@@ -70,17 +70,17 @@ has a significant drawback: **every screen is rendered inside the Scaffold**, in
 
 This means full-screen experiences (e.g., immersive media players, onboarding flows, camera screens)
 become difficult to implement because the `NavigationBar` and Scaffold padding are always present.
-Workarounds like conditionally hiding the bar based on the current route add complexity and
+Hiding the bar based on the current route is a possible workaround, but it adds complexity and
 can cause visual glitches during transitions.
 
 The `SceneStrategy` approach in this skill solves this by **only wrapping tab screens** with the Scaffold.
-Non-tab screens fall through to `SinglePaneSceneStrategy` and are rendered without any tab chrome,
-making full-screen displays trivial.
+Non-tab screens are handled by the fallback `SinglePaneSceneStrategy` and are rendered without any tab UI.
+Full-screen displays therefore need no special handling.
 
 | Approach | Tab screens | Non-tab screens | Full-screen support |
 |---|---|---|---|
 | Official recipe (top-level Scaffold) | Scaffold wraps all | Scaffold wraps all | Requires workarounds |
-| This skill (SceneStrategy) | Scaffold via MainTabScene | No Scaffold | Works naturally |
+| This skill (SceneStrategy) | MainTabScene wraps them in a Scaffold | No Scaffold | Works naturally |
 
 ## Prerequisites
 
@@ -92,7 +92,7 @@ making full-screen displays trivial.
 
 | File | Description |
 |---|---|
-| [`scripts/install.sh`](./navigation3-main-tab/scripts/install.sh) | Copies the example tree into your project with package rename (`--package` / `--dest`) |
+| [`scripts/install.sh`](./navigation3-main-tab/scripts/install.sh) | Copies the example files into your project, rewriting the package name (`--package` / `--dest`) |
 | `example/.../maintab/MainTab.kt` | Tab enum |
 | `example/.../maintab/MainTabNavigator.kt` | Navigator interface |
 | `example/.../maintab/MainTabScene.kt` | Scene implementation |

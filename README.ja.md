@@ -11,14 +11,16 @@ TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキ�
 
 ## 🧩 Plugin としてインストール
 
-このリポジトリは Claude Code の plugin marketplace (`tbsten-skills`) としても使える。グループごとに 1 つの plugin にまとめており、plugin を入れるとそのグループの skill (Archived 以外) がまとめて入る。skill は `<plugin>:<skill>` の名前 (例: `/tbsten-kotlin-android-app:kotlin-style`) で呼べる。`tbsten-` の付かない旧名で入れた plugin は、`/plugin marketplace update tbsten-skills` を実行すると新しい名前に引き継がれる。
+このリポジトリは Claude Code の plugin marketplace (`tbsten-skills`) としても使える。plugin はグループごとに 1 つあり、plugin を入れるとそのグループの skill (Archived 以外) がすべて入る。skill は `<plugin>:<skill>` の名前 (例: `/tbsten-kotlin-android-app:kotlin-style`) で呼べる。`tbsten-` の付かない旧名で入れた plugin は、`/plugin marketplace update tbsten-skills` を実行すると新しい名前に引き継がれる。
 
 ```sh
 /plugin marketplace add TBSten/skills
 /plugin install tbsten-kotlin-library-dev@tbsten-skills
 ```
 
-Claude Code 2.1.275 以降は下表の 1 行だけで marketplace の追加とインストールを同時にできる。ルール・プロンプトは plugin に含まれないので、各セクションの方法で使う。
+上のコマンドは marketplace の追加とインストールを 2 行で行う。Claude Code 2.1.275 以降なら、下表の 1 行だけで両方を同時にできる。
+
+ルール・プロンプトは plugin に含まれない。それぞれのセクションに書いた方法で使う。
 
 <table>
 <tr>
@@ -133,7 +135,7 @@ copilot plugin marketplace add 'TBSten/skills#agent-plugins'
 copilot plugin install tbsten-kotlin-library-dev@tbsten-agent-plugins
 ```
 
-ほかのエージェント (VS Code、Cursor、Kiro など) では、`plugins/<plugin>/` をそのエージェントの plugin の入れ方で指定する。こちらは動作を確かめていない。
+ほかのエージェント (VS Code、Cursor、Kiro など) では、そのエージェントの plugin のインストール方法で `plugins/<plugin>/` を指定する。これらのエージェントでの動作は確かめていない。
 
 </p>
 </details>
@@ -533,7 +535,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 <summary> ルールのインストール方法 </summary>
 
-ルールは `rules/install.sh` 経由でインストールする。`RULE.md` を `.claude/rules/` に、参照ファイルをカレントディレクトリにダウンロードする。
+ルールは `rules/install.sh` 経由でインストールする。`RULE.md` を `.claude/rules/` に、ルールが参照するファイル (ドキュメントなど) をカレントディレクトリにダウンロードする。
 
 ```sh
 curl -fsSL https://rules.tbsten.me/i | \
@@ -564,7 +566,7 @@ curl -fsSL https://rules.tbsten.me/i | bash -s -- kmp-snapshot-testing -r=abc123
 
 ## 💬 利用可能なプロンプト
 
-スキルをインストールせずに使える一回限りのプロンプト集。「実行」列のプロンプトをコピーして Claude Code に貼り付けると実行できる。
+スキルをインストールせずに、その場で 1 回実行して使うプロンプト集。「実行」列のプロンプトをコピーして Claude Code に貼り付けると実行できる。
 
 <table>
 <tr>
@@ -643,7 +645,7 @@ https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/react-vi
 
 ## 🤝 スキル / ルールのコントリビュート
 
-以下の skills を使用してこのリポジトリへの Pull Request を作成してください。
+次の skill を使うと、このリポジトリへの Pull Request を作成できる。
 
 <table>
 <tr>

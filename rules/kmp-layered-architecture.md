@@ -26,7 +26,7 @@ When you modify files in `app/`, `ui/`, `domain/`, or `data/` directories, Claud
 
 ## What it does
 
-This is a **path-triggered rule**. When code in any of the 4 layers is modified, Claude Code is instructed to read the corresponding architecture document first.
+This is a **path-triggered rule**, loaded when files under specific paths are modified. When code in any of the 4 layers is modified, Claude Code is instructed to read the corresponding architecture document first.
 
 | Path pattern | Document |
 |---|---|
@@ -35,12 +35,12 @@ This is a **path-triggered rule**. When code in any of the 4 layers is modified,
 | `domain/**/*.kt` | [`docs/architecture/domain.md`](./kmp-layered-architecture/docs/architecture/domain.md) |
 | `data/**/*.kt` | [`docs/architecture/data.md`](./kmp-layered-architecture/docs/architecture/data.md) |
 
-### Mechanical convention checks & feature scaffolding
+### Mechanical convention checks and feature scaffolding
 
-Instead of relying on the AI to remember the conventions, the rule ships:
+So that the conventions can be checked without relying on the AI's memory, the rule ships the following.
 
 - **[`docs/architecture/templates/ArchitectureConventionTest.kt`](./kmp-layered-architecture/docs/architecture/templates/ArchitectureConventionTest.kt)** — a [Konsist](https://docs.konsist.lemonappdev.com/) test template that verifies layer dependencies (per the diagram in `README.md`), the `Providers` suffix rule (no `Module` / singular `Provider`), and the `Impl` / `Fake` naming rules. Copy it into a jvmTest source set and replace the TODO constants at the top.
-- **[`tools/kmp-layered-architecture/new-feature.sh`](./kmp-layered-architecture/tools/kmp-layered-architecture/new-feature.sh)** — a scaffold script that generates `ui/feature/<name>/` (Screen / ViewModel / Navigation) from [`docs/architecture/templates/feature/`](./kmp-layered-architecture/docs/architecture/templates/feature/). Additions to existing files (settings.gradle.kts, ui/navigation files, DI Providers) cannot be automated, so the script prints the snippets to stdout for you (or the AI) to apply:
+- **[`tools/kmp-layered-architecture/new-feature.sh`](./kmp-layered-architecture/tools/kmp-layered-architecture/new-feature.sh)** — a scaffold script that generates `ui/feature/<name>/` (Screen / ViewModel / Navigation) from [`docs/architecture/templates/feature/`](./kmp-layered-architecture/docs/architecture/templates/feature/). Additions to existing files (settings.gradle.kts, ui/navigation files, DI Providers) cannot be automated, so the script prints the snippets to stdout, and the AI or a human applies them.
 
 ```bash
 bash tools/kmp-layered-architecture/new-feature.sh Home com.example.app.ui.feature.home
@@ -64,4 +64,4 @@ bash tools/kmp-layered-architecture/new-feature.sh Home com.example.app.ui.featu
 
 After installation, edit the documents in [`docs/architecture/`](./kmp-layered-architecture/docs/architecture/) to match your project's specific architecture decisions, naming conventions, and DI framework.
 
-> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under [`docs/architecture/`](./kmp-layered-architecture/docs/architecture/) and [`tools/kmp-layered-architecture/`](./kmp-layered-architecture/tools/kmp-layered-architecture/).
+> **Note:** Re-running the installer overwrites the installed files. Any local changes you made are lost, including those under [`docs/architecture/`](./kmp-layered-architecture/docs/architecture/) and [`tools/kmp-layered-architecture/`](./kmp-layered-architecture/tools/kmp-layered-architecture/).
