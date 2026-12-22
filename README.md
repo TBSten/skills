@@ -5,22 +5,25 @@
 
 [日本語](./README.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-[Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills and rules collection by TBSten.
+A collection of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills, rules and prompts by TBSten.
+They make it easier to hand work on Kotlin / Android apps, Kotlin libraries, web frontends, Git / GitHub, testing and verification to AI.
+
+## 🚀 Usage
+
+Pick what you want from the lists below and install it the way its kind requires. Each name links to request examples and what happens.
+
+| Kind | What it is | How to install |
+|---|---|---|
+| skill | Procedures and scripts the AI uses when you ask | Run the `gh skill install` from the list. You can also install a whole group as a plugin |
+| rule | Conventions placed in `.claude/rules/` that apply automatically without being asked | Run the `curl` from the list |
+| prompt | Instructions run once without installing anything | Paste the text from the Run column into Claude Code |
 
 > **Status:** 🌱 WIP · 🧪 Experimental · ✅ Active · 💎 Active-Prime · ❌ Archived
 
 ## 🧩 Install as Plugins
 
-This repository is also a Claude Code plugin marketplace (`tbsten-skills`). There is one plugin per group, and installing a plugin installs every non-archived skill in that group. Skills are invoked as `<plugin>:<skill>` (e.g. `/tbsten-kotlin-android-app:kotlin-style`). Plugins installed under the old names without `tbsten-` move to the new names after you run `/plugin marketplace update tbsten-skills`.
-
-```sh
-/plugin marketplace add TBSten/skills
-/plugin install tbsten-kotlin-library-dev@tbsten-skills
-```
-
-The commands above add the marketplace and install a plugin in two lines. On Claude Code 2.1.275 or later, the single line in the table below does both at once.
-
-Rules and prompts are not part of the plugins. Use them as described in their own sections.
+There is one plugin per group, and installing a plugin installs every non-archived skill in that group.
+Skills are invoked as `<plugin>:<skill>` (e.g. `/tbsten-kotlin-android-app:kotlin-style`). Rules and prompts are not part of the plugins.
 
 <table>
 <tr>
@@ -118,12 +121,21 @@ Rules and prompts are not part of the plugins. Use them as described in their ow
 </tr>
 </table>
 
+Adding the marketplace and installing in the single line of the table needs Claude Code 2.1.275 or later. On earlier versions, use these two lines instead.
+
+```sh
+/plugin marketplace add TBSten/skills
+/plugin install tbsten-kotlin-library-dev@tbsten-skills
+```
+
+Plugins installed under the old names without `tbsten-` move to the new names after you run `/plugin marketplace update tbsten-skills`.
+
 <details><summary>Use with agents other than Claude Code</summary>
 <p>
 
 The same plugins are also distributed in the [Agent Plugins 1.0](https://agent-plugins.org/specification) format. Agent Plugins is a plugin format that agents such as Codex and GitHub Copilot can all read.
 
-Each `plugins/<plugin>/` directory on the `agent-plugins` branch is one plugin, with the same contents as the table above. CI (`scripts/agent-plugins/build.sh`) rebuilds the branch whenever skills change on main, so do not edit it by hand. The marketplace name is `tbsten-agent-plugins`.
+Each `plugins/<plugin>/` directory on the `agent-plugins` branch is one plugin, with the same contents as the table above. The marketplace name is `tbsten-agent-plugins`.
 
 ```sh
 # Codex

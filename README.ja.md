@@ -5,22 +5,25 @@
 
 [English](./README.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル・ルールコレクション。
+TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 向けのスキル・ルール・プロンプト集。
+Kotlin / Android アプリ、Kotlin ライブラリ、Web フロントエンド、Git / GitHub、テスト・検証などの作業を AI に任せやすくする。
+
+## 🚀 使い方
+
+使いたいものを下の一覧から選び、種類に合った方法で入れる。名前のリンク先に、頼み方の例と何が起きるかを書いている。
+
+| 種類 | 何か | 入れ方 |
+|---|---|---|
+| skill | 頼んだときに AI が使う手順と script | 一覧の `gh skill install` を実行する。グループごとの plugin でまとめて入れてもよい |
+| rule | `.claude/rules/` に入り、頼まなくても自動で効く規約 | 一覧の `curl` を実行する |
+| prompt | 何も入れずに 1 回だけ実行する指示書 | 一覧の「実行」列の文を Claude Code に貼り付ける |
 
 > **ステータス:** 🌱 WIP ・ 🧪 Experimental ・ ✅ Active ・ 💎 Active-Prime ・ ❌ Archived
 
 ## 🧩 Plugin としてインストール
 
-このリポジトリは Claude Code の plugin marketplace (`tbsten-skills`) としても使える。plugin はグループごとに 1 つあり、plugin を入れるとそのグループの skill (Archived 以外) がすべて入る。skill は `<plugin>:<skill>` の名前 (例: `/tbsten-kotlin-android-app:kotlin-style`) で呼べる。`tbsten-` の付かない旧名で入れた plugin は、`/plugin marketplace update tbsten-skills` を実行すると新しい名前に引き継がれる。
-
-```sh
-/plugin marketplace add TBSten/skills
-/plugin install tbsten-kotlin-library-dev@tbsten-skills
-```
-
-上のコマンドは marketplace の追加とインストールを 2 行で行う。Claude Code 2.1.275 以降なら、下表の 1 行だけで両方を同時にできる。
-
-ルール・プロンプトは plugin に含まれない。それぞれのセクションに書いた方法で使う。
+plugin はグループごとに 1 つあり、入れるとそのグループの skill (Archived 以外) がすべて入る。
+skill は `<plugin>:<skill>` の名前 (例: `/tbsten-kotlin-android-app:kotlin-style`) で呼べる。ルール・プロンプトは plugin に含まれない。
 
 <table>
 <tr>
@@ -118,12 +121,21 @@ TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキ�
 </tr>
 </table>
 
+表の 1 行で marketplace の追加とインストールを同時に行うには、Claude Code 2.1.275 以降が要る。それより前の版では次の 2 行で行う。
+
+```sh
+/plugin marketplace add TBSten/skills
+/plugin install tbsten-kotlin-library-dev@tbsten-skills
+```
+
+`tbsten-` の付かない旧名で入れた plugin は、`/plugin marketplace update tbsten-skills` を実行すると新しい名前に引き継がれる。
+
 <details><summary>Claude Code 以外のエージェントで使う</summary>
 <p>
 
 同じ plugin を [Agent Plugins 1.0](https://agent-plugins.org/specification) 形式でも配っている。Agent Plugins は、Codex や GitHub Copilot などのエージェントが共通で読める plugin の形式である。
 
-`agent-plugins` ブランチの `plugins/<plugin>/` が 1 つの plugin で、中身は上の表と同じである。main の skill が変わるたびに CI (`scripts/agent-plugins/build.sh`) が作り直すので、このブランチは手で直さない。marketplace 名は `tbsten-agent-plugins` である。
+`agent-plugins` ブランチの `plugins/<plugin>/` が 1 つの plugin で、中身は上の表と同じである。marketplace 名は `tbsten-agent-plugins` である。
 
 ```sh
 # Codex
