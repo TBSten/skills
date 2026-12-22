@@ -12,11 +12,11 @@ gh skill install tbsten/skills contribute-batch
 
 ## Overview
 
-This skill acts as an orchestrator: it collects multiple pieces of knowledge from the current project, triages each one into skill / rule / prompt (or skips it), creates the artifacts in parallel with subagents, and bundles everything into one pull request to the TBSten/skills repository. Use contribute-skill / contribute-rule / contribute-prompt instead when you only need a single artifact of a known type.
+This skill acts as an orchestrator that coordinates several tasks. It collects multiple pieces of knowledge from the current project and triages each one into skill / rule / prompt (some may be skipped). Subagents create the artifacts in parallel, and everything is bundled into one pull request to the TBSten/skills repository. Use contribute-skill / contribute-rule / contribute-prompt instead when you only need a single artifact of a known type.
 
 ## Usage
 
-After installing the skill, ask Claude to contribute a batch of knowledge from your current project:
+After installing the skill, ask Claude Code in the project that holds the knowledge to contribute it in bulk, for example:
 
 ```
 知見をまとめて contribute して: このプロジェクトのセットアップ手順と運用規約
@@ -28,14 +28,14 @@ contribute batch: CLAUDE.md と .claude/rules/ の知見を仕分けして PR �
 
 ## What it does
 
-1. **Collects knowledge** from the current project (CLAUDE.md, rules, skills, codebase)
-2. **Triages** each piece into skill / rule / prompt (or skip) and confirms the plan with you
-3. **Prepares a workspace** via the bundled [`scripts/setup-workspace.sh`](./contribute-batch/scripts/setup-workspace.sh) (clone + working branch, idempotent)
+1. **Collects** multiple pieces of knowledge from the current project's CLAUDE.md, rules, skills, and codebase
+2. **Triages** each piece into skill / rule / prompt (or skip), shows the result as a table, and confirms it with you
+3. **Prepares a workspace** via the bundled [`scripts/setup-workspace.sh`](./contribute-batch/scripts/setup-workspace.sh) (clone and create a working branch; running it again gives the same result)
 4. **Creates artifacts in parallel** with subagents (max 5), each following the repository's contribute guides
 5. **Integrates** the results: updates the README tables, runs self-reviews (including the docs check [`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh)), commits in meaningful units, and creates **one PR**
 
 ## Requirements
 
 - `git` installed
-- `gh` CLI installed and authenticated (`gh auth login`)
+- `gh` CLI installed and authenticated with `gh auth login`
 - Write access to the TBSten/skills repository (or a fork)

@@ -2,7 +2,7 @@
 
 [English](./kmp-snapshot-testing.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-Kotlin Multiplatform プロジェクト向けのスナップショット PBT (Property-Based Testing) ルール。Kotest と Turbine を使用。
+Kotlin Multiplatform プロジェクトで、Kotest と Turbine を使ったスナップショット PBT (Property-Based Testing) を書くための Claude Code ルール。
 
 ## クイックスタート
 
@@ -15,11 +15,11 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 ### 2. コーディング開始:
 
-スナップショットテストコードやテスト基盤を変更すると、Claude Code が自動的にテストドキュメントを読んでから作業する。
+Claude Code がスナップショットテストのコードやテスト基盤を変更するときは、作業の前にテストのドキュメントを自動で読む。
 
 ## 動作内容
 
-**パストリガールール**。スナップショットテストコードやテスト基盤が変更される際、テストドキュメントを事前に読むよう Claude Code に指示する。
+特定のパスのファイルを触るときにだけ働く **パストリガールール** である。次のパスのファイルを変更する前に、テストのドキュメントを読むよう Claude Code に指示する。
 
 | パスパターン | 説明 |
 |---|---|
@@ -29,7 +29,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 ### テスト骨格テンプレート
 
-新規テストは AI にボイラープレートをゼロから書かせるのではなく、[`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) の骨格をコピーして TODO を埋める:
+新しいテストは、AI にボイラープレートをゼロから書かせない。[`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) の骨格をコピーし、TODO を埋めて作る。
 
 | テンプレート | 用途 |
 |---|---|
@@ -47,11 +47,11 @@ curl -fsSL https://rules.tbsten.me/i | \
 | [`docs/test/compose-snapshot-test.md`](./kmp-snapshot-testing/docs/test/compose-snapshot-test.md) | Compose UI スナップショットテストガイド |
 | `docs/test/templates/*.kt` | テスト骨格テンプレート (コピーして TODO を埋める) |
 
-> **注意:** 再インストールするとインストールされるファイルは上書きされる。[`docs/test/`](./kmp-snapshot-testing/docs/test/) 以下へのローカルなカスタマイズも上書きされる点に注意する。
+> **注意:** 再インストールすると、インストールしたファイルは上書きされる。[`docs/test/`](./kmp-snapshot-testing/docs/test/) 以下を自分で書き換えていた場合、その変更も消える。
 
 ## 関連
 
-プロジェクトにスナップショットテスト基盤がまだない場合は、`dev-kmp-snapshot-testing` スキルでセットアップできる:
+プロジェクトにスナップショットテストの基盤がまだ無いときは、`dev-kmp-snapshot-testing` スキルで用意できる。
 
 ```bash
 gh skill install tbsten/skills dev-kmp-snapshot-testing

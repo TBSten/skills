@@ -2,7 +2,7 @@
 
 [日本語](./kotlin-compiler-plugin.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill for Kotlin K2 Compiler Plugins (FIR + IR): setting up a new project, designing / reviewing / researching precedents, adding or removing supported Kotlin versions, and scaffolding cross-module compile-time collection.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that covers Kotlin K2 Compiler Plugin (FIR + IR) development. It handles four things: setting up a new project, designing / reviewing / researching precedents, adding or removing supported Kotlin versions, and scaffolding a mechanism that collects declarations across modules at compile time.
 
 It merges the former `kotlin-compiler-plugin-setup`, `kotlin-compiler-plugin-dev` and `collector-compiler-plugin` skills. [`SKILL.md`](./kotlin-compiler-plugin/SKILL.md) only routes the request to one mode, and each mode's guide lives in `references/<mode>/guide.md`, so the agent loads only what the task needs.
 
@@ -50,7 +50,7 @@ kotlin-compiler-plugin/
 
 ### How It Works
 
-The skill runs [`scripts/scaffold.sh`](./kotlin-compiler-plugin/scripts/scaffold.sh), which copies the complete project skeleton from [`example/`](./kotlin-compiler-plugin/example/) — build files plus ready-made Kotlin sources (CommandLineProcessor, CompilerPluginRegistrar, IR/FIR extensions, a no-op transformer, a kctfork test helper, and integration-test entry points), written with the real package `com.example.compilerpluginsetup` and an `Example` class prefix — and replaces/renames everything to your project name, package, group ID, and plugin ID. The agent executes the script as-is (no manual transcription of code from docs), reviews the generated files, and verifies the build.
+The skill runs [`scripts/scaffold.sh`](./kotlin-compiler-plugin/scripts/scaffold.sh). The script copies the complete project skeleton from [`example/`](./kotlin-compiler-plugin/example/), replaces the names inside with your project name, package, group ID, and plugin ID, and renames the files. The skeleton consists of build files and Kotlin sources. The Kotlin sources are written with the real package `com.example.compilerpluginsetup` and an `Example` class prefix. They contain a CommandLineProcessor, a CompilerPluginRegistrar, IR/FIR extensions, a no-op transformer, a kctfork test helper, and integration-test entry points. The agent executes the script as-is (no manual transcription of code from docs), reviews the generated files, and verifies the build.
 
 ### What Gets Set Up
 
@@ -64,7 +64,7 @@ The skill runs [`scripts/scaffold.sh`](./kotlin-compiler-plugin/scripts/scaffold
 | `runtime/` | Kotlin Multiplatform API declarations (one placeholder marker) |
 | `integration-test/test-jvm/` | JVM end-to-end test with `kotlinCompilerPluginClasspath` |
 | `integration-test/test-kmp/` | KMP (JVM + JS) end-to-end test with `kotlinCompilerPluginClasspath` |
-| `integration-test/test-gradle-plugin/` | Gradle TestKit E2E: a fixture build applies `plugins { id(...) }` and resolves everything via `includeBuild` + `dependencySubstitution` |
+| `integration-test/test-gradle-plugin/` | Gradle TestKit E2E tests: a fixture build applies the plugin with `plugins { id(...) }` and resolves it from this repository via `includeBuild` + `dependencySubstitution` |
 | `.github/workflows/` | `ci.yml` (PR-only cancel, paths-ignore, reports on failure, `final` fan-in job) and `release.yml` (tag push, tag == version check, Maven Central, GitHub Release) |
 
 #### Build Configuration
@@ -109,7 +109,7 @@ Uses kctfork to compile Kotlin source in-memory and verify results via reflectio
 
 ### Related
 
-- [kitakkun/kotlin-compiler-plugin-skills](https://github.com/kitakkun/kotlin-compiler-plugin-skills) (MIT, by kitakkun) — after scaffolding, the skill points to its guides for bootstrap, official test infrastructure (diagnostic / box tests, complementary to kctfork), Gradle plugin integration, and multi-version support. Referenced by raw URL (not copied); a locally installed copy is preferred
+- [kitakkun/kotlin-compiler-plugin-skills](https://github.com/kitakkun/kotlin-compiler-plugin-skills) (MIT, by kitakkun) — guides to consult after scaffolding. They cover bootstrap, official test infrastructure (diagnostic / box tests, complementary to kctfork), Gradle plugin integration, and multi-version support. The skill references them by raw URL instead of copying them, and prefers a locally installed copy
 - [Dev mode](#dev-mode) — precedent research across 30+ plugins, the full kitakkun topic map for FIR/IR extensions, and adding/removing supported Kotlin versions
 
 ## Dev Mode
@@ -190,7 +190,7 @@ Ready-to-copy files for target projects that lack the multi-version test infrast
 
 ### Background
 
-[metro](https://github.com/ZacSweers/metro) and [koin-compiler-plugin](https://github.com/InsertKoinIO/koin-compiler-plugin) both use a Kotlin Compiler Plugin to discover and aggregate annotated classes across multiple modules at compile time. The mechanism is useful beyond DI frameworks, but implementing a compiler plugin has a high barrier to entry. This skill generalizes the pattern so you can add the same mechanism to your own project. It covers cross-module collection that KSP cannot do.
+[metro](https://github.com/ZacSweers/metro) and [koin-compiler-plugin](https://github.com/InsertKoinIO/koin-compiler-plugin) both use a Kotlin Compiler Plugin to collect annotated classes from multiple modules at compile time. The mechanism is useful beyond DI frameworks, but implementing a compiler plugin has a high barrier to entry. This skill generalizes the pattern so you can add the same mechanism to your own project. It handles collection across modules, which KSP cannot do.
 
 ### How It Works
 

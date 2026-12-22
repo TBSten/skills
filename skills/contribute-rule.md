@@ -12,11 +12,11 @@ gh skill install tbsten/skills contribute-rule
 
 ## Overview
 
-This skill automates the process of packaging project-specific conventions, best practices, and guidelines into a reusable Claude Code rule and creating a pull request to the TBSten/skills repository.
+This skill turns project-specific conventions, best practices, and guidelines into a reusable Claude Code rule. It then automates everything up to opening a pull request to the TBSten/skills repository.
 
 ## Usage
 
-After installing the skill, ask Claude to contribute knowledge from your current project as a rule:
+After installing the skill, ask Claude Code in the project that holds the knowledge, for example:
 
 ```
 この規約をルールとして登録して: Kotlin のコーディング規約
@@ -28,7 +28,7 @@ contribute rule: このプロジェクトのコミットメッセージルール
 
 ## What it does
 
-1. **Collects knowledge** from the current project (CLAUDE.md, rules, codebase)
+1. **Collects knowledge** from the current project's CLAUDE.md, rules, and codebase
 2. **Organizes** the knowledge into a rule format (RULE.md)
 3. **Clones** TBSten/skills to a temp directory
 4. **Creates** rule files following the repository's conventions and passes the docs check ([`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh))
@@ -37,5 +37,5 @@ contribute rule: このプロジェクトのコミットメッセージルール
 ## Requirements
 
 - `git` installed
-- `gh` CLI installed and authenticated (`gh auth login`)
+- `gh` CLI installed and authenticated with `gh auth login`
 - Write access to the TBSten/skills repository (or a fork)

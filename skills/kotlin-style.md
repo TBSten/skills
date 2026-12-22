@@ -37,8 +37,8 @@ Without a target, it reviews the uncommitted changes, or the diff against the ba
 ## What it does
 
 1. Decides the target (files, directories, or a diff)
-2. Runs [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) to collect the violations a machine can decide and the candidates that need a check, and receives the rules that apply to the target code
-3. Confirms the candidates by looking at types and call targets, and reads the code against the rules it received
+2. Runs [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py). The script reports the violations a machine can decide and the candidates that need a check. It also prints the rules that apply to the target code
+3. Decides whether each candidate is a real violation by looking at types and call targets. For the rest, reads the code against the rules that were printed
 4. Reports a table per file: line, rule ID, finding, and how to fix it
 
 It only changes code when the user asks for it.
@@ -156,7 +156,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `kotest-free-spec` | Tests use kotest FreeSpec, with names that say what they guarantee | review |
 
 "script (candidate)" marks rules that cannot be decided without types or call targets. The script reports them as candidates, and the AI confirms them before reporting.
-For example, an `else` is only a violation when the subject of the `when` is a sealed type or an enum.
+For example, an `else` is only a violation when the value passed to the `when` is a sealed type or an enum.
 
 ## Setup report
 
@@ -179,7 +179,7 @@ Show the setup report of this project
 | `android-config-object` | SDK or JVM versions are written directly in build files |
 | `kotest` | Neither the build files nor the version catalog has a kotest dependency |
 
-A review tells you too. When a project that has never been given a report lacks something, the review ends with one sentence about it.
+A review also tells you about missing items. When a project that has never been given a report lacks something, the review ends with one sentence about it.
 It tells you again when the skill is updated and the items or the bundled kit change.
 
 The version of the skill that produced the report and the items marked as not needed are kept in `.claude/kotlin-style-setup.json` in the project.
@@ -215,7 +215,7 @@ private fun MyButtonPreview() = PreviewRoot {
 | Choose the presentation | `.slider` / `.field` / `.stepper` for numbers, `.row` / `.dropdown` / `.radio` for choices |
 | See that a callback was called | `event(name = "onClick")`; with arguments, `valueEvent(...)`, `valueEvent2(...)`, `valueEvent3(...)` |
 | Also change a state of the preview when called | `event(name = "onDismiss") { visible = false }` |
-| Pass a type that has no kind | `choiceParameter(default = ..., hints = ...)`, `enumParameter(default = ...)` |
+| Pass a type that has no dedicated `xxxParameter` (kind) | `choiceParameter(default = ..., hints = ...)`, `enumParameter(default = ...)` |
 
 Density, font scale, RTL, the background color, the content color and so on can be switched from the Environment section of the panel without writing anything. On Android the dark theme can be switched too.
 
@@ -235,7 +235,7 @@ Add PreviewRoot to this project
 ```
 
 The `xxxParameter` kinds are grouped into tiers.
-`scripts/preview_root.py scan` counts the parameter types of the composables in the project and recommends the highest tier that has a type in use.
+`scripts/preview_root.py scan` counts the parameter types of the composables in the project. It then recommends tiers up to the highest one that contains a type in use.
 
 | Tier | Types it covers |
 |---|---|

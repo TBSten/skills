@@ -37,8 +37,8 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 ## 何をするか
 
 1. 対象 (ファイル・ディレクトリ・差分) を決める
-2. [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) を実行し、機械で決まる違反と確かめが要る候補を集め、対象のコードに効くルールの本文を受け取る
-3. 候補を型や呼び先を見て確定し、受け取ったルールでコードを読んで判断する
+2. [`scripts/check_style.py`](./kotlin-style/scripts/check_style.py) を実行する。script は、機械で決まる違反と、確かめる必要がある候補を出す。あわせて、対象のコードに当てはまるルールの本文も出す
+3. 型や呼び出し先を見て、候補が本当に違反かを決める。ほかは、出てきたルールの本文に照らしてコードを読み、判断する
 4. ファイルごとに「行・ルール ID・指摘・直し方」の表で報告する
 
 直すのは、ユーザーが求めたときだけである。
@@ -155,8 +155,8 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 |---|---|---|
 | `kotest-free-spec` | テストは kotest の FreeSpec。テスト名は日本語で何を保証するか | レビュー |
 
-「script (候補)」は、型や呼び先を見ないと決まらないものである。script は候補として出し、AI が確かめてから指摘にする。
-たとえば `else` は、`when` の主語が sealed 型や enum のときだけ違反になる。
+「script (候補)」は、型や呼び出し先を見ないと決まらないルールである。script は候補として出し、AI が確かめてから指摘にする。
+たとえば `else` は、`when` に渡す値が sealed 型や enum のときだけ違反になる。
 
 ## setup レポート
 
@@ -179,7 +179,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `android-config-object` | build ファイルに SDK・JVM の版が直接書かれている |
 | `kotest` | build ファイルと version catalog に kotest の依存が無い |
 
-レビューのときにも知らせる。まだレポートを出していないプロジェクトに足りないものがあれば、レビューの報告の最後に 1 文で伝える。
+足りないものは、レビューのときにも知らせる。まだレポートを出していないプロジェクトに足りないものがあれば、レビューの報告の最後に 1 文で伝える。
 skill が更新されて項目や同梱の一式が変わったときも、もう一度伝える。
 
 レポートを出した skill の版と「要らない」にした項目は、プロジェクトの `.claude/kotlin-style-setup.json` に残る。
@@ -215,7 +215,7 @@ private fun MyButtonPreview() = PreviewRoot {
 | 見せ方を選ぶ | 数値は `.slider` / `.field` / `.stepper`、候補は `.row` / `.dropdown` / `.radio` |
 | コールバックが呼ばれたことを見る | `event(name = "onClick")`。引数があるものは `valueEvent(...)`・`valueEvent2(...)`・`valueEvent3(...)` |
 | 呼ばれたときに Preview の状態も変える | `event(name = "onDismiss") { visible = false }` |
-| 種別が無い型に渡す | `choiceParameter(default = ..., hints = ...)`・`enumParameter(default = ...)` |
+| 専用の `xxxParameter` (種別) が無い型に渡す | `choiceParameter(default = ..., hints = ...)`・`enumParameter(default = ...)` |
 
 density・fontScale・RTL・背景色・文字色などは、何も書かなくてもパネルの Environment から切り替えられる。Android ではダークテーマも切り替えられる。
 
@@ -235,7 +235,7 @@ density・fontScale・RTL・背景色・文字色などは、何も書かなく�
 ```
 
 `xxxParameter` (種別) は tier に分かれている。
-`scripts/preview_root.py scan` がプロジェクトの Composable の引数の型を数え、使われている型がある tier までを勧める。
+`scripts/preview_root.py scan` は、プロジェクトにある Composable の引数の型を数える。そのうえで、使われている型を含む tier のうち一番上のものまでを勧める。
 
 | tier | 渡せる型 |
 |---|---|

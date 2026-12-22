@@ -2,7 +2,7 @@
 
 [English](./kotlin-compiler-plugin.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-Kotlin K2 Compiler Plugin (FIR + IR) の新規セットアップ、設計相談・レビュー・前例調査、サポート Kotlin バージョンの追加・削除、モジュール横断のコンパイル時収集の scaffold をまとめて扱う [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
+Kotlin K2 Compiler Plugin (FIR + IR) の開発をまとめて扱う [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。扱うのは次の 4 つである。新規セットアップ、設計の相談・レビュー・前例調査、サポートする Kotlin バージョンの追加・削除、そしてモジュールをまたいでコンパイル時に宣言を集める仕組みの雛形 (scaffold) 作り。
 
 旧 `kotlin-compiler-plugin-setup` / `kotlin-compiler-plugin-dev` / `collector-compiler-plugin` の 3 skill を統合したもの。[`SKILL.md`](./kotlin-compiler-plugin/SKILL.md) は依頼をモードに振り分けるだけで、各モードの手順は `references/<mode>/guide.md` にあるため、エージェントは必要なモードの分だけ読み込む。
 
@@ -50,7 +50,7 @@ kotlin-compiler-plugin/
 
 ### 動作の仕組み
 
-スキルは [`scripts/scaffold.sh`](./kotlin-compiler-plugin/scripts/scaffold.sh) を実行する。この script は [`example/`](./kotlin-compiler-plugin/example/) の完全なプロジェクト skeleton をコピーし、プロジェクト名・パッケージ・Group ID・Plugin ID に置換・rename する。skeleton は build ファイルと Kotlin ソースからなる。Kotlin ソースは実パッケージ `com.example.compilerpluginsetup` と `Example` クラス prefix で書いてある。中身は CommandLineProcessor、CompilerPluginRegistrar、IR/FIR extension、no-op transformer、kctfork テストヘルパー、integration test のエントリポイント。エージェントは script をそのまま実行し (ドキュメントからのコード転記はしない)、生成結果をレビューしてビルドを確認する。
+スキルは [`scripts/scaffold.sh`](./kotlin-compiler-plugin/scripts/scaffold.sh) を実行する。この script は [`example/`](./kotlin-compiler-plugin/example/) にある完成したプロジェクトの雛形 (skeleton) をコピーし、中の名前をプロジェクト名・パッケージ・Group ID・Plugin ID に置き換え、ファイル名も変える。skeleton は build ファイルと Kotlin ソースからなる。Kotlin ソースは実パッケージ `com.example.compilerpluginsetup` と `Example` クラス prefix で書いてある。中身は CommandLineProcessor、CompilerPluginRegistrar、IR/FIR extension、no-op transformer、kctfork テストヘルパー、integration test のエントリポイント。エージェントは script をそのまま実行し (ドキュメントからのコード転記はしない)、生成結果をレビューしてビルドを確認する。
 
 ### セットアップされるもの
 
@@ -64,7 +64,7 @@ kotlin-compiler-plugin/
 | `runtime/` | Kotlin Multiplatform API 宣言 (placeholder の marker 1 つ) |
 | `integration-test/test-jvm/` | JVM 単体のエンドツーエンドテスト (`kotlinCompilerPluginClasspath`) |
 | `integration-test/test-kmp/` | KMP (JVM + JS) のエンドツーエンドテスト (`kotlinCompilerPluginClasspath`) |
-| `integration-test/test-gradle-plugin/` | Gradle TestKit E2E。fixture ビルドが `plugins { id(...) }` で適用し、`includeBuild` + `dependencySubstitution` で本リポジトリから解決する |
+| `integration-test/test-gradle-plugin/` | Gradle TestKit の E2E テスト。fixture のビルドが `plugins { id(...) }` でプラグインを適用し、`includeBuild` + `dependencySubstitution` でそのプラグインを本リポジトリから解決する |
 | `.github/workflows/` | `ci.yml` (PR のみ cancel、paths-ignore、失敗時 reports upload、`final` 集約 job) と `release.yml` (tag push、tag と版の一致チェック、Maven Central、GitHub Release) |
 
 #### ビルド設定
@@ -109,7 +109,7 @@ kctfork でインメモリコンパイルし、リフレクションで結果を
 
 ### 関連
 
-- [kitakkun/kotlin-compiler-plugin-skills](https://github.com/kitakkun/kotlin-compiler-plugin-skills) (MIT, kitakkun 作) — scaffold 後に参照する guide。bootstrap・公式テストインフラ (diagnostic / box テスト。kctfork と併用)・Gradle plugin 連携・複数バージョン対応を扱う。内容はコピーせず raw URL で参照し、ローカルにインストール済みならそちらを優先する
+- [kitakkun/kotlin-compiler-plugin-skills](https://github.com/kitakkun/kotlin-compiler-plugin-skills) (MIT, kitakkun 作) — scaffold 後に参照する guide。扱うのは bootstrap、公式テストインフラ (diagnostic / box テスト、kctfork と併用)、Gradle plugin 連携、複数バージョン対応である。スキルは内容をコピーせず raw URL で参照し、ローカルにインストール済みならそちらを優先する
 - [dev モード](#dev-モード) — 30+ プラグインの前例調査、FIR/IR Extension 向け kitakkun guide の全トピック対応表、サポート Kotlin バージョンの追加・削除
 
 ## dev モード
@@ -127,7 +127,7 @@ kctfork でインメモリコンパイルし、リフレクションで結果を
 
 - 新しい compiler plugin プロジェクトを始めるとき
 - 既存の compiler plugin に機能を追加するとき
-- compiler plugin の実装を正しいか確認・レビューしたいとき
+- compiler plugin の実装が正しいかを確かめたい・レビューしたいとき
 - 特定の機能を既存プラグインがどう実装しているか調べたいとき
 - FIR と IR のどちらで処理すべきか判断したいとき
 - 既に複数バージョン対応基盤を持つプラグインに新しい Kotlin バージョンを追加 / 削除したいとき
@@ -188,7 +188,7 @@ kctfork でインメモリコンパイルし、リフレクションで結果を
 
 ### 背景
 
-[metro](https://github.com/ZacSweers/metro) や [koin-compiler-plugin](https://github.com/InsertKoinIO/koin-compiler-plugin) は、Kotlin Compiler Plugin で複数モジュールにまたがるアノテーション付きクラスをコンパイル時に収集・集約している。この仕組みは DI フレームワークに限らず汎用的に有用だが、Compiler Plugin の実装は参入障壁が高い。本スキルはこのパターンを汎用化し、自分のプロジェクトに同様の仕組みを導入できるようにする。KSP では実現できない cross-module 収集をカバーする。
+[metro](https://github.com/ZacSweers/metro) や [koin-compiler-plugin](https://github.com/InsertKoinIO/koin-compiler-plugin) は、Kotlin Compiler Plugin を使い、複数のモジュールにあるアノテーション付きクラスをコンパイル時に集めている。この仕組みは DI フレームワークに限らず汎用的に有用だが、Compiler Plugin の実装は参入障壁が高い。本スキルはこのパターンを汎用化し、自分のプロジェクトに同様の仕組みを導入できるようにする。KSP ではできない、モジュールをまたいだ収集を扱える。
 
 ### 動作の仕組み
 

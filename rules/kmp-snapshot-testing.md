@@ -22,11 +22,11 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 ### 2. Start coding:
 
-When you modify snapshot test code or test infrastructure, Claude Code will automatically read the testing documentation before making changes.
+When Claude Code modifies snapshot test code or test infrastructure, it automatically reads the testing documentation before starting the work.
 
 ## What it does
 
-This is a **path-triggered rule**. When snapshot test code or test infrastructure is modified, Claude Code reads the testing documentation first.
+This is a **path-triggered rule** that only applies when files under certain paths are touched. It tells Claude Code to read the testing documentation before modifying files under the following paths.
 
 | Path pattern | Description |
 |---|---|
@@ -36,7 +36,7 @@ This is a **path-triggered rule**. When snapshot test code or test infrastructur
 
 ### Test skeleton templates
 
-New tests start from the skeletons in [`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) (copy & fill the TODOs) instead of having the AI write the boilerplate from scratch:
+New tests are not written from scratch by the AI. Copy a skeleton from [`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) and fill in the TODOs.
 
 | Template | For |
 |---|---|
@@ -54,11 +54,11 @@ New tests start from the skeletons in [`docs/test/templates/`](./kmp-snapshot-te
 | [`docs/test/compose-snapshot-test.md`](./kmp-snapshot-testing/docs/test/compose-snapshot-test.md) | Compose UI snapshot testing guide |
 | `docs/test/templates/*.kt` | Test skeleton templates (copy & fill the TODOs) |
 
-> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under [`docs/test/`](./kmp-snapshot-testing/docs/test/).
+> **Note:** Re-running the installer overwrites the installed files. If you edited anything under [`docs/test/`](./kmp-snapshot-testing/docs/test/), those changes are lost too.
 
 ## Related
 
-If your project doesn't have snapshot testing infrastructure set up yet, use the `dev-kmp-snapshot-testing` skill:
+If your project doesn't have snapshot testing infrastructure yet, set it up with the `dev-kmp-snapshot-testing` skill.
 
 ```bash
 gh skill install tbsten/skills dev-kmp-snapshot-testing
