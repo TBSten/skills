@@ -18,7 +18,7 @@ gh skill install tbsten/skills simple-loader
 Add SimpleLoader to this project for async data loading state management.
 ```
 
-The skill will detect your project structure, confirm settings, and generate all SimpleLoader files.
+The skill detects your project structure, confirms settings with you, and then generates all SimpleLoader files.
 
 ## Features
 
@@ -28,12 +28,12 @@ SimpleLoader provides a sealed interface-based state machine for managing async 
 
 | File | Description | Required |
 |---|---|---|
-| `SimpleLoader.kt` | Core interface, State sealed interface, Impl, FakeSimpleLoader | Required |
+| `SimpleLoader.kt` | Core interface, the State sealed interface, the implementation (Impl), FakeSimpleLoader for tests | Required |
 | `SimpleLoaderFactory.kt` | Factory interface for creating instances | Required |
 | `SimpleLoaderExt.kt` | Extension functions (`dataOrNull`, `dataOr`, `exceptionOrNull`) | Optional |
-| `SimpleLoaderLogger.kt` | Pluggable logging via `fun interface` | Required (referenced by core) |
-| `IllegalStateTransitionHandler.kt` | Policy for illegal transitions (throw/warning/noOp) | Required (referenced by core) |
-| `SimpleLoaderWithPartialData.kt` | Partial data support during loading (e.g., progress) | Optional |
+| `SimpleLoaderLogger.kt` | Logging you can swap out via `fun interface` | Required (referenced by core) |
+| `IllegalStateTransitionHandler.kt` | How to handle illegal state transitions (throw/warning/noOp) | Required (referenced by core) |
+| `SimpleLoaderWithPartialData.kt` | Lets the loading state carry partial data (e.g., progress) | Optional |
 | UI helpers (`View.kt`, `AnimatedView.kt`, etc.) | Compose UI state rendering with animations | Optional |
 
 ### State Transitions

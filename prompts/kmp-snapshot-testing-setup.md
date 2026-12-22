@@ -21,20 +21,20 @@ Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/km
 
 - Sparse-clones the skills repo, then runs the bundled `scripts/install.sh` as-is
   (`--project` / `--package` required; `--module-path`, `--ui-module-path`, `--skip-compose`,
-  `--dry-run`, `--force` optional). The idempotent script:
+  `--dry-run`, `--force` optional). The script is idempotent (running it again gives the same result) and does the following:
   - Adds Kotest / Turbine / kotlinx-serialization / coroutines-test entries to `gradle/libs.versions.toml`
   - Copies build-logic convention plugins (`convention-kmp-test`, `convention-kmp-snapshot-testing`, `SnapshotReportTask`) with ProjectConfig FQCN / module path substituted
   - Creates the core testing module: build.gradle.kts + 26 sources (`shouldMatchSnapshot`, `StateHolderSnapshotPbtSpec`, `LogicSnapshotPbtSpec`, `KotlinCodeFormat`, PBT utilities)
   - Creates the Compose testing module: build.gradle.kts + `ComposeSnapshotPbtSpec`, `runComposableSnapshotTest`
   - Adds the `settings.gradle.kts` includes and renames packages
-  - Installs shell scripts for the snapshot diff workflow (`tools/snapshot-diff.sh` + step scripts)
+  - Installs shell scripts for the snapshot diff workflow (`tools/snapshot-diff.sh` and the per-step scripts)
   - Registers the `cleanSnapshotOutputDir` task in the root `build.gradle.kts`
-  - Emits a one-line result JSON (conflicts / warnings / manual follow-ups)
-- The agent then reviews the JSON, handles project-specific follow-ups (serialization plugin classpath in build-logic, `convention-kmp` mapping, `AppTheme` / `WithTestGraph` adaptation), applies the plugin to target modules, and verifies the build with `./gradlew compileKotlinJvm`
+  - Finally emits a one-line result JSON (conflicts / warnings / manual follow-ups)
+- The agent then reviews the JSON and does the remaining project-specific work: adding the serialization plugin to the build-logic classpath, mapping `convention-kmp`, and adapting `AppTheme` / `WithTestGraph`. Finally it applies the plugin to target modules and verifies the build with `./gradlew compileKotlinJvm`
 
 ## Referenced files
 
-The prompt fetches these from GitHub instead of a local skill install:
+Instead of installing the skill locally, the prompt fetches these files from GitHub:
 
 - [skills/dev-kmp-snapshot-testing/scripts/install.sh](https://github.com/TBSten/skills/blob/main/skills/dev-kmp-snapshot-testing/scripts/install.sh) — the install script that places and substitutes everything below
 - [skills/dev-kmp-snapshot-testing/example/build-logic/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/build-logic) — convention plugins and the report task

@@ -13,8 +13,8 @@ gh skill install tbsten/skills pr-fix-loop
 
 ## 概要
 
-「複数 PR を寝かせている間も進める」 ワークフローを skill 化したもの。PR を 1 本ずつ子守りする
-のではなく、1 回の呼び出しで PR list 全体を sweep し、`/loop` driver で一定間隔ごとに繰り返す。
+「複数 PR を寝かせている間も進める」 ワークフローを skill 化したもの。PR を 1 本ずつ見守るの
+ではなく、1 回の呼び出しで PR の一覧全体をまとめて処理し、`/loop` で一定間隔ごとに繰り返す。
 各パスでは、まず CI ステータスを取得し、失敗した check をすべて分類して対応する `fix-ci-*` skill に任せる。
 次に review / issue コメントを取得 → 修正 → commit → push → resolve まで処理する。
 最後に、stack した PR をトポロジカル順に rebase する。
@@ -39,9 +39,9 @@ gh skill install tbsten/skills pr-fix-loop
 |------|------|
 | 1 | [`scripts/rebase-pass.sh`](./pr-fix-loop/scripts/rebase-pass.sh) — 各 PR ブランチを、自分の base の最新 (stack なら親ブランチ、それ以外は default ブランチ) に rebase |
 | 2 | (任意) ブランチが base より 10 commits 以上進んでいたら commit を整理 — 非対話で、commit を絶対失わない |
-| 3 | [`scripts/fetch-pr-state.sh`](./pr-fix-loop/scripts/fetch-pr-state.sh) — CI ステータス + review thread + issue コメントを一括取得 (両方フルページング) |
+| 3 | [`scripts/fetch-pr-state.sh`](./pr-fix-loop/scripts/fetch-pr-state.sh) — CI ステータス + review thread + issue コメントを一括取得 (thread とコメントは全ページを取得) |
 | 4 | 失敗 check ごとに [`scripts/classify-failure.sh`](./pr-fix-loop/scripts/classify-failure.sh) → 対応する `fix-ci-*` skill に委譲 |
-| 5 | 修正後、[`scripts/resolve-thread.sh`](./pr-fix-loop/scripts/resolve-thread.sh) (標準 resolve) / [`scripts/mark-comment-handled.sh`](./pr-fix-loop/scripts/mark-comment-handled.sh) (対応済マーク wrap) |
+| 5 | 修正したら、review thread は [`scripts/resolve-thread.sh`](./pr-fix-loop/scripts/resolve-thread.sh) で resolve し、issue コメントは [`scripts/mark-comment-handled.sh`](./pr-fix-loop/scripts/mark-comment-handled.sh) で対応済マークを付ける |
 | 6 | [`scripts/rebase-pass.sh`](./pr-fix-loop/scripts/rebase-pass.sh) を再実行して stacked PR をトポロジカル順に rebase 連鎖 |
 | 7 | [`scripts/streak.sh`](./pr-fix-loop/scripts/streak.sh) — N 回連続「変化なし」 で終了 (デフォルト 5) |
 
@@ -51,7 +51,7 @@ gh skill install tbsten/skills pr-fix-loop
 `pr-fix-loop/scripts/` 配下の実行可能 script に実装されていて、
 `${CLAUDE_SKILL_DIR}/scripts/<name>` で呼び出す。AI は script を**そのまま実行**して 1 行 JSON の
 出力を読むだけ (stderr には進捗と「何が・なぜ・どう直すか」のエラーメッセージが出る)。script の
-ロジックを転記・再実装しない — それがページング済みデータを silent に取りこぼす原因だった。
+ロジックを転記・再実装しない。転記すると、ページングで取ったデータを気づかないうちに取りこぼすことがある。
 全 script は冪等で、`GH_CMD` 環境変数によるモック差し替えでテスト可能。依存は `git` + `gh` + `jq`。
 
 | Script | 1 行説明 |
@@ -65,24 +65,24 @@ gh skill install tbsten/skills pr-fix-loop
 
 ## 設計メモ
 
-- **機械的処理の SSoT は script。** 分類パターン・ページング・rebase の順序は散文でなくコードで
-  持つ — AI の責務は JSON を読む → `fix-ci-*` へ委譲 → fix を書く → 報告する、に収束する
+- **機械的処理の SSoT は script。** 分類パターン・ページング・rebase の順序は文章ではなくコードで
+  持つ。AI の役割は、JSON を読み、`fix-ci-*` へ委譲し、修正を書き、報告することだけになる
 - **静的な stack マップを持たない。** ブランチ / base / stack 関係は毎パス (script 内部で)
   `gh pr view --json headRefName,baseRefName` から読むので、reorder / rebase / rename に自動追従する
 - **`fix-ci-*` は命名規約であって必須依存ではない。** 対応 skill が無ければ、失敗 job の log を
   要約して報告するだけに留め、勝手に手動修正へ走らない
 - **安全第一。** rebase 衝突は abort して次パス送り (auto-merge しない)、commit 整理は必ず
   バックアップを取り、失敗時は復元する
-- **チャタリング防止。** 「変化なし」 streak を永続化し、`/loop` driver が無限に回り続けず
-  きれいに止まる
+- **ループの空回り防止。** 「変化なし」が続いた回数 (streak) を永続化し、`/loop` が無限に
+  回り続けずにきれいに止まるようにする
 
 ## 参照ドキュメント
 
-詳細ルールは progressive disclosure のため分割:
+詳細ルールは、必要な分だけ読めるようにファイルを分けている:
 
 - [`failure-classification.md`](./pr-fix-loop/references/failure-classification.md) —
   `classify-failure.sh` の判定仕様の解説 (transient → lint → binary → test → build → unknown の順、
-  job 名でなく task 名が真実、false-positive 注意点)
+  job 名ではなく task 名で判定する、誤検知の注意点)
 - [`review-handling.md`](./pr-fix-loop/references/review-handling.md) — Step 5 の規約:
   対応済マーク wrap、commit と thread の対応付け、論点別 commit、見落とし防止
 - [`operations.md`](./pr-fix-loop/references/operations.md) — script の契約 (preflight /
@@ -101,5 +101,5 @@ job/log パターンをキーにしている。
 - GitHub 上に PR がある Git リポジトリ
 - `gh` (GitHub CLI) 認証済み (`gh auth status`) と `jq` (script が両方チェックする)
 - `.local/` が `.gitignore` 済み (streak / backup マーカーがそこに置かれる)
-- 無人 cadence には loop driver skill (例: `/loop`) との併用が最適
+- 無人で定期的に回すなら、loop driver skill (例: `/loop`) と併用するとよい
 - 任意: 委譲先の project-local `fix-ci-*` skill 群 (lint / binary / build / test / pr-comments)

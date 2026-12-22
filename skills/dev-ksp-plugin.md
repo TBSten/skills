@@ -10,7 +10,7 @@ the shape from drifting afterwards.
 The mechanical work — copying [`example/`](./dev-ksp-plugin/example/), remapping directories into source sets, substituting
 every placeholder, renaming the `Greeting*` / `Example*` files and installing the rules — is done
 deterministically by [`scripts/scaffold.sh`](./dev-ksp-plugin/scripts/scaffold.sh) (with `--dry-run` / `--force` / `--skip-*` options), and
-[`scripts/verify.sh`](./dev-ksp-plugin/scripts/verify.sh) runs the build checks (ksp tests, goldens, `jvmTest`, ktlint, BCV `apiCheck`) with
+[`scripts/verify.sh`](./dev-ksp-plugin/scripts/verify.sh) runs the build checks (ksp tests, goldens, `jvmTest`, ktlint, BCV (binary-compatibility-validator) `apiCheck`) with
 logs saved under `.local/tmp/`. The agent only confirms the inputs, runs the scripts, reviews the
 placed files and reads the first goldens and API dumps.
 
@@ -48,12 +48,12 @@ Set up a KSP plugin project.
 |---|---|
 | root (`ksp/*.kt`) | Exactly three files: `SymbolProcessor`, `Provider`, `ProcessContext`. Orchestration only |
 | `feature/<name>/` | One annotation, one directory, one entry point: discover → validate → call core |
-| `core/<sub>/` | Project-specific generation, plus a leaf `core/error` exception hierarchy |
+| `core/<sub>/` | Project-specific generation, plus a leaf `core/error` exception hierarchy that depends on nothing else |
 | `options/` | The KSP option model and its parsing, in one data class |
 | `util/` · `util/ksp/` | Generic helpers only; the top level stays free of the KSP API |
 
-Dependencies run one way — `feature → core → util` — with `feature → ProcessContext` as the single
-upward edge. Feature-to-feature dependencies are forbidden.
+Dependencies run one way: `feature → core → util`. The only dependency on the root layer allowed is
+`feature → ProcessContext`. Feature-to-feature dependencies are forbidden.
 
 ### Testing Infrastructure
 
@@ -61,9 +61,9 @@ upward edge. Feature-to-feature dependencies are forbidden.
 |---|---|
 | kctfork | Real in-process Kotlin + KSP compilation for end-to-end tests |
 | Facet golden files | One Markdown file per scenario holding input, options, exit code, console output and generated sources |
-| Generator-driven snapshots | KotlinPoet-built scenario families crossed with an option matrix; each point is one test and one golden |
+| Generator-driven snapshots | KotlinPoet-built scenario families crossed with every option combination; each combination is one test and one golden |
 | Diagnostic goldens | The error message text itself is pinned, alongside the exit code |
-| Konsist | Import-based enforcement of the layering, the root allow-list, and a per-file line budget |
+| Konsist | Automatic enforcement of the layering (judged from imports), the root allow-list, and a per-file line budget |
 
 ### Build & CI
 
@@ -101,14 +101,14 @@ Per-property rules are standalone function types passed to generators as ordinar
 
 ### Transactional generation
 
-Every file goes through one write-out helper that owns the `package` and import boilerplate and
-buffers the body first. If nothing was written, no file is opened — an empty `package` + `import`
+Every file goes through one write-out helper, and only that helper writes the `package` and import
+boilerplate. It buffers the body first. If nothing was written, no file is opened — an empty `package` + `import`
 file is worse than no file.
 
 ### Options parse lazily
 
-Parsing in the processor's constructor turns a bad option value into an INTERNAL_ERROR with no useful
-message. Parsing inside `process()` makes it a reported COMPILATION_ERROR instead.
+Parsing in the processor's constructor turns a bad option value into an INTERNAL_ERROR whose message does not
+explain the cause. Parsing inside `process()` makes it a reported COMPILATION_ERROR instead.
 
 ## Related Skills
 

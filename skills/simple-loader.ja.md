@@ -2,7 +2,7 @@
 
 [English](./simple-loader.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-Kotlin/Compose Multiplatform プロジェクト向けの非同期データ読み込み状態管理ステートマシンを生成する [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
+Kotlin/Compose Multiplatform プロジェクトに、非同期データ読み込みの状態を管理するステートマシン (SimpleLoader) を生成する [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
 
 ## クイックスタート
 
@@ -18,22 +18,22 @@ gh skill install tbsten/skills simple-loader
 SimpleLoader を追加して、非同期データ読み込みの状態管理を実装して。
 ```
 
-プロジェクト構造を検出し、設定を確認した上で全ファイルを生成する。
+スキルはプロジェクト構造を検出し、設定をユーザーに確認してから、SimpleLoader の全ファイルを生成する。
 
 ## 特徴
 
-SimpleLoader は、非同期データ読み込みを sealed interface ベースのステートマシンで管理する。初回読み込み (initialLoad) とリフレッシュ (refresh) を明確に区別する。
+SimpleLoader は、非同期データ読み込みを sealed interface ベースのステートマシンで管理する。初回読み込み (initialLoad) とリフレッシュ (refresh) は、別の状態として明確に区別する。
 
 ### 生成ファイル
 
 | ファイル | 説明 | 必須 |
 |---|---|---|
-| `SimpleLoader.kt` | コア interface、State sealed interface、Impl、FakeSimpleLoader | 必須 |
+| `SimpleLoader.kt` | コアの interface、状態を表す State (sealed interface)、実装 (Impl)、テスト用の FakeSimpleLoader | 必須 |
 | `SimpleLoaderFactory.kt` | インスタンス生成用 Factory interface | 必須 |
 | `SimpleLoaderExt.kt` | 拡張関数 (`dataOrNull`, `dataOr`, `exceptionOrNull`) | 任意 |
-| `SimpleLoaderLogger.kt` | `fun interface` によるプラガブルなロギング | 必須 (core が参照) |
-| `IllegalStateTransitionHandler.kt` | 不正遷移時のポリシー (throw/warning/noOp) | 必須 (core が参照) |
-| `SimpleLoaderWithPartialData.kt` | ローディング中の部分データ対応 (プログレスなど) | 任意 |
+| `SimpleLoaderLogger.kt` | `fun interface` で差し替えられるロギング | 必須 (コアが参照) |
+| `IllegalStateTransitionHandler.kt` | 状態遷移が不正なときの扱い (throw/warning/noOp) | 必須 (コアが参照) |
+| `SimpleLoaderWithPartialData.kt` | ローディング中に途中経過のデータ (進捗など) を持てるようにする | 任意 |
 | UI ヘルパー (`View.kt`, `AnimatedView.kt` など) | Compose UI での状態表示とアニメーション遷移 | 任意 |
 
 ### 状態遷移図
@@ -95,7 +95,7 @@ val fakeLoader = FakeSimpleLoader<List<String>>(
 
 ## リポジトリ
 
-このスキルは [TBSten/skills](https://github.com/TBSten/skills) の一部。
+このスキルは [TBSten/skills](https://github.com/TBSten/skills) に含まれる。
 
 ```
 skills/simple-loader/

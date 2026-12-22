@@ -3,7 +3,7 @@
 [English](./verify-exploratory-pr.md)
 
 Kotlin プロジェクト (Android / JVM / KMP / Compose / server-side Kotlin) の PR を、
-複数 subagent 並列で探索的に検証するための運用規約。
+複数の subagent で並列に、探索的に検証するための運用規約。
 
 ## インストール
 
@@ -13,21 +13,21 @@ gh skill install tbsten/skills verify-exploratory-pr
 
 ## 概要
 
-OSS の PR を「メンテナと並走しながら多角的に深掘り audit する」 ワークフローを skill として
-パッケージ化したもの。主管 (orchestrator) は各 iter 開始前に SKILL.md を再読し、
-関連 section を各 subagent prompt に注入する。5 並列 cat 完了後は §17 終了条件チェックを
-機械的に走らせる。
+OSS の PR を、メンテナと並走しながら多角的に深く audit するワークフローを、skill として
+まとめたもの。主管 (orchestrator) は検証の各回 (iter) を始める前に SKILL.md を読み直し、
+関連する節を各 subagent の prompt に入れる。5 つの category (cat) の subagent がすべて終わったら、
+SKILL.md §17 の終了条件を機械的に確かめる。
 
 ## 使うべきタイミング
 
 以下のような状況でこの skill を呼ぶ:
 
 - 規模のある PR を複数 iter (典型: 5〜20 iter) にわたって深く audit したい
-- **N 並列 subagent** (デフォルト 5) を category 別に kick して、検証領域を分業したい
+- **N 個の subagent** (デフォルト 5) を category ごとに並列で起動し、検証する領域を分担させたい
 - PR スレッドを荒らさず、番号付き ticket pool で発見を管理したい
 - どのタイミングで **PR コメントを投稿**し、どれを ticket だけに留めるか判断したい
-- メンテナ反応 latency に追随して loop の cadence を調整したい
-- deadline で clean に close したい (retrospective + cluster 分析を含む)
+- メンテナの反応の速さ (latency) に合わせて、loop を回す間隔を調整したい
+- 期限が来たらきれいに終わらせたい (振り返りと cluster 分析を含む)
 
 PR 差分ではなく **main** を 60 分 single-shot で見るだけなら、兄弟 skill
 [`verify-exploratory-nightly`](./verify-exploratory-nightly.ja.md) を使う。
@@ -40,9 +40,9 @@ PR 差分ではなく **main** を 60 分 single-shot で見るだけなら、�
 | cat2 | PR / 環境 / docs / CI | ✗ |
 | cat3 | build / test (動的、隔離 cache) | ✓ |
 | cat4 | e2e / happy path (MCP 駆動) | ✓ |
-| cat5 | 同分野ライブラリ比較 / 残角度 | ✗ または ✓ |
+| cat5 | 同分野ライブラリ比較 / ほかの cat が扱わない観点 | ✗ または ✓ |
 
-各 cat の angle の詳細は
+各 cat の観点 (angle) の詳細は
 [`category-roles.md`](./verify-exploratory-pr/references/category-roles.md) にある。
 同じファイルに、Kotlin プロジェクトのジャンルごとの比較対象ライブラリも載せている。ジャンルは
 Compose / KMP utility / DI / annotation-processor / compiler plugin / server framework / test library / build tooling。
@@ -74,14 +74,14 @@ Compose / KMP utility / DI / annotation-processor / compiler plugin / server fra
 
 ## 同梱スクリプト & テンプレート
 
-loop の決定的な処理は script として同梱しており (`bash` / `git` / `jq` / `gh`)、
+loop のうち毎回同じ手順で済む処理は script として同梱しており (`bash` / `git` / `jq` / `gh`)、
 orchestrator と各 cat は script をそのまま実行する:
 
 | Script / template | 役割 |
 |-------------------|------|
 | `scripts/init-exploration.sh <pr-id>` | 探索ディレクトリの scaffold + FINAL-SUMMARY.md 雛形 (cluster family 表込み) |
 | `scripts/new-ticket.sh --cat N --severity P0..P3 --slug <slug> --id <pr-id>` | 5 並列 cat 横断のアトミック採番 (予約 range・renumber 不要) + ticket 雛形生成 |
-| `scripts/pr-state.sh <pr>` | force-push 検出 / 新規 commit / メンテナ latency 帯域 / 自コメント数と 8/12 しきい値 / 未 resolve thread 数を 1 JSON で出力 |
+| `scripts/pr-state.sh <pr>` | force-push の検出 / 新規 commit / メンテナの反応時間の帯 / 自分のコメント数としきい値 (8 件超で警告、12 件超で停止) / 未 resolve の thread 数を、1 つの JSON で出力する |
 | `templates/kick-prompts/cat1.md 〜 cat5.md` | 各 cat の subagent kick プロンプト雛形 — orchestrator は `<id>` と `<iter>` を差し込むだけ |
 
 ## 参照ドキュメント
@@ -91,12 +91,12 @@ orchestrator と各 cat は script をそのまま実行する:
 - [`category-roles.md`](./verify-exploratory-pr/references/category-roles.md) — 各 cat の
   担当領域 / angle / MCP driver 対応表、ジャンル別の比較対象ライブラリ一覧
 - [`pdca-workflow.md`](./verify-exploratory-pr/references/pdca-workflow.md) — 動的検証の
-  5 段階 PDCA cycle、改変可能な設定ファイル surface、出力確認手法
+  5 段階 PDCA cycle、改変して試せる設定ファイルの範囲、出力の確かめ方
 - [`ticket-format.md`](./verify-exploratory-pr/references/ticket-format.md) — 採番契約
   (script が採番)、ディレクトリ構成、ファイル format、重要度 / 重複回避ルール
 - [`pr-comment-policy.md`](./verify-exploratory-pr/references/pr-comment-policy.md) —
   投稿閾値、cluster policy、飽和上限、投稿前必須 PoC、自己訂正コメント format、
-  latency 対応 cadence
+  メンテナの反応時間に合わせた投稿間隔
 - [`cluster-families.md`](./verify-exploratory-pr/references/cluster-families.md) — C-1 〜
   C-11 family 分類 (follow-up PR scope 設計用)
 - [`retrospective-meta.md`](./verify-exploratory-pr/references/retrospective-meta.md) —
@@ -107,6 +107,6 @@ orchestrator と各 cat は script をそのまま実行する:
 - Git 管理された Kotlin / Gradle プロジェクト
 - `gh` CLI 認証済み。同梱 script 用に `jq` も必要
 - `.local/` が `.gitignore` 済み
-- 検証対象 surface に対応する MCP driver (web = Playwright、Android = Maestro、
+- 検証対象の種類に対応する MCP driver (web = Playwright、Android = Maestro、
   IDE plugin = IntelliJ-MCP など) — cat4 でのみ必要
 - 主管が N 並列 subagent と background task を起動できる環境

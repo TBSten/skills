@@ -16,8 +16,8 @@ gh skill install tbsten/skills verify-exploratory-pr
 This skill operationalizes the "deep-audit a PR alongside its maintainer" workflow that emerged
 across multiple OSS contribution phases on Kotlin projects (Android / JVM / KMP / Compose /
 server-side Kotlin). It's the orchestrator's playbook: read it at the start of every iteration,
-inject the relevant sections into each subagent's prompt, and run the termination checklist after
-every cat completes.
+inject the relevant sections into each subagent's prompt, and run the termination checklist (SKILL.md §17)
+after all five cats complete.
 
 ## When to use
 
@@ -41,7 +41,7 @@ If you're doing a single 60-min spike on `main` (no PR diff, no loop), use the s
 | cat2 | PR / env / docs / CI | No |
 | cat3 | Build / test (dynamic, isolated cache) | Yes |
 | cat4 | e2e / happy path (MCP-driven) | Yes |
-| cat5 | Comparison with sibling libraries | Maybe |
+| cat5 | Comparison with sibling libraries / angles the other cats don't cover | Maybe |
 
 See [`category-roles.md`](./verify-exploratory-pr/references/category-roles.md) for the
 detailed per-cat angle list and sibling-library comparison targets per Kotlin project genre
@@ -83,7 +83,7 @@ which the orchestrator and cats run as-is:
 |-------------------|---------|
 | `scripts/init-exploration.sh <pr-id>` | Scaffold the exploration directory + FINAL-SUMMARY.md skeleton (cluster-family table included) |
 | `scripts/new-ticket.sh --cat N --severity P0..P3 --slug <slug> --id <pr-id>` | Atomic ticket numbering across all 5 parallel cats (no reservation ranges, no renumbering) + ticket skeleton |
-| `scripts/pr-state.sh <pr>` | One JSON snapshot: force-push detection, new commits, maintainer-latency band, own-comment count vs the 8/12 thresholds, unresolved review threads |
+| `scripts/pr-state.sh <pr>` | One JSON snapshot: force-push detection, new commits, maintainer-latency band, own-comment count vs the thresholds (warn above 8, stop above 12), unresolved review threads |
 | `templates/kick-prompts/cat1.md … cat5.md` | Per-cat subagent kick prompts — the orchestrator substitutes only `<id>` and `<iter>` |
 
 ## References
@@ -93,7 +93,7 @@ The detailed operational rules are split across:
 - [`category-roles.md`](./verify-exploratory-pr/references/category-roles.md) — per-cat
   domain, angle, MCP driver mapping; sibling-library comparison targets by project genre
 - [`pdca-workflow.md`](./verify-exploratory-pr/references/pdca-workflow.md) — 5-step PDCA
-  cycle for dynamic verification, config-file mutation surface, output-confirmation tactics
+  cycle for dynamic verification, which config files can be mutated for testing, how to confirm output
 - [`ticket-format.md`](./verify-exploratory-pr/references/ticket-format.md) — numbering
   contract (script-allocated), directory layout, file format, severity guidelines, dedup
 - [`pr-comment-policy.md`](./verify-exploratory-pr/references/pr-comment-policy.md) —
@@ -109,6 +109,6 @@ The detailed operational rules are split across:
 - Git-managed Kotlin / Gradle project
 - `gh` CLI authenticated; `jq` for the bundled scripts
 - `.local/` in `.gitignore`
-- Access to MCP drivers matching the project's target surface (Playwright for web, Maestro for
+- Access to MCP drivers matching the kind of target (Playwright for web, Maestro for
   Android, IntelliJ-MCP for IDE plugins, etc.) — only required for cat4
 - The orchestrator runs in an environment that allows N parallel subagents and background tasks
