@@ -2,233 +2,83 @@
 
 [日本語](./kotlin-tuple.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates type-safe Tuple utilities for Kotlin and Kotlin Multiplatform projects.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates type-safe Tuple utilities for Kotlin / Kotlin Multiplatform projects.
+It generates `tupleOf()`, an `awaitAll()` that keeps each element's type, and more, with a Gradle task.
 
-## Quick Start
-
-### 1. Install the skill:
+## Install
 
 ```bash
 gh skill install tbsten/skills kotlin-tuple
 ```
 
-### 2. Ask your AI agent:
+## Usage
+
+Ask your AI agent:
 
 ```
 Add type-safe Tuple utilities to this project with default settings.
 ```
 
-That's it! The skill will detect your project structure, confirm settings, and generate all Tuple files.
+Requests like these also trigger the skill:
 
-## Features
+- "I want a type-safe awaitAll"
+- "Keep one failure in parallel work from cancelling the others"
+- "Null-check several nullable values at once"
 
-This skill auto-generates up to 8 files:
+## What happens
 
-| File | Description | Required |
-|---|---|---|
-| [`Tuple.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/Tuple.kt) | Data class definitions for Tuple0–TupleN | Required |
-| [`TupleFactory.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleFactory.kt) | `tupleOf()` factory functions (0–N arguments) | Required |
-| [`TupleToList.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleToList.kt) | `toList()` extension functions | Optional |
-| [`AbstractTupleSerializer.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AbstractTupleSerializer.kt) + [`TupleSerializer.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleSerializer.kt) | `KSerializer` implementations for kotlinx.serialization | Optional |
-| [`AwaitAll.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AwaitAll.kt) | Type-safe `awaitAll()` for 1–N `Deferred` values | Optional |
-| [`AwaitAllCatching.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AwaitAllCatching.kt) | `awaitAllCatching()` returning a Tuple of `Result` — one failure does not cancel the rest | Optional |
-| [`TupleResult.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleResult.kt) | `allSuccessOrNull()` / `allSuccessOrFailure()` for a Tuple of `Result` | Optional |
-| [`AllNotNullOrNull.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AllNotNullOrNull.kt) | `allNotNullOrNull()` top-level and extension functions | Optional |
-
-Before generating, the skill confirms interactively the max Tuple size (N), the target module, the optional files to generate, and when to generate.
-The code is not written by hand. The skill installs a Gradle script plugin, and its `generateTuple` task generates the code.
-
-## Usage
-
-After installing the skill, Claude Code will automatically activate it when you make requests like:
-
-- "Add Tuple utilities"
-- "Generate tupleOf"
-- "I need a type-safe awaitAll"
-- "Await multiple Deferred values with type safety"
-- "Run tasks in parallel without one failure cancelling the rest"
-- "I want awaitAll to return Result"
-- "Check multiple nullable values for non-null at once"
-
-The package name and output directory are inferred from your project structure, or decided by asking you.
-
-### Tuple data classes & `tupleOf()`
+The skill looks at the project structure and confirms the maximum Tuple size (N), the target module, which optional files to generate, and when to generate.
+No code is written by hand. The skill places a Gradle script plugin, and its `generateTuple` task generates the code.
 
 ```kotlin
 import com.example.tuple.*
 
-// Create tuples with tupleOf()
-val empty = tupleOf()                          // Tuple0
-val single = tupleOf(42)                       // Tuple1<Int>
-val pair = tupleOf("hello", 3.14)              // Tuple2<String, Double> (= Pair)
-val triple = tupleOf(1, "a", true)             // Tuple3<Int, String, Boolean> (= Triple)
-val quad = tupleOf(1, "a", true, 3.14)         // Tuple4<Int, String, Boolean, Double>
+// Create a Tuple with tupleOf() and destructure it
+val (id, label, enabled) = tupleOf(1, "a", true)
 
-// Destructuring
-val (name, age, active) = tupleOf("Alice", 30, true)
-
-// Access by property name
-val t = tupleOf("x", 1, false, 2.0)
-println(t.first)   // "x"
-println(t.second)  // 1
-println(t.fourth)  // 2.0
-```
-
-### `toList()`
-
-```kotlin
-import com.example.tuple.*
-
-val list: List<Int> = tupleOf(1, 2, 3).toList()          // [1, 2, 3]
-val mixed: List<Any> = tupleOf(1, "a", true).toList()    // [1, "a", true]
-```
-
-The return type is `List<Base>` where `Base` is the common supertype of all elements.
-
-### `KSerializer` (kotlinx.serialization)
-
-```kotlin
-import com.example.tuple.*
-import kotlinx.serialization.json.Json
-
-// Tuple4 serializes as a JSON array: [1, "hello", true, 3.14]
-val serializer = Tuple4Serializer(
-    Int.serializer(),
-    String.serializer(),
-    Boolean.serializer(),
-    Double.serializer(),
-)
-val json = Json.encodeToString(serializer, tupleOf(1, "hello", true, 3.14))
-// json: [1,"hello",true,3.14]
-
-val decoded = Json.decodeFromString(serializer, json)
-// decoded: (1, hello, true, 3.14)
-```
-
-> **Note**: `Tuple2` (= `Pair`) and `Tuple3` (= `Triple`) already have built-in serializers in kotlinx.serialization, so no custom serializer is provided for them.
-
-### `awaitAll()` (type-safe)
-
-```kotlin
-import com.example.tuple.*
-import kotlinx.coroutines.*
-
+// Unlike kotlinx.coroutines.awaitAll, it keeps each element's type
 coroutineScope {
     val (name, age, active) = awaitAll(
         async { fetchName() },    // Deferred<String>
         async { fetchAge() },     // Deferred<Int>
         async { fetchActive() },  // Deferred<Boolean>
     )
-    // name: String, age: Int, active: Boolean
 }
 ```
 
-Unlike `kotlinx.coroutines.awaitAll` which returns `List<T>` (requiring a common type), these overloads preserve each element's distinct type by returning a Tuple.
+### Generated files
 
-Every overload also has a Tuple receiver form:
+Up to 8 files are generated. Each link points to an example of the generated output.
 
-```kotlin
-coroutineScope {
-    val (name, age, active) = tupleOf(
-        async { fetchName() },
-        async { fetchAge() },
-        async { fetchActive() },
-    ).awaitAll()
-}
-```
-
-### `awaitAllCatching()` (partial failures stay isolated)
-
-```kotlin
-import com.example.tuple.*
-
-val (name, age) = awaitAllCatching(
-    { fetchName() },  // Result<String>
-    { fetchAge() },   // Result<Int>
-)
-name.onFailure { log(it) }
-val resolvedAge = age.getOrDefault(0)
-```
-
-`awaitAll` is fail-fast: when one `Deferred` fails, structured concurrency cancels the surrounding
-scope and the exception is rethrown. `awaitAllCatching` takes `suspend () -> T` blocks instead of `Deferred` values and
-starts the coroutines itself, so each outcome is captured in its own `Result` and a failing block
-never cancels its siblings. `CancellationException` is always rethrown, so cancelling the
-surrounding coroutine still works.
-
-The Tuple receiver form needs `suspend {}` literals, because a bare `{ ... }` passed to `tupleOf`
-would be inferred as a non-suspending function type:
-
-```kotlin
-val (name, age) = tupleOf(
-    suspend { fetchName() },
-    suspend { fetchAge() },
-).awaitAllCatching()
-```
-
-### `allSuccessOrNull()` / `allSuccessOrFailure()`
-
-```kotlin
-import com.example.tuple.*
-
-val results = awaitAllCatching({ fetchName() }, { fetchAge() })
-
-val values: Tuple2<String, Int>? = results.allSuccessOrNull()
-val single: Result<Tuple2<String, Int>> = results.allSuccessOrFailure()  // first failure wins
-```
-
-`allSuccessOrNull()` is the `Result` counterpart of `allNotNullOrNull()`. Unlike `getOrNull()`, a
-*successful* `null` value is preserved. The whole Tuple becomes `null` only when an element has `Result.isFailure`.
-
-### `allNotNullOrNull()`
-
-```kotlin
-import com.example.tuple.*
-
-val name: String? = "Alice"
-val age: Int? = 30
-
-// Top-level function
-val result: Tuple2<String, Int>? = allNotNullOrNull(name, age)
-// result: ("Alice", 30)
-
-// Extension function on nullable Tuple
-val result2: Tuple2<String, Int>? = tupleOf(name, age).allNotNullOrNull()
-
-// When any element is null
-val missing: Tuple2<String, Int>? = allNotNullOrNull("Alice", null)
-// missing: null
-```
-
-Returns a non-nullable Tuple if all elements are non-null, or `null` if any element is null.
-
-## When Code Is Generated
-
-| | On demand (default) | On every compile |
+| File | Content | Required |
 |---|---|---|
-| Generated when | You run `./gradlew :<module>:generateTuple` | Every compile (the task runs before compilation) |
+| [`Tuple.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/Tuple.kt) | Tuple0 through TupleN data classes | Required |
+| [`TupleFactory.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleFactory.kt) | `tupleOf()` factory functions (0 to N args) | Required |
+| [`TupleToList.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleToList.kt) | `toList()` extension functions | Optional |
+| [`AbstractTupleSerializer.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AbstractTupleSerializer.kt) + [`TupleSerializer.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleSerializer.kt) | `KSerializer` implementations for kotlinx.serialization. Not generated for `Tuple2` (= `Pair`) and `Tuple3` (= `Triple`), which have built-in serializers | Optional |
+| [`AwaitAll.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AwaitAll.kt) | Type-safe `awaitAll()` (1 to N Deferreds) | Optional |
+| [`AwaitAllCatching.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AwaitAllCatching.kt) | `awaitAllCatching()` returning a Tuple of `Result`s; a failure does not take down the others | Optional |
+| [`TupleResult.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleResult.kt) | `allSuccessOrNull()` / `allSuccessOrFailure()` for Tuples of `Result` | Optional |
+| [`AllNotNullOrNull.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AllNotNullOrNull.kt) | `allNotNullOrNull()`, returning the Tuple when every element is non-null and `null` otherwise | Optional |
+
+### When code is generated
+
+| | Manual (default) | Automatic |
+|---|---|---|
+| When it runs | Only when you run `./gradlew :<module>:generateTuple` | On every compile (the task runs before compilation) |
 | Output | `src/<source set>/kotlin/<package>/` | `build/generated/kotlinTuple/kotlin/<package>/` |
 | Committed | Yes | No |
 | Good for | Reviewing the generated code, keeping builds light | Not having to rerun the task after changing settings |
 
-On demand is the default because the generated code shows up as normal source and the build pipeline stays untouched.
-In this mode, rerun the task after changing a setting such as the max size or the parts.
+Manual is the default because the output shows up as ordinary source and the build stays untouched.
+With manual generation, rerun the task after you change the maximum size or the parts.
 
-The skill adds these two things. Running the skill's setup script again rewrites the settings block (the second one).
+The skill places two things in your project:
 
-- `gradle/kotlin-tuple.gradle.kts` — Gradle script plugin that registers the `generateTuple` task (a copy of [`assets/kotlin-tuple.gradle.kts`](./kotlin-tuple/assets/kotlin-tuple.gradle.kts))
-- End of `<module>/build.gradle.kts` — a block that sets the package, max size, parts and when to generate, then applies the script plugin
+- `gradle/kotlin-tuple.gradle.kts` — the Gradle script plugin that registers `generateTuple` (a copy of [`assets/kotlin-tuple.gradle.kts`](./kotlin-tuple/assets/kotlin-tuple.gradle.kts))
+- the end of `<module>/build.gradle.kts` — a block that sets the package, maximum size, parts and timing, and applies the script plugin. Rerunning the skill's setup script rewrites it
 
-Verified with Kotlin/JVM and Kotlin Multiplatform modules written in the Kotlin DSL (Gradle 9.9.3, Kotlin 2.5.0, configuration cache enabled). Android-only modules and the Groovy DSL are not supported.
-CI ([`.github/workflows/kotlin-tuple-check.yml`](../.github/workflows/kotlin-tuple-check.yml)) checks that the generated code is byte-identical to [`example/`](./kotlin-tuple/example/).
+## Requirements and limitations
 
-## Repository
-
-This skill is part of [TBSten/skills](https://github.com/TBSten/skills).
-
-```
-skills/kotlin-tuple/
-└── SKILL.md          ← Only this directory is installed by `gh skill install`
-```
-
-Files that exist only in the repository, such as `kotlin-tuple.md`, are not installed with the skill.
+- Supported: Kotlin/JVM and Kotlin Multiplatform modules written with the Kotlin DSL. Verified with Gradle 9.9.3 and Kotlin 2.5.0 (configuration cache on)
+- Android-only modules and the Groovy DSL are not supported

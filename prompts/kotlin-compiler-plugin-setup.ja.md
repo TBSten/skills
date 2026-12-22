@@ -2,7 +2,8 @@
 
 [English](./kotlin-compiler-plugin-setup.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-[kotlin-compiler-plugin スキル](../skills/kotlin-compiler-plugin.ja.md) (setup モード) を、一回限りのプロンプトにしたもの。スキルをインストールせずに、Kotlin Compiler Plugin のマルチモジュール Gradle プロジェクトを一式セットアップする。含まれるのは buildSrc convention plugins、compiler-plugin (FIR + IR)、Gradle plugin ラッパー、Kotlin Multiplatform runtime、ユニットテスト (kctfork + Kotest)、インテグレーションテスト。
+Kotlin Compiler Plugin のマルチモジュール Gradle プロジェクトを一式セットアップする、一回限りのプロンプト。
+スキルをインストールせずに、URL を貼るだけで使える。
 
 ## 実行方法
 
@@ -12,25 +13,21 @@
 https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/kotlin-compiler-plugin-setup/PROMPT.md を取得して、その指示に従って実行して
 ```
 
-## 何をするか
+## 何が起きるか
 
-- セットアップ開始前にプロジェクト名・Group ID・Plugin ID・セットアップ範囲・Kotlin/Java バージョンを確認
-- リポジトリを sparse clone し、`scripts/scaffold.sh` をそのまま実行する (ファイルの中身を手で書き写さない)。script は `example/` の skeleton から、名前・パッケージ・ID をすべて置き換えた状態で次を一括生成する
-  - settings + version catalog、buildSrc convention plugins
-  - compiler-plugin と、AutoService + KSP の登録クラス群 (CommandLineProcessor / CompilerPluginRegistrar、`supportsK2 = true`、no-op IR transformer、FIR registrar)
-  - KMP runtime、gradle-plugin ラッパー (KotlinCompilerPluginSupportPlugin)
-  - kctfork + Kotest のユニットテスト、`kotlinCompilerPluginClasspath` を使う JVM/KMP インテグレーションテスト
-- 生成結果をエージェントがレビューする (Plugin ID・パッケージ・バージョンが正しいか、置き換え漏れが無いか)
-- ビルド確認 (`jvmTest` + インテグレーションテスト実行) を行い、必要に応じて Multi-Kotlin Version Support の戦略も案内
+1. プロジェクト名・Group ID・Plugin ID・セットアップ範囲・Kotlin/Java バージョンを確認する
+2. リポジトリを sparse clone し、[`scaffold.sh`](https://github.com/TBSten/skills/blob/main/skills/kotlin-compiler-plugin/scripts/scaffold.sh) で、名前・パッケージ・ID を置き換えたプロジェクトを生成する
+3. 生成結果をエージェントがレビューし (Plugin ID・パッケージ・バージョン・置き換え漏れ)、`jvmTest` とインテグレーションテストでビルドを確かめる。必要に応じて、複数の Kotlin バージョンに対応する方法も案内する
 
-## 参照ファイル
+生成されるもの:
 
-スキルをローカルにインストールする代わりに、エージェントは以下を GitHub から取得する:
-
-- [skills/kotlin-compiler-plugin/scripts/scaffold.sh](https://github.com/TBSten/skills/blob/main/skills/kotlin-compiler-plugin/scripts/scaffold.sh) — sparse clone 後にローカル実行する scaffold script
-- [skills/kotlin-compiler-plugin/example/](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/example) — 完全なプロジェクト skeleton (Gradle ビルドファイル + `Example` prefix の Kotlin ソース)
-- [skills/kotlin-compiler-plugin/references/setup/](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/references/setup) — plugin 登録、Gradle plugin 実装、テストパターン、publish convention、multi-version セットアップの設計解説
+- settings + version catalog、buildSrc convention plugins
+- compiler-plugin (FIR + IR)
+- Gradle plugin ラッパー (KotlinCompilerPluginSupportPlugin)
+- Kotlin Multiplatform runtime
+- kctfork + Kotest のユニットテストと、JVM/KMP のインテグレーションテスト
 
 ## 関連
 
-- スキル版: [skills/kotlin-compiler-plugin](../skills/kotlin-compiler-plugin.ja.md) — `gh skill install tbsten/skills kotlin-compiler-plugin` でインストール
+- スキル版: [kotlin-compiler-plugin](../skills/kotlin-compiler-plugin.ja.md)。セットアップ後の開発・レビュー・Kotlin バージョン対応も任せたいときはこちらを入れる (`gh skill install tbsten/skills kotlin-compiler-plugin`)
+- 生成のもとになる skeleton と設計の解説は、スキルの [`example/`](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/example) と [`references/setup/`](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/references/setup) にある

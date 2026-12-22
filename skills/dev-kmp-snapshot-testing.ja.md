@@ -3,62 +3,42 @@
 [English](./dev-kmp-snapshot-testing.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
 Kotlin Multiplatform + Compose プロジェクトにスナップショットテスト基盤をセットアップする [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
+入れたあとは、main などのブランチとのスナップショットの差分を、HTML のレポートで見られる。
 
-## クイックスタート
-
-### 1. スキルをインストール:
+## インストール
 
 ```bash
 gh skill install tbsten/skills dev-kmp-snapshot-testing
 ```
 
-### 2. AI エージェントに依頼:
+## 使い方
+
+AI エージェントに次のように頼む。
 
 ```
 スナップショットテスト基盤をセットアップして。
 ```
 
-## インストールの仕組み
+## 何が起きるか
 
-ファイルの配置とテキストの置換は、[`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh) が一括で行う。
-オプションは、必須が `--project` / `--package`、任意が `--module-path` / `--ui-module-path` /
-`--skip-compose` / `--dry-run` / `--force` である。script は冪等で、再実行しても
-catalog エントリや `settings.gradle.kts` の include を二重に追記しない。
-`--force` なしでは既存ファイルを上書きしない。実行結果は、出力の最後に 1 行の JSON
-(conflicts / warnings / manual follow-ups) で出る。
-その後、AI エージェントがプロジェクト固有の残りの作業とビルド確認を行う。
-残りの作業は、build-logic への serialization plugin classpath の追加、`AppTheme` / `WithTestGraph` の調整、
-catalog alias の整合である。
+[`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh) がファイルの配置とテキストの置換を一括で行う。
+その後、AI エージェントがプロジェクト固有の残りの作業 (build-logic への serialization plugin classpath の追加、`AppTheme` / `WithTestGraph` の調整、catalog alias の整合) とビルド確認を行う。
 
-## セットアップされるもの
+### 追加されるもの
 
-### ビルドロジック (Convention Plugins)
+| 種類 | ファイル・モジュール | 内容 |
+|---|---|---|
+| Convention Plugin | `convention-kmp-test.gradle.kts` | Kotest, Turbine, coroutines-test を commonTest/jvmTest に追加 |
+| Convention Plugin | `convention-kmp-snapshot-testing.gradle.kts` | jvmSnapshotTest 用のコンパイルと、Record/Verify/Report タスクを登録 |
+| Convention Plugin | `SnapshotReportTask.kt` | 差分レポート生成 (JSON + Markdown + HTML) |
+| テストモジュール | `core/testing/snapshot` | ProjectConfig, shouldMatchSnapshot, StateHolderSnapshotPbtSpec, LogicSnapshotPbtSpec, KotlinCodeFormat, PBT ユーティリティ |
+| テストモジュール | `ui/core/testing` | ComposeSnapshotPbtSpec, runComposableSnapshotTest |
+| シェルスクリプト | `tools/snapshot-diff.sh` | worktree ベースで record → verify → report を回す (各ステップは `tools/snapshot-diff/step1-5`) |
 
-| ファイル | 説明 |
-|---|---|
-| `convention-kmp-test.gradle.kts` | Kotest, Turbine, coroutines-test を commonTest/jvmTest に追加 |
-| `convention-kmp-snapshot-testing.gradle.kts` | jvmSnapshotTest 用のコンパイルと、Record/Verify/Report タスクを登録 |
-| `SnapshotReportTask.kt` | 差分レポート生成 (JSON + Markdown + HTML) |
+2 つのテストモジュールは `settings.gradle.kts` に include される。
+version catalog (`gradle/libs.versions.toml`) には kotest / turbine / kotlinx-serialization / coroutines-test のエントリが足される。
 
-### テストモジュール
-
-| モジュール | 主要コンポーネント |
-|---|---|
-| `core/testing/snapshot` | build.gradle.kts (テンプレート), ProjectConfig, shouldMatchSnapshot, StateHolderSnapshotPbtSpec, LogicSnapshotPbtSpec, KotlinCodeFormat, PBT ユーティリティ |
-| `ui/core/testing` | build.gradle.kts (テンプレート), ComposeSnapshotPbtSpec, runComposableSnapshotTest |
-
-install script は、どちらのモジュールについても `settings.gradle.kts` への include と
-version catalog への追記まで行う。version catalog (`gradle/libs.versions.toml`) に追記するのは、
-kotest / turbine / kotlinx-serialization / coroutines-test のエントリである。
-
-### シェルスクリプト
-
-| スクリプト | 説明 |
-|---|---|
-| `tools/snapshot-diff.sh` | オーケストレーター: worktree ベースの record → verify → report |
-| `tools/snapshot-diff/step1-5` | diff ワークフローの各ステップ |
-
-## セットアップ後の使い方
+### セットアップ後の使い方
 
 ```bash
 # main ブランチとのスナップショット差分を確認
@@ -69,3 +49,8 @@ kotest / turbine / kotlinx-serialization / coroutines-test のエントリであ
 
 # build/snapshots/result.html でビジュアルレポートを確認
 ```
+
+## 前提・制約
+
+- install script は冪等で、再実行しても catalog エントリや `settings.gradle.kts` の include を二重に追記しない
+- 既存のファイルは上書きしない (上書きは `--force` を付けたときだけ)
