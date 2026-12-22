@@ -7,7 +7,7 @@ platform を勧め、プロジェクトに要る TBSten の skill と rule、と
 
 ## インストール
 
-プロジェクトの git の root で、プロジェクトの中 (`.claude/skills/`) に入れる。チームの全員と CI が同じ版を使える。
+プロジェクトの git の root で次を実行し、プロジェクトの `.claude/skills/` に入れる。こうすると、チームの全員と CI が同じ版を使える。
 
 ```bash
 gh skill install tbsten/skills dev-kotlin-android-app --agent claude-code --scope project
@@ -22,7 +22,7 @@ gh skill install tbsten/skills dev-kotlin-android-app --agent claude-code --scop
 | モード | 頼み方の例 | すること |
 |---|---|---|
 | setup | 「Android アプリのプロジェクトを始めたい」「このアプリに要る skill を入れて」「標準のライブラリを入れて」 | platform を決め、要る skill / rule / ライブラリを選んで入れ、各 skill の setup に引き継ぐ |
-| verify | 「プロジェクトの構成をチェックして」「skill の更新に追いつかせて」 | 入れた skill / rule の更新・改名・新しく増えた部品・足りない platform を調べ、選んだものを直す |
+| verify | 「プロジェクトの構成をチェックして」「skill の更新に追いつかせて」 | 入れた skill / rule の更新と改名、新しく増えた部品、足りない platform を調べ、選んだものを更新・追加する |
 
 プロジェクトを始めるとき、構成を見直したいとき、skill の更新を取り込みたいときに呼ぶ。
 
@@ -41,7 +41,7 @@ flowchart LR
 成果物が Android だけでも、開発のために Desktop (JVM) と Web (wasmJs) の target を足すことを勧める。
 
 - **Desktop** — Composable を端末やエミュレータなしで、JVM のウィンドウで素早く確かめられる (kotlin-style の PreviewRoot のパネルなど)。snapshot テストや UI テストを CI の Linux で回せる
-- **Web** — PR ごとに Web 版をビルドして Artifact や Pages に出し、レビュアーがブラウザで画面を触れる。Agent が組んだ画面を、ブラウザの自動操作で確かめられる
+- **Web** — PR ごとに Web 版をビルドして Artifact や Pages に出せば、レビュアーがブラウザで画面を触れる。Agent が組んだ画面を、ブラウザの自動操作で確かめられる
 
 断った platform はプロジェクトに記録し、verify で再び勧めない。
 
@@ -58,13 +58,13 @@ flowchart LR
 
 KMP や Compose が前提の部品は、前提を満たさないプロジェクトには勧めない。
 
-skill がまだ無い要素 (KMP の雛形を作る、Android だけのプロジェクトを KMP にする、Desktop での Compose Hot Reload、PR ごとの Web プレビュー) は、穴として伝えるだけにする。
+skill がまだ無い要素 (KMP の雛形を作る、Android だけのプロジェクトを KMP にする、Desktop での Compose Hot Reload、PR ごとの Web プレビュー) は、まだ対応していないとユーザーに伝えるだけにする。
 
 ## ライブラリの入れ方
 
 script が、各ライブラリの最新の安定版を Maven Central (DataStore は Google Maven) で調べて、次のように入れる。
 
-- `gradle/libs.versions.toml` の `[versions]` `[libraries]` `[plugins]` に書く。同じ座標や同じ名前の版が既にあれば、それを使う
+- `gradle/libs.versions.toml` の `[versions]` `[libraries]` `[plugins]` に書く。同じ座標 (group と artifact) のライブラリや同じ名前の版が既にあれば、それを使う
 - module の `plugins { }` の後ろに plugin を足す (Kotlin の plugin より前に置くと落ちる plugin があるため)
 - source set ごとの `dependencies { }` に足す。platform ごとのもの (Ktor のエンジンなど) は、プロジェクトにある platform の分だけ入れる。KMP でないプロジェクトは `dependencies { }` に入れる
 - 一緒に要るライブラリも先に入れる (Ktor には kotlinx-serialization、Coil には Ktor)
@@ -72,7 +72,7 @@ script が、各ライブラリの最新の安定版を Maven Central (DataStore
 
 detekt は 2 系 (まだ alpha) の最新を入れる。設定ファイル `config/detekt/detekt.yml` (Composable 関数と const val を PascalCase で許す) が無ければ作り、KMP でも `./gradlew detekt` で source set ごとの検査が回るようにする。
 
-desugaring の設定や DataStore のファイルの置き場所のように、プロジェクトごとに書き方が違うものは、script がやることとして出し、AI が行う。
+desugaring の設定や DataStore のファイルの置き場所のように、プロジェクトごとに書き方が違うものは、script が残りの作業として一覧に出し、それを AI が行う。
 ライブラリの版を上げるのは、この skill ではなく Renovate や Dependabot に任せる。
 
 kotest は dev-kmp-snapshot-testing が plugin と依存ごと入れるので、ライブラリの一覧には載せない。
@@ -115,7 +115,7 @@ metadata:
 ```
 
 - [`scripts/marketplace/generate.sh`](../scripts/marketplace/generate.sh) を回すと、部品の一覧 ([`skills/dev-kotlin-android-app/assets/catalog.json`](../skills/dev-kotlin-android-app/assets/catalog.json)) も作り直す
-- 値の書き忘れと、一覧から消えた ID の記録漏れ (改名は [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) の `renames`、外すなら `removed`) は、CI が弾く
+- 値の書き忘れと、一覧から消えた ID の記録漏れは CI が弾く。消えた ID は、改名なら [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) の `renames` に、外したなら `removed` に書く
 - ライブラリを足すときは [`assets/libraries.json`](./dev-kotlin-android-app/assets/libraries.json) に書き、[`scripts/dev-kotlin-android-app/check/library-build/`](../scripts/dev-kotlin-android-app/check/library-build/) のテストにそのライブラリを使うコードを足す
 
 ## 前提条件・既知の制約
@@ -125,5 +125,5 @@ metadata:
 - plugin (`/plugin install tbsten-kotlin-android-app@tbsten-skills`) で入れた skill は、更新の確認の対象外である。plugin の更新で最新になる
 - 検証状況: `scripts/dev-kotlin-android-app/check/run.sh --online --build` で次を確かめた (CI は [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml))。各 skill の setup への引き継ぎは、まだ実際のプロジェクトで通していない
   - platform の検出・記録・勧め
-  - gh skill で実際に skill と rule を入れ、verify が更新を見つけ、update で消えること
+  - gh skill で実際に skill と rule を入れ、verify が更新を見つけ、update のあとはその更新が出なくなること
   - `--build` で、一覧のライブラリを全部 Compose Multiplatform のプロジェクトに入れ、それぞれを使うコードのビルドとテスト、detekt が通ること (Kotlin 2.5.0・Compose Multiplatform 1.13.0)。確かめたのは JVM の target だけで、Android・iOS・Web の target ではまだ通していない

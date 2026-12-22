@@ -20,7 +20,7 @@ The skill picks one of four modes from what you ask.
 | setup | "Create the modules to organize the domain models" | Prepares `:domain:model` and `:domain:model:testing`, and puts in the `Samples` / `ArbFactory` base (plus the processor when KSP is used) and the conventions as a rule |
 | add-model | "Add an `Order` model", "Write the Samples of this data class" | Writes the model in `:domain:model`, has a script write the `OrderSamples` skeleton, and fills in the representative values |
 | organize | "Move the models in the feature modules to domain" | Lists the models outside `:domain:model`, decides what to move, and has a script move them and fix the imports |
-| review | "Review the domain model conventions" | Has a script look for missing Samples and extra dependencies of `:domain:model`, then reads the rest and reports |
+| review | "Review the domain model conventions" | Has a script look for missing Samples and extra dependencies of `:domain:model`, then reads the code for the conventions the script cannot catch and reports |
 
 ## Module layout
 
@@ -39,8 +39,8 @@ When the project's convention keeps a single `:domain` module, read these as `:d
 ## Samples and Arb
 
 Each model gets a `<Type>Samples` object.
-Representative values are listed with `by representative` and written as differences from `basic`.
-`arb()` is the generator of `arbFactory()` with the representatives added as edge cases, so property-based tests also try `basic` and `emptyName`.
+Representative values are listed with `by representative`, and each one starts from `basic` and writes only what differs.
+`arb()` is the generator of `arbFactory()` with the representatives added as edge cases, so property-based tests also try the representatives (`basic` and `emptyName` in the example below).
 
 ```kotlin
 @GenerateArb(Item::class) // only when KSP is used
@@ -109,8 +109,8 @@ ItemStatusSamples.itemStatusArb(soldOutWeight = 0)
 | A model with `Samples` | `<Type>Samples.arb()` (the representatives also come out as edge cases) |
 | A model without `Samples` | A function generated in the same file |
 
-Parameters of a type that contains itself (a tree, for example) and of a type kotest has no `Arb` for get no default.
-Pass an `Arb` with a limited depth in `arbFactory()`.
+When a property's type contains itself (a tree, for example) or has no `Arb` in kotest, its parameter gets no default.
+Pass an `Arb` for that parameter in `arbFactory()`. For a type that contains itself, limit the depth of that `Arb`.
 
 ## The organize flow
 
@@ -142,7 +142,7 @@ It fixes the package line, the imports and the references from the same package,
 
 | Script | Mode | What it does |
 |---|---|---|
-| [`setup.py`](./kotlin-domain-model/scripts/setup.py) | setup | Places the base code, the processor and the rule. A second run changes nothing, and files edited by hand are not overwritten without `--force` |
+| [`setup.py`](./kotlin-domain-model/scripts/setup.py) | setup | Places the base code, the processor and the rule. A second run changes nothing. Files edited by hand are overwritten only with `--force` |
 | [`scaffold_samples.py`](./kotlin-domain-model/scripts/scaffold_samples.py) | add-model / setup | Writes the `<Type>Samples` skeleton from the model's parameters. The form follows whether KSP is used, and values it cannot decide become `TODO` and are listed |
 | [`inventory.py`](./kotlin-domain-model/scripts/inventory.py) | organize | Lists the models outside `:domain:model` and the modules that use them |
 | [`move_model.py`](./kotlin-domain-model/scripts/move_model.py) | organize | Moves a model file into `:domain:model` and fixes the references across the project |
@@ -155,7 +155,7 @@ It fixes the package line, the imports and the references from the same package,
 - In a Kotlin/JVM project with Kotlin 2.5.0, KSP 2.3.16 and kotest 6.3.0, the base code and the processor placed by setup.py build, and tests using the generated `Arb` pass
 - The types checked are every kind in the table of "Generating Arb with KSP", plus a data class and a sealed type that contain themselves
 - The output of scaffold_samples.py matches the expected files, with and without KSP, and compiles
-- check.py reports 0 findings on a correct setup, and detects missing Samples, framework imports and module dependencies once they are added
+- check.py returns 0 findings on a project with no violations, and detects missing Samples, framework imports and module dependencies once they are added
 - inventory.py tells types used by other modules from layer types, and the project builds and its tests pass after move_model.py moves a model
 
 Using KSP in the `commonMain` of Kotlin Multiplatform and Previews on Android have not been checked.

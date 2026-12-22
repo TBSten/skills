@@ -7,7 +7,7 @@ It recommends platforms and installs the TBSten skills and rules the project nee
 
 ## Installation
 
-Run it at the git root of the project to install it inside the project (`.claude/skills/`). Everyone on the team and CI then use the same version.
+Run the following at the git root of the project to install it in the project's `.claude/skills/`. Everyone on the team and CI then use the same version.
 
 ```bash
 gh skill install tbsten/skills dev-kotlin-android-app --agent claude-code --scope project
@@ -22,7 +22,7 @@ The skill picks one of two modes from what you ask.
 | Mode | Example request | What it does |
 |---|---|---|
 | setup | "Start a new Android app project", "Install the skills this app needs", "Add the standard libraries" | Decides the platforms, picks and installs the skills / rules / libraries needed, and hands over to the setup of each skill |
-| verify | "Check the project setup", "Catch up with skill updates" | Looks for updates and renames of the installed skills / rules, newly added parts and missing platforms, and fixes the ones you pick |
+| verify | "Check the project setup", "Catch up with skill updates" | Looks for updates and renames of the installed skills / rules, newly added parts and missing platforms, and updates or adds the ones you pick |
 
 Call it when you start a project, when you want to review its setup, and when you want to take in skill updates.
 
@@ -41,7 +41,7 @@ flowchart LR
 Even when the product is Android only, it recommends adding Desktop (JVM) and Web (wasmJs) targets for development.
 
 - **Desktop** — Check composables quickly in a JVM window without a device or emulator (for example the PreviewRoot panel of kotlin-style). Run snapshot tests and UI tests on Linux in CI
-- **Web** — Build the web version for each PR and publish it as an artifact or on Pages, so reviewers can try the screens in a browser. Verify screens an agent built with browser automation
+- **Web** — If the web version is built for each PR and published as an artifact or on Pages, reviewers can try the screens in a browser. Verify screens an agent built with browser automation
 
 Platforms you decline are recorded in the project and not recommended again by verify.
 
@@ -58,13 +58,13 @@ Libraries have no frontmatter, so they are written by hand in [`assets/libraries
 
 Parts that require KMP or Compose are not recommended to projects that do not meet the requirement.
 
-Elements with no skill yet (creating the KMP template, converting an Android-only project to KMP, Compose Hot Reload on Desktop, a web preview for each PR) are only reported as gaps.
+Elements with no skill yet (creating the KMP template, converting an Android-only project to KMP, Compose Hot Reload on Desktop, a web preview for each PR) are only reported to the user as not covered yet.
 
 ## How libraries are installed
 
 The script looks up the latest stable version of each library on Maven Central (Google Maven for DataStore) and installs it as follows.
 
-- Writes it to `[versions]` `[libraries]` `[plugins]` in `gradle/libs.versions.toml`. If the same coordinate or a version with the same name already exists, it uses that
+- Writes it to `[versions]` `[libraries]` `[plugins]` in `gradle/libs.versions.toml`. If a library with the same coordinate (group and artifact) or a version with the same name already exists, it uses that
 - Adds plugins at the end of the module's `plugins { }` (some plugins fail if placed before the Kotlin plugin)
 - Adds dependencies to the `dependencies { }` of each source set. Per-platform ones (such as Ktor engines) are added only for the platforms the project has. A non-KMP project gets them in `dependencies { }`
 - Installs the libraries a library needs first (kotlinx-serialization for Ktor, Ktor for Coil)
@@ -72,7 +72,7 @@ The script looks up the latest stable version of each library on Maven Central (
 
 detekt is installed at the latest 2.x (still alpha). It creates the config file `config/detekt/detekt.yml` (allowing PascalCase for composable functions and const val) if missing, and makes `./gradlew detekt` run the per-source-set checks even in KMP.
 
-Things written differently in each project, such as the desugaring setup or where DataStore keeps its file, are output by the script as things to do, and the AI does them.
+Things written differently in each project, such as the desugaring setup or where DataStore keeps its file, are listed by the script as remaining work, and the AI does them.
 Bumping library versions is left to Renovate or Dependabot, not this skill.
 
 kotest is not in the library list, because dev-kmp-snapshot-testing installs it together with its plugin and dependencies.
@@ -115,7 +115,7 @@ metadata:
 ```
 
 - Running [`scripts/marketplace/generate.sh`](../scripts/marketplace/generate.sh) also rebuilds the list of parts ([`skills/dev-kotlin-android-app/assets/catalog.json`](../skills/dev-kotlin-android-app/assets/catalog.json))
-- CI rejects a missing value and an ID that disappeared from the list without a record (`renames` in [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) for a rename, `removed` if it was dropped)
+- CI rejects a missing value and an ID that disappeared from the list without a record. Record a disappeared ID in `renames` of [`assets/base.json`](./dev-kotlin-android-app/assets/base.json) if it was renamed, or in `removed` if it was dropped
 - To add a library, write it in [`assets/libraries.json`](./dev-kotlin-android-app/assets/libraries.json) and add code using it to the test in [`scripts/dev-kotlin-android-app/check/library-build/`](../scripts/dev-kotlin-android-app/check/library-build/)
 
 ## Requirements and known limitations
@@ -125,5 +125,5 @@ metadata:
 - Skills installed as a plugin (`/plugin install tbsten-kotlin-android-app@tbsten-skills`) are not checked for updates. Updating the plugin brings them up to date
 - Verification status: `scripts/dev-kotlin-android-app/check/run.sh --online --build` confirmed the following (CI is [`.github/workflows/dev-kotlin-android-app-check.yml`](../.github/workflows/dev-kotlin-android-app-check.yml)). Handing over to the setup of each skill has not been run on a real project yet
   - Platform detection, recording and recommendation
-  - Installing real skills and rules with gh skill, verify finding an update, and update clearing it
+  - Installing real skills and rules with gh skill, verify finding an update, and the update no longer showing after update
   - With `--build`, installing every library in the list into a Compose Multiplatform project, and building and testing code that uses each one, with detekt passing (Kotlin 2.5.0, Compose Multiplatform 1.13.0). Only the JVM target was checked; the Android, iOS and Web targets have not been run yet

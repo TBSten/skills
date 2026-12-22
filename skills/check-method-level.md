@@ -47,16 +47,16 @@ Verification Score =
   + Observer × 2 + Coverage × 3 + Repeatability × 2 + AI Context Quality
 ```
 
-- The rank of each value comes from its position in the strong-to-weak list; the last choice is 0 (e.g. Scope: e2e=5 … none=0)
+- In the strong-to-weak list of choices, the last choice is 0 and each earlier choice is 1 higher (e.g. Scope: e2e=5 … none=0)
 - Scope is weighted heaviest so that the order `E2E > Integration > Unit > Temporary > Static > None` is not easily overturned by the other axes
-- The reachable maximum is 197 (with Observer=machine, AI Context is 0)
+- The reachable maximum is 197 (with Observer=machine). AI Context Quality is used only when the Observer is an AI, so it is 0 in that case
 - Level: S ≥160 / A ≥130 / B ≥100 / C ≥60 / D ≥20 / E >0 / - =0
 
 ### Why weights and ranks are hidden from the AI
 
 Weights and ranks live only inside the script ([`scripts/method_level_axes.py`](./check-method-level/scripts/method_level_axes.py)) and never appear in SKILL.md, rubric.md, or the script output.
-An AI that knows the weights tends to be generous on the heavily weighted axes and values.
-This formula is documented outside the skill directory (in this document), so it is not loaded into the context when the skill runs.
+An AI that knows the weights tends to pick stronger values than the facts support on the heavily weighted axes.
+This formula is documented outside the skill directory (in this document), so it is not in the context the AI loads when the skill runs.
 
 ## Cost (build-cost / run-cost)
 
@@ -64,14 +64,15 @@ When planning or comparing verification methods, report the cost next to the sco
 
 | Axis | What it measures | Choices (cheaper to the left) |
 |---|---|---|
-| build-cost | What must be newly built to run this verification | existing > add-case > new-harness > new-environment > external |
+| build-cost | What must be newly prepared for this verification | existing > add-case > new-harness > new-environment > external |
 | run-cost | Time for one run (including waiting and human work) | seconds > minutes > tens-of-minutes > hours > days |
 
 - **Why cost is not mixed into the score**: the score expresses how much confidence the verification gives. Subtracting cost would make "weak" and "strong but expensive" indistinguishable, bias choices toward cheap weak checks, and blur the cause in miss analyses
 - **Why two axes**: building and running cost behave differently. A CI E2E suite is expensive to build and cheap to run; manual QA is cheap to build and expensive to run
 - **Why fact-based definitions**: levels such as `low` / `medium` / `high` leave "what counts as medium" to the AI and drift. The choices are verifiable facts instead: what has to be newly prepared, and how many minutes one run takes
-- When an estimate has a spread, give a range such as `--run-cost=minutes..tens-of-minutes`. Unlike the in-between values of score axes, it is not averaged; it is shown as a cheap-to-expensive range
-- Give both axes together (only one exits with code 2). Money and maintenance (e.g. fixing flaky tests) are not axes; mention them in prose when they matter
+- When an estimate has a spread, give a range such as `--run-cost=minutes..tens-of-minutes`. Unlike the in-between values of score axes (described under Usage), it is not averaged; it is shown as a cheap-to-expensive range
+- Give both axes together (only one exits with code 2)
+- Money and maintenance (e.g. fixing flaky tests) are not axes; mention them in prose when they matter
 
 ```text
 $ ... --build-cost=add-case --run-cost=hours..minutes
@@ -98,7 +99,7 @@ Next: scope→integration, env→test, evidence→render-tree
 ```
 
 - **No defaults.** If any axis is missing, the script exits with code 2 and lists the choices for the missing axes only
-- Values are keywords (or aliases) only. Numbers are rejected because they are easily mistaken for score points
+- Values are keywords (or aliases) only. Numbers are rejected because an AI easily mistakes them for score points
 - **In-between values**: when a method falls between two choices, write `--scope=unit..integration`. A `Note:` line is printed
 - `--ai-context` is required only when Observer is an AI (ai-high / ai-standard / ai-light)
 - Inconsistent combinations print `Warn:` (e.g. an executing Scope with execution=none)

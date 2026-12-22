@@ -2,8 +2,9 @@
 
 [日本語](./workflow-skill-creator.ja.md)
 
-A Claude Code skill for building skills with large workflows, where a script drives the workflow deterministically and asks the agent only at steps that need judgment or that failed.
-What every workflow must follow is written as a language-independent spec, and the skill ships bash, python, and node implementations plus a check that verifies the spec from outside.
+A Claude Code skill for building skills with large workflows.
+In the skill it builds, a script drives the outer frame of the workflow the same way every time, and asks the agent only at steps that need judgment or that failed.
+What the workflow script must follow is written as a language-independent spec, and the skill ships bash, python, and node implementations plus a check that verifies the spec from outside the CLI.
 Skill authoring itself is left to the skill-creator from anthropics/skills.
 
 ## Install
@@ -12,13 +13,13 @@ Skill authoring itself is left to the skill-creator from anthropics/skills.
 gh skill install tbsten/skills workflow-skill-creator
 ```
 
-Requirements: this skill's tools run on bash and jq. What the generated skill needs depends on the language.
+Requirements: the scripts bundled with this skill run on bash and jq. What the generated skill needs depends on the language.
 
 - The bash implementation needs bash and jq
 - The python implementation needs python3 (3.9 or later). It uses only the standard library
 - The node implementation needs node (18 or later). It has no package dependencies
 
-Asking by forking the caller's session needs Claude Code v2.1.132 or later.
+Forking the caller's session when asking the agent (`{CLAUDE_DEFAULT}`, described below) needs Claude Code v2.1.132 or later.
 
 ## Usage
 
@@ -28,7 +29,12 @@ Ask the AI like this:
 - "I want an LLM to classify things in the middle of this script"
 - "When the script fails, ask the agent what to do instead of just stopping"
 
-The AI first builds a step table and gets your approval. The table says whether each step is handled by a script or asks the agent, which values the agent may change after a failure, and the implementation language.
+The AI first builds a step table and gets your approval. The table has three things.
+
+- Whether each step is handled by a script or asks the agent
+- Which values the agent may change after a failure
+- The implementation language
+
 It then creates SKILL.md with skill-creator and places the workflow CLI scaffold with the bundled `scaffold.sh`.
 Finally it implements the steps and checks them with `conformance.sh`.
 
@@ -53,7 +59,7 @@ sequenceDiagram
     W-->>U: result JSON and exit code
 ```
 
-The approach of "return a question, exit, and let the agent rerun with an answer" stalls when the agent does not rerun or goes its own way.
+With the approach of "return a question, exit, and let the agent rerun with an answer", the workflow stalls there when the agent does not rerun or goes its own way without the script.
 So the script keeps control, launches the agent, and waits for its answer.
 
 ### How to ask (ask-command)
@@ -65,7 +71,7 @@ The caller can switch how questions are asked with `--ask-command`.
 | `{CLAUDE_DEFAULT}` | Fork the calling Claude Code session and ask. Falls back to asking without context if forking is not possible |
 | `{CLAUDE_NO_CONTEXT}` | Ask with a context-free `claude -p` |
 | `{HUMAN}` | Ask a person in the terminal |
-| `{PARENT}` | Let the calling agent answer itself. A Stop hook keeps it from ending its turn without answering |
+| `{PARENT}` | Let the calling agent answer itself. If the agent tries to end its turn before answering, a Stop hook stops it |
 | `{FIXTURE:dir}` | Use `dir/{question ID}.json` as the answer (for tests) |
 | Custom command | A command that reads `{PROMPT_FILE}` and writes the answer JSON to `{OUTPUT_FILE}` |
 
@@ -80,7 +86,7 @@ When a step fails, the script does not exit right away. It tells the agent what 
 | action | What the script does |
 |---|---|
 | `retry` | Run the step again with the same values |
-| `retry_with` | Run again after changing only the values the step declared (params). Values are checked against a regular expression |
+| `retry_with` | Run again after changing only the values the step declared changeable (params). Values are checked against a regular expression |
 | `skip` | Skip the step. Only available for steps declared skippable |
 | `abort` | Stop with exit code 1 |
 | `fix_workflow` | Write how to fix it to `.wf/diagnosis.json` and stop with exit code 5. The caller fixes the script after the user approves |
@@ -115,7 +121,7 @@ wf.done(result)
 
 ## Bundled files
 
-The top level is split by kind (`references`, `scripts`, `impl`), and the level below by when it is used. There are four timings:
+The top level is split by kind (`references`, `scripts`, `impl`), and the level below `references` and `scripts` by when it is used. There are four timings, and Step is the step number in SKILL.md:
 
 - `design` — when splitting the workflow into steps (Step 1)
 - `spec` and `build` — when placing the scaffold and implementing the steps (Step 3 to 4)
@@ -148,8 +154,8 @@ workflow-skill-creator/
 Verified with Claude Code 2.1.334, bash 5, jq 1.7, Python 3.13, and Node.js 22 (Linux):
 
 - The bash, python, and node implementations pass all 24 checks in `conformance.sh`
-- 17 unit tests for the bash library
-- With the real `claude`, all three implementations fork the caller's session and answer with its conversation in mind
+- The 17 unit tests for the bash library pass
+- With the real `claude`, in all three implementations the forked answerer answers with the caller's conversation in mind
 - When a step fails on a branch name that does not exist, the agent picks `retry_with` with the correct branch name and the workflow finishes (all three)
 - When a step crashes on a bug in the script, the agent picks `fix_workflow` and the workflow stops with exit code 5 and a suggested fix (all three)
 - The python and node versions run without jq

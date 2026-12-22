@@ -3,7 +3,7 @@
 [English](./kotlin-cartesian-product.md)
 
 Kotlin / Kotlin Multiplatform のモジュールで、型安全な `cartesianProduct(...)` (直積・全組み合わせ) を使えるようにする Claude Code スキル。
-関数は手で書かず、Gradle の script plugin のタスクが 2〜N 個分の overload を生成する。
+関数は手で書かない。Gradle の script plugin に入ったタスクが、引数 2 個から N 個までの overload を生成する。
 
 ## クイックスタート
 
@@ -19,7 +19,7 @@ gh skill install tbsten/skills kotlin-cartesian-product
 shared モジュールで cartesianProduct(sequenceA, sequenceB) みたいな全組み合わせを作る関数を使えるようにして。
 ```
 
-スキルがモジュールと package を推測して確認し、同梱の setup script で Gradle の設定を入れる。
+スキルがモジュールと package を推測してユーザーに確認し、同梱の setup script で Gradle の設定を入れる。
 
 ## 使い方
 
@@ -37,7 +37,7 @@ shared モジュールで cartesianProduct(sequenceA, sequenceB) みたいな全
 | 対象モジュール | プロジェクトから推測 (KMP は `commonMain` に入る) |
 | package | モジュールの既存 package から推測 |
 | 最大で何個の Sequence / Iterable を受けるか | 6 (2〜20) |
-| 生成のタイミング | 手動 (Gradle タスクを叩いたときだけ)。望めば compile のたびに自動生成 |
+| 生成のタイミング | 手動 (Gradle タスクを叩いたときだけ)。選べば compile のたびの自動生成にもできる |
 | Tuple を返す overload (4 個以上) | モジュールに [kotlin-tuple](./kotlin-tuple.ja.md) の Tuple があれば使う |
 
 セットアップ後は次のように書ける。組み合わせは辞書順に並ぶ (最後の引数がいちばん速く変わる)。
@@ -62,12 +62,12 @@ val tuples: List<Tuple4<Int, String, Boolean, Char>> =
 
 ## 生成される関数
 
-2〜最大個数のそれぞれについて、次の overload が生成される。引数名は `sequence1`, `sequence2`, ... (Iterable 版は `iterable1`, ...) で、最後が `combine` である。
+引数 2 個から最大個数までのそれぞれについて、次の overload が生成される。引数名は `sequence1`, `sequence2`, ... (Iterable 版は `iterable1`, ...) で、`combine` ありの版では最後の引数が `combine` である。
 
 | 入力 | `combine` あり | `combine` なし |
 |---|---|---|
 | `Sequence` | 遅延評価の `Sequence<R>` | `Pair` / `Triple` の `Sequence`。4 個以上は kotlin-tuple の `TupleN` があるときだけ |
-| `Iterable` | `List<R>` | 同上を `List` で返す |
+| `Iterable` | `List<R>` | `Pair` / `Triple` (4 個以上は `TupleN`) の `List`。条件は `Sequence` と同じ |
 
 <details>
 <summary>2 個の Sequence 用に生成されるコード</summary>
@@ -174,7 +174,7 @@ fun <A1, A2, A3, A4> cartesianProduct(
 | 生成するとき | `./gradlew :<module>:generateCartesianProduct` を叩いたときだけ | compile のたびに (compile の前にタスクが走る) |
 | 生成先 | `src/<source set>/kotlin/<package>/CartesianProduct.kt` | `build/generated/cartesianProduct/kotlin/<package>/CartesianProduct.kt` |
 | コミット | する | しない |
-| 向いている場面 | 生成物をレビューで見たい・ビルドを軽くしたい | 設定を変えたら叩き直す手間を省きたい |
+| 向いている場面 | 生成物をレビューで見たい・ビルドを軽くしたい | 設定を変えるたびにタスクを叩き直す手間を省きたい |
 
 既定を手動にしているのは、生成物が普通のソースとして見え、ビルドの流れに手を入れずに済むからである。
 手動のときは、最大個数などの設定を変えたらタスクを叩き直す。
@@ -194,6 +194,6 @@ fun <A1, A2, A3, A4> cartesianProduct(
 - Kotlin DSL (`build.gradle.kts`) の Kotlin/JVM と Kotlin Multiplatform のモジュールで確かめている。Android だけのモジュールと Groovy DSL には対応していない
 - 確かめた版は Gradle 9.9.3・Kotlin 2.5.0 である。configuration cache と `allWarningsAsErrors` を有効にしても通る
 - KMP は jvm target でビルド・テストした。生成されるのは `commonMain` の純粋な Kotlin コードである
-- `Sequence` を渡すとき、先頭以外の引数は何度も走査される。一度しか走査できない Sequence (`constrainOnce()`) は例外になる
+- `Sequence` を渡すとき、先頭以外の引数は何度も走査される。一度しか走査できない Sequence (`constrainOnce()`) を先頭以外に渡すと、例外が投げられる
 - 自動生成のとき、IDE で補完が効くのは Gradle の同期のあとに一度ビルドしてからである
 - 検証は CI ([`.github/workflows/kotlin-cartesian-product-check.yml`](../.github/workflows/kotlin-cartesian-product-check.yml)) が [`scripts/kotlin-cartesian-product/check/`](../scripts/kotlin-cartesian-product/check/) のプロジェクトで回す

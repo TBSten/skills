@@ -2,8 +2,9 @@
 
 [English](./workflow-skill-creator.md)
 
-大きなワークフローを持つ skill を、「外枠は script が決定的に進め、判断が要る工程と失敗した工程だけ script から agent に質問する」形で作る Claude Code スキル。
-守るべきことを言語に依らない仕様にまとめ、bash・python・node の実装と、仕様を外から確かめる検査を同梱する。
+大きなワークフローを持つ skill を作る Claude Code スキル。
+作る skill では、ワークフローの外枠を script が毎回同じ手順で進め、判断が要る工程と失敗した工程だけ script から agent に質問する。
+ワークフローの script が守るべきことを言語に依らない仕様にまとめ、bash・python・node の実装と、仕様を守っているかを CLI の外から確かめる検査を同梱する。
 skill そのものの作り方は anthropics/skills の skill-creator に任せる。
 
 ## インストール
@@ -12,13 +13,13 @@ skill そのものの作り方は anthropics/skills の skill-creator に任せ�
 gh skill install tbsten/skills workflow-skill-creator
 ```
 
-前提: この skill の道具は bash と jq で動く。生成した skill の実行に要るものは言語ごとに違う。
+前提: この skill に同梱の script は bash と jq で動く。生成した skill の実行に要るものは言語ごとに違う。
 
 - bash 実装は bash と jq
 - python 実装は python3 (3.9 以上)。標準ライブラリだけで動く
 - node 実装は node (18 以上)。依存パッケージは無い
 
-呼び出し元のセッションを fork して聞くには Claude Code v2.1.132 以降が要る。
+agent に聞くときに呼び出し元のセッションを fork する場合は (後述の `{CLAUDE_DEFAULT}`)、Claude Code v2.1.132 以降が要る。
 
 ## 使い方
 
@@ -28,7 +29,12 @@ AI に次のように頼む。
 - 「この script の途中で LLM に分類させたい」
 - 「script が失敗したら止まるのではなく、agent にどうするか聞くようにしたい」
 
-AI はまず工程表を作って確認を取る。工程表には、各工程を script で処理するか agent に聞くか、失敗したときに agent に変えさせてよい値、実装の言語を書く。
+AI はまず工程表を作って確認を取る。工程表には次の 3 つを書く。
+
+- 各工程を script で処理するか、agent に聞くか
+- 失敗したときに agent に変えさせてよい値
+- 実装の言語
+
 そのあと skill-creator で SKILL.md を作り、同梱の `scaffold.sh` でワークフロー CLI の雛形を置く。
 最後に、工程を実装して `conformance.sh` で検査する。
 
@@ -53,7 +59,7 @@ sequenceDiagram
     W-->>U: 結果の JSON・終了コード
 ```
 
-「質問を返して exit し、agent が答えを付けて再実行する」方式は、agent が再実行しない・独自に進めると止まる。
+「質問を返して exit し、agent が答えを付けて再実行する」方式では、agent が再実行しなかったり script を使わずに独自に進めたりすると、ワークフローがそこで止まる。
 そのため、script が主導権を持ったまま agent を起動して答えを待つ形にしている。
 
 ### 聞き方 (ask-command)
@@ -65,7 +71,7 @@ sequenceDiagram
 | `{CLAUDE_DEFAULT}` | 呼び出し元の Claude Code セッションを fork して聞く。fork できなければ文脈なしで聞く |
 | `{CLAUDE_NO_CONTEXT}` | 文脈なしの `claude -p` で聞く |
 | `{HUMAN}` | 端末で人に聞く |
-| `{PARENT}` | 呼び出し元の agent 自身に答えさせる。答えずにターンを終えないよう Stop hook で止める |
+| `{PARENT}` | 呼び出し元の agent 自身に答えさせる。agent が答える前にターンを終えようとしたら、Stop hook がそれを止める |
 | `{FIXTURE:dir}` | `dir/<質問 ID>.json` を答えにする (テスト用) |
 | 独自コマンド | `{PROMPT_FILE}` を読み、答えの JSON を `{OUTPUT_FILE}` に書くコマンド |
 
@@ -80,7 +86,7 @@ Claude 系のプリセットは読み取り系のツール (Read・Grep・Glob) 
 | action | script がすること |
 |---|---|
 | `retry` | 同じ値でやり直す |
-| `retry_with` | 工程が宣言した値 (params) だけを変えてやり直す。値は正規表現で検査する |
+| `retry_with` | 工程が「変えてよい」と宣言した値 (params) だけを変えてやり直す。値は正規表現で検査する |
 | `skip` | 工程を飛ばす。飛ばしてよいと宣言した工程だけ選べる |
 | `abort` | 終了コード 1 で止まる |
 | `fix_workflow` | 直し方を `.wf/diagnosis.json` に残し、終了コード 5 で止まる。呼び出し元がユーザーの承認を得て script を直す |
@@ -115,7 +121,7 @@ wf.done(result)
 
 ## 同梱物
 
-上の階層は種類 (`references` `scripts` `impl`)、その下は使う時期で分けている。時期は次の 4 つである。
+上の階層は種類 (`references` `scripts` `impl`) で分け、`references` と `scripts` はその下を使う時期で分けている。時期は次の 4 つで、Step は SKILL.md の手順の番号である。
 
 - `design` — 工程を分けるとき (Step 1)
 - `spec` と `build` — 雛形を置いて工程を実装するとき (Step 3〜4)
@@ -148,8 +154,8 @@ workflow-skill-creator/
 Claude Code 2.1.334・bash 5・jq 1.7・Python 3.13・Node.js 22 (Linux) で確かめたもの:
 
 - bash・python・node の 3 実装が `conformance.sh` の 24 項目を通る
-- bash 実装のライブラリ単体テスト 17 件
-- 本物の `claude` で 3 実装とも、fork して呼び出し元の会話を踏まえて答える
+- bash 実装のライブラリの単体テスト 17 件が通る
+- 本物の `claude` を使うと、3 実装とも fork した回答役が呼び出し元の会話を踏まえて答える
 - 存在しないブランチ名で工程が失敗すると、agent が `retry_with` で正しいブランチ名に直し、最後まで進む (3 実装)
 - 工程の script のバグで落ちると、agent が `fix_workflow` を選び、直し方を残して終了コード 5 で止まる (3 実装)
 - python 版・node 版が jq の無い環境で動く

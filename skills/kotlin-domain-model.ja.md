@@ -20,7 +20,7 @@ gh skill install tbsten/skills kotlin-domain-model
 | setup | 「domain model を整理するモジュールを作って」 | `:domain:model` と `:domain:model:testing` を用意し、`Samples` / `ArbFactory` の基盤 (KSP を使うなら processor も) と規約の rule を入れる |
 | add-model | 「`Order` の model を足して」「この data class の Samples を書いて」 | model を `:domain:model` に書き、`OrderSamples` のひな形を script で作って代表値を埋める |
 | organize | 「feature にある model を domain に移して」 | `:domain:model` の外にある model を洗い出し、移すものを決めて、script で移して import を直す |
-| review | 「domain model の規約をレビューして」 | Samples の抜け・`:domain:model` の余計な依存を script で探し、残りを読んで指摘する |
+| review | 「domain model の規約をレビューして」 | Samples の抜け・`:domain:model` の余計な依存を script で探し、script で拾えない規約はコードを読んで指摘する |
 
 ## モジュールの構成
 
@@ -39,8 +39,8 @@ gh skill install tbsten/skills kotlin-domain-model
 ## Samples と Arb
 
 model ごとに `<型名>Samples` を置く。
-代表値は `by representative` で並べ、`basic` の差分で書く。
-`arb()` は `arbFactory()` の生成器に代表値を edge case として足したものなので、property-based testing でも `basic` や `emptyName` が試される。
+代表値は `by representative` で並べ、`basic` をもとに違うところだけを書く。
+`arb()` は `arbFactory()` の生成器に代表値を edge case として足したものなので、property-based testing でも代表値 (下の例の `basic` や `emptyName`) が試される。
 
 ```kotlin
 @GenerateArb(Item::class) // KSP を使うときだけ
@@ -109,8 +109,8 @@ ItemStatusSamples.itemStatusArb(soldOutWeight = 0)
 | `Samples` のある model | `<型名>Samples.arb()` (代表値も edge case として出る) |
 | `Samples` の無い model | 同じファイルに生成した関数 |
 
-自分自身を含む型 (木構造など) と、kotest に `Arb` の無い型の引数には既定値が付かない。
-`arbFactory()` で深さを抑えた `Arb` を渡す。
+プロパティの型が自分自身を含む型 (木構造など) か、kotest に `Arb` の無い型なら、その引数には既定値が付かない。
+その引数には `arbFactory()` で `Arb` を渡す。自分自身を含む型なら、深さを抑えた `Arb` にする。
 
 ## organize の流れ
 
@@ -142,7 +142,7 @@ package 行・import・同じ package からの参照を直し、`:domain:model`
 
 | script | 使うモード | すること |
 |---|---|---|
-| [`setup.py`](./kotlin-domain-model/scripts/setup.py) | setup | 基盤のコード・processor・rule を置く。2 回目は何も変えず、手で直したファイルは `--force` なしに上書きしない |
+| [`setup.py`](./kotlin-domain-model/scripts/setup.py) | setup | 基盤のコード・processor・rule を置く。2 回目に実行しても何も変えない。手で直したファイルは、`--force` を付けたときだけ上書きする |
 | [`scaffold_samples.py`](./kotlin-domain-model/scripts/scaffold_samples.py) | add-model / setup | model の引数から `<型名>Samples` のひな形を書く。KSP の有無で形を変え、決められない値は `TODO` にして一覧で返す |
 | [`inventory.py`](./kotlin-domain-model/scripts/inventory.py) | organize | `:domain:model` の外にある model と、それを使うモジュールを出す |
 | [`move_model.py`](./kotlin-domain-model/scripts/move_model.py) | organize | model のファイルを `:domain:model` に移し、プロジェクト中の参照を直す |
@@ -155,7 +155,7 @@ package 行・import・同じ package からの参照を直し、`:domain:model`
 - Kotlin 2.5.0・KSP 2.3.16・kotest 6.3.0 の Kotlin/JVM のプロジェクトで、setup.py が置いた基盤と processor がビルドでき、生成された `Arb` を使うテストが通る
 - 確かめた型は、「KSP で Arb を生成する」の表のすべての種類と、自分自身を含む data class と sealed
 - scaffold_samples.py の出力が、KSP あり・なしのそれぞれで期待どおりになり、コンパイルできる
-- check.py が違反の無い一式で 0 件、Samples の抜け・framework の import・他モジュールへの依存を入れると検出する
+- check.py が、違反の無いプロジェクトでは 0 件を返し、Samples の抜け・framework の import・他モジュールへの依存を入れると検出する
 - inventory.py が他モジュールから使われる型と層の型を見分け、move_model.py で移したあとにビルドとテストが通る
 
 Kotlin Multiplatform の `commonMain` で KSP を使う構成と、Android での Preview は確かめていない。
