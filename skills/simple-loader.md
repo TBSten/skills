@@ -1,42 +1,39 @@
-# SimpleLoader Skill
+# simple-loader
 
 [日本語](./simple-loader.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates a SimpleLoader state machine for async data loading in Kotlin/Compose Multiplatform projects.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates a state machine (SimpleLoader) for async data loading in Kotlin/Compose Multiplatform projects.
+It keeps the initial load (initialLoad) and refresh (refresh) as separate states.
 
-## Quick Start
-
-### 1. Install the skill:
+## Install
 
 ```bash
 gh skill install tbsten/skills simple-loader
 ```
 
-### 2. Ask your AI agent:
+## Usage
+
+Ask your AI agent:
 
 ```
 Add SimpleLoader to this project for async data loading state management.
 ```
 
-The skill detects your project structure, confirms settings with you, and then generates all SimpleLoader files.
+The skill inspects your project structure, confirms the location, package name, and files to generate, and then generates them.
 
-## Features
-
-SimpleLoader provides a sealed interface-based state machine for managing async data loading with clear separation between initial load and refresh.
-
-### Generated Files
+## What gets generated
 
 | File | Description | Required |
 |---|---|---|
 | `SimpleLoader.kt` | Core interface, the State sealed interface, the implementation (Impl), FakeSimpleLoader for tests | Required |
 | `SimpleLoaderFactory.kt` | Factory interface for creating instances | Required |
-| `SimpleLoaderExt.kt` | Extension functions (`dataOrNull`, `dataOr`, `exceptionOrNull`) | Optional |
 | `SimpleLoaderLogger.kt` | Logging you can swap out via `fun interface` | Required (referenced by core) |
 | `IllegalStateTransitionHandler.kt` | How to handle illegal state transitions (throw/warning/noOp) | Required (referenced by core) |
+| `SimpleLoaderExt.kt` | Extension functions (`dataOrNull`, `dataOr`, `exceptionOrNull`) | Optional |
 | `SimpleLoaderWithPartialData.kt` | Lets the loading state carry partial data (e.g., progress) | Optional |
 | UI helpers (`View.kt`, `AnimatedView.kt`, etc.) | Compose UI state rendering with animations | Optional |
 
-### State Transitions
+States transition as follows.
 
 ```
 Initial ──initialLoad()──► InitialLoading ──success──► Loaded
@@ -48,9 +45,9 @@ Initial ──initialLoad()──► InitialLoading ──success──► Loade
                                                        └──failure──► RefreshError
 ```
 
-## Usage
+## Using the generated code
 
-### ViewModel
+Hold the loader in a ViewModel and call the initial load and refresh.
 
 ```kotlin
 typealias ItemListLoader = SimpleLoader<List<Item>>
@@ -65,7 +62,7 @@ class HomeViewModel(
 }
 ```
 
-### Compose UI
+In Compose UI, `AnimatedView` switches the view for each state.
 
 ```kotlin
 @Composable
@@ -84,7 +81,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
 }
 ```
 
-### Testing
+In tests, give `FakeSimpleLoader` whatever state you need.
 
 ```kotlin
 val fakeLoader = FakeSimpleLoader<List<String>>(
@@ -93,14 +90,8 @@ val fakeLoader = FakeSimpleLoader<List<String>>(
 )
 ```
 
-## Repository
+More patterns are in [`references/usage-patterns.md`](./simple-loader/references/usage-patterns.md).
 
-This skill is part of [TBSten/skills](https://github.com/TBSten/skills).
+## Prerequisites
 
-```
-skills/simple-loader/
-├── SKILL.md              ← Installed by `gh skill install`
-├── scripts/install.sh    ← Copies example into your project with package rename
-├── example/              ← Template source files
-└── references/           ← Usage pattern documentation
-```
+- A Kotlin / KMP project. The UI helpers also need Compose Multiplatform

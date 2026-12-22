@@ -7,7 +7,8 @@ group: Kotlin / Android アプリ開発
 
 [日本語](./kmp-snapshot-testing-setup.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-One-shot prompt version of the [dev-kmp-snapshot-testing skill](../skills/dev-kmp-snapshot-testing.md). It sets up snapshot testing infrastructure for Kotlin Multiplatform + Compose projects (convention plugins, Kotest PBT base classes, and snapshot-diff shell scripts) without installing the skill.
+A one-shot prompt that sets up snapshot testing infrastructure in Kotlin Multiplatform + Compose projects.
+It places convention plugins, Kotest PBT base classes, and shell scripts for checking snapshot diffs in one go.
 
 ## Run
 
@@ -17,32 +18,22 @@ Paste the following into Claude Code (or any coding agent):
 Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/kmp-snapshot-testing-setup/PROMPT.md and follow its instructions
 ```
 
-## What it does
+No install is needed. To use it repeatedly, install the skill version [dev-kmp-snapshot-testing](../skills/dev-kmp-snapshot-testing.md) with `gh skill install tbsten/skills dev-kmp-snapshot-testing`.
+If your project does not use Compose, tell the agent so and it skips the Compose module.
 
-- Sparse-clones the skills repo, then runs the bundled `scripts/install.sh` as-is
-  (`--project` / `--package` required; `--module-path`, `--ui-module-path`, `--skip-compose`,
-  `--dry-run`, `--force` optional). The script is idempotent (running it again gives the same result) and does the following:
-  - Adds Kotest / Turbine / kotlinx-serialization / coroutines-test entries to `gradle/libs.versions.toml`
-  - Copies build-logic convention plugins (`convention-kmp-test`, `convention-kmp-snapshot-testing`, `SnapshotReportTask`) with ProjectConfig FQCN / module path substituted
-  - Creates the core testing module: build.gradle.kts + 26 sources (`shouldMatchSnapshot`, `StateHolderSnapshotPbtSpec`, `LogicSnapshotPbtSpec`, `KotlinCodeFormat`, PBT utilities)
-  - Creates the Compose testing module: build.gradle.kts + `ComposeSnapshotPbtSpec`, `runComposableSnapshotTest`
-  - Adds the `settings.gradle.kts` includes and renames packages
-  - Installs shell scripts for the snapshot diff workflow (`tools/snapshot-diff.sh` and the per-step scripts)
-  - Registers the `cleanSnapshotOutputDir` task in the root `build.gradle.kts`
-  - Finally emits a one-line result JSON (conflicts / warnings / manual follow-ups)
-- The agent then reviews the JSON and does the remaining project-specific work: adding the serialization plugin to the build-logic classpath, mapping `convention-kmp`, and adapting `AppTheme` / `WithTestGraph`. Finally it applies the plugin to target modules and verifies the build with `./gradlew compileKotlinJvm`
+## What happens
 
-## Referenced files
+1. Sparse-clones the skills repo and runs the bundled [`install.sh`](https://github.com/TBSten/skills/blob/main/skills/dev-kmp-snapshot-testing/scripts/install.sh). The script places the following (running it again gives the same result)
+   - Kotest / Turbine / kotlinx-serialization / coroutines-test entries in `gradle/libs.versions.toml`
+   - build-logic convention plugins
+   - The core testing module and the Compose testing module
+   - Shell scripts for checking snapshot diffs (`tools/snapshot-diff.sh` and others)
+2. The agent reviews the script's result and does the remaining project-specific adjustments (build-logic classpath, `AppTheme` / `WithTestGraph`, etc.)
+3. Applies the plugin to the target modules and verifies the build with `./gradlew compileKotlinJvm`
 
-Instead of installing the skill locally, the prompt fetches these files from GitHub:
+The content of the placed files is in [`skills/dev-kmp-snapshot-testing/`](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing).
 
-- [skills/dev-kmp-snapshot-testing/scripts/install.sh](https://github.com/TBSten/skills/blob/main/skills/dev-kmp-snapshot-testing/scripts/install.sh) — the install script that places and substitutes everything below
-- [skills/dev-kmp-snapshot-testing/example/build-logic/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/build-logic) — convention plugins and the report task
-- [skills/dev-kmp-snapshot-testing/example/core-testing-snapshot/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/core-testing-snapshot) — core testing module build file template + sources (26 files)
-- [skills/dev-kmp-snapshot-testing/example/ui-core-testing/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/ui-core-testing) — Compose PBT testing module build file template + sources
-- [skills/dev-kmp-snapshot-testing/example/tools/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/example/tools) — snapshot-diff shell scripts
-- [skills/dev-kmp-snapshot-testing/references/](https://github.com/TBSten/skills/tree/main/skills/dev-kmp-snapshot-testing/references) — architecture documentation
+## Prerequisites
 
-## Related
-
-- Skill version: [skills/dev-kmp-snapshot-testing](../skills/dev-kmp-snapshot-testing.md) — install with `gh skill install tbsten/skills dev-kmp-snapshot-testing`
+- A build-logic (or buildSrc) exists. If not, set up build-logic before running this prompt
+- Existing files are not overwritten; they are reported as conflicts

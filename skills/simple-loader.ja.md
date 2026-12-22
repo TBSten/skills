@@ -1,42 +1,39 @@
-# SimpleLoader スキル
+# simple-loader
 
 [English](./simple-loader.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
 Kotlin/Compose Multiplatform プロジェクトに、非同期データ読み込みの状態を管理するステートマシン (SimpleLoader) を生成する [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
+初回読み込み (initialLoad) とリフレッシュ (refresh) を別の状態として区別する。
 
-## クイックスタート
-
-### 1. スキルをインストール:
+## インストール
 
 ```bash
 gh skill install tbsten/skills simple-loader
 ```
 
-### 2. AI エージェントに依頼:
+## 使い方
+
+AI エージェントに次のように頼む。
 
 ```
 SimpleLoader を追加して、非同期データ読み込みの状態管理を実装して。
 ```
 
-スキルはプロジェクト構造を検出し、設定をユーザーに確認してから、SimpleLoader の全ファイルを生成する。
+スキルはプロジェクト構造を調べ、置き場所・パッケージ名・生成するファイルを確認してから生成する。
 
-## 特徴
-
-SimpleLoader は、非同期データ読み込みを sealed interface ベースのステートマシンで管理する。初回読み込み (initialLoad) とリフレッシュ (refresh) は、別の状態として明確に区別する。
-
-### 生成ファイル
+## 生成されるもの
 
 | ファイル | 説明 | 必須 |
 |---|---|---|
 | `SimpleLoader.kt` | コアの interface、状態を表す State (sealed interface)、実装 (Impl)、テスト用の FakeSimpleLoader | 必須 |
 | `SimpleLoaderFactory.kt` | インスタンス生成用 Factory interface | 必須 |
-| `SimpleLoaderExt.kt` | 拡張関数 (`dataOrNull`, `dataOr`, `exceptionOrNull`) | 任意 |
 | `SimpleLoaderLogger.kt` | `fun interface` で差し替えられるロギング | 必須 (コアが参照) |
 | `IllegalStateTransitionHandler.kt` | 状態遷移が不正なときの扱い (throw/warning/noOp) | 必須 (コアが参照) |
+| `SimpleLoaderExt.kt` | 拡張関数 (`dataOrNull`, `dataOr`, `exceptionOrNull`) | 任意 |
 | `SimpleLoaderWithPartialData.kt` | ローディング中に途中経過のデータ (進捗など) を持てるようにする | 任意 |
 | UI ヘルパー (`View.kt`, `AnimatedView.kt` など) | Compose UI での状態表示とアニメーション遷移 | 任意 |
 
-### 状態遷移図
+状態は次のように遷移する。
 
 ```
 Initial ──initialLoad()──► InitialLoading ──成功──► Loaded
@@ -48,9 +45,9 @@ Initial ──initialLoad()──► InitialLoading ──成功──► Loaded
                                                      └──失敗──► RefreshError
 ```
 
-## 利用方法
+## 生成したコードの使い方
 
-### ViewModel での利用
+ViewModel で Loader を持ち、初回読み込みとリフレッシュを呼ぶ。
 
 ```kotlin
 typealias ItemListLoader = SimpleLoader<List<Item>>
@@ -65,7 +62,7 @@ class HomeViewModel(
 }
 ```
 
-### Compose UI での状態表示
+Compose UI では `AnimatedView` で状態ごとの表示を切り替える。
 
 ```kotlin
 @Composable
@@ -84,7 +81,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
 }
 ```
 
-### テストでの利用
+テストでは `FakeSimpleLoader` に好きな状態を持たせる。
 
 ```kotlin
 val fakeLoader = FakeSimpleLoader<List<String>>(
@@ -93,14 +90,8 @@ val fakeLoader = FakeSimpleLoader<List<String>>(
 )
 ```
 
-## リポジトリ
+ほかの使い方は [`references/usage-patterns.md`](./simple-loader/references/usage-patterns.md) にある。
 
-このスキルは [TBSten/skills](https://github.com/TBSten/skills) に含まれる。
+## 前提条件
 
-```
-skills/simple-loader/
-├── SKILL.md              ← `gh skill install` でインストールされる
-├── scripts/install.sh    ← example をパッケージ置換付きでプロジェクトにコピーする
-├── example/              ← テンプレートソースファイル
-└── references/           ← 利用パターンドキュメント
-```
+- Kotlin / KMP プロジェクト。UI ヘルパーを使うなら Compose Multiplatform も要る
