@@ -3,7 +3,7 @@
 [日本語](./kotlin-error-handling.ja.md)
 
 A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill for error handling and warning detection in Kotlin (Multiplatform / Android / JVM) projects.
-It puts the base code and a convention rule into the project, and finds the abnormal cases of a given function and adds handling for them.
+It puts the base code and a rule describing the conventions into the project, and finds the abnormal cases of a given function and adds handling for them.
 
 ## Install
 
@@ -17,10 +17,10 @@ The skill picks one of four modes from what you ask.
 
 | Mode | Example request | What it does |
 |---|---|---|
-| setup | "Set up the error handling base" | Places the base code where each layer belongs and installs the conventions as `.claude/rules/kotlin-error-handling.md` |
+| setup | "Set up the error handling base" | Places the base code in the location decided for each layer and installs the conventions as `.claude/rules/kotlin-error-handling.md` |
 | fix-abnormal-cases | "Find the abnormal cases of `UserRepository.fetch` and handle them" | Lists what can go wrong, sorts each case into Error / Warning / retry / recover, changes the code and adds tests |
 | add-error | "Add a billing error to `AppError`" | Picks a free error code, adds the subclass, and updates `toAppError()` and the tests |
-| review | "Review the error handling on this branch" | Finds violations with a script, reads for what the script cannot catch, and reports one finding per line |
+| review | "Review the error handling on this branch" | Finds violations with a script, reads the code to check what the script cannot catch, and reports one finding per line |
 
 ## Example of fix-abnormal-cases
 
@@ -57,7 +57,7 @@ The skill also outputs the table of abnormal cases it found and tests for each c
 
 | Abnormal case | Sorted into | Handling |
 |---|---|---|
-| Offline, timeout, 5xx | Retry, then Error | After `retryIf` runs out, it throws `AppError` and the ViewModel's `handleError` receives it |
+| Offline, timeout, 5xx | Retry, then Error | Retries with `retryIf`; once the retries run out, it throws `AppError`. The ViewModel's `handleError` receives it |
 | 401, parse failure | Error | No retry: `AppError.Unauthorized` / `AppError.DataParse` |
 | Order with a blank id or a negative total | Warning | Drop only that order, notify `handleWarning`, and show the rest |
 | Cancellation when leaving the screen | Not an Error | `runSuspendCatching` rethrows it |
@@ -111,7 +111,7 @@ class ItemListViewModel(
 }
 ```
 
-The full conventions are in [`references/conventions.md`](./kotlin-error-handling/references/conventions.md). setup adds a table of where the files were placed and installs it as the rule.
+The full conventions are in [`references/conventions.md`](./kotlin-error-handling/references/conventions.md). setup installs this text, plus a table of where the files were placed, as the rule.
 
 ## Files placed by setup
 
@@ -125,11 +125,11 @@ The full conventions are in [`references/conventions.md`](./kotlin-error-handlin
 | [`HandleErrorDefault.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI implementation (an error list Compose can observe) | ui |
 | [`HandleErrorForTest.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorForTest.kt) | Test fakes (Error / Warning) | test |
 
-- The AI looks at the project and decides the place (source set and package) for each layer; the script copies the files, replaces the package and adds imports between layers
+- The AI looks at the project and decides the place (source set and package) for each layer. The script copies the files, replaces the package name and adds imports across layers
 - `common` holds utilities used from every layer; without a shared module they go to domain
 - A project without separate layers can put everything in one place
 - When the HTTP client differs from the example, the AI rewrites only the TODOs the script reports
-- Registration with DI differs a lot between DI frameworks, so no template is bundled. The AI provides `HandleError` and `HandleWarning` the same way the project's existing providers are written
+- Registration with DI differs a lot between DI frameworks, so no template is bundled. The AI registers `HandleError` and `HandleWarning` the same way the project already writes its DI code
 
 ## Bundled scripts
 
@@ -156,4 +156,4 @@ Behavior on real Android and iOS devices is not verified.
 
 The content of the old rule [`kmp-error-handling`](../rules/kmp-error-handling.md) (Archived) moved into the rule that this skill's setup installs.
 In a project that had the rule installed, delete `.claude/rules/kmp-error-handling.md` and `docs/error-handling/`, then run setup.
-If the base code already lives in your project, setup finds it and stops, so you can choose to keep using it.
+If the base code already lives in your project, setup finds it and stops. In that case, choose whether to keep using the existing base code.

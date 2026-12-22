@@ -3,7 +3,7 @@
 [English](./kotlin-error-handling.md)
 
 Kotlin (Multiplatform / Android / JVM) のエラーハンドリング・ワーニング検知を扱う [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル。
-基盤のコードと規約の rule をプロジェクトに入れ、指定した関数の異常系を洗い出してハンドリングを足す。
+基盤のコードと、規約を書いた rule をプロジェクトに入れ、指定した関数の異常系を洗い出してハンドリングを足す。
 
 ## インストール
 
@@ -17,10 +17,10 @@ gh skill install tbsten/skills kotlin-error-handling
 
 | モード | 頼み方の例 | すること |
 |---|---|---|
-| setup | 「エラーハンドリングの基盤を入れて」 | 基盤のコードを層ごとの置き場所に置き、規約を `.claude/rules/kotlin-error-handling.md` として入れる |
+| setup | 「エラーハンドリングの基盤を入れて」 | 基盤のコードを層ごとに決めた場所へ置き、規約を `.claude/rules/kotlin-error-handling.md` として入れる |
 | fix-abnormal-cases | 「`UserRepository.fetch` の異常系を洗い出して対応して」 | 起こりうる異常系を洗い出し、Error / Warning / リトライ / 復帰に振り分けて改修し、テストを足す |
 | add-error | 「`AppError` に課金エラーを足して」 | 空いているエラーコードを選んでサブクラスを足し、`toAppError()` とテストもそろえる |
-| review | 「このブランチのエラーハンドリングをレビューして」 | script で違反を探し、script で拾えない観点を読んで、1 指摘 1 行で報告する |
+| review | 「このブランチのエラーハンドリングをレビューして」 | script で違反を探し、script で拾えない観点はコードを読んで確かめ、1 指摘 1 行で報告する |
 
 ## fix-abnormal-cases の例
 
@@ -57,7 +57,7 @@ class OrderRepository(
 
 | 異常系 | 振り分け | 対応 |
 |---|---|---|
-| 圏外・タイムアウト・5xx | リトライ → Error | `retryIf` のあと、尽きたら `AppError` を投げて ViewModel の `handleError` が受ける |
+| 圏外・タイムアウト・5xx | リトライ → Error | `retryIf` でリトライし、回数が尽きたら `AppError` を投げる。それを ViewModel の `handleError` が受ける |
 | 401・パース失敗 | Error | リトライせず `AppError.Unauthorized` / `AppError.DataParse` |
 | id が空・合計が負の注文 | Warning | その注文だけ捨てて `handleWarning` に通知し、残りは表示する |
 | 画面を離れたときのキャンセル | Error にしない | `runSuspendCatching` が再スローする |
@@ -111,7 +111,7 @@ class ItemListViewModel(
 }
 ```
 
-規約の本文は [`references/conventions.md`](./kotlin-error-handling/references/conventions.md) にある。setup はこれに配置先の表を足して rule にする。
+規約の本文は [`references/conventions.md`](./kotlin-error-handling/references/conventions.md) にある。setup は、この本文にファイルの配置先の表を足したものを rule として入れる。
 
 ## setup で置くファイル
 
@@ -125,11 +125,11 @@ class ItemListViewModel(
 | [`HandleErrorDefault.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorDefault.kt) | UI 向けの実装 (Compose で観測できるエラー一覧) | ui |
 | [`HandleErrorForTest.kt`](./kotlin-error-handling/assets/kotlin/HandleErrorForTest.kt) | テスト用の Fake (Error / Warning) | test |
 
-- 置き場所 (source set と package) は層ごとに AI がプロジェクトを見て決め、コピー・package の置換・層の間の import の追加は script が行う
+- 置き場所 (source set と package) は、AI がプロジェクトを見て層ごとに決める。ファイルのコピー、package 名の置き換え、層をまたぐ import の追加は script が行う
 - `common` はどの層からも使うユーティリティの置き場所で、共通モジュールが無ければ domain に置く
 - 層を分けていないプロジェクトでは、すべて同じ場所に置ける
 - HTTP クライアントが例と違うときは、script が残した TODO の箇所だけを AI が書き換える
-- DI への登録は DI framework ごとに書き方が大きく違うので、ひな形を同梱しない。AI がプロジェクトの既存の provide の書き方に従って `HandleError` と `HandleWarning` を provide する
+- DI への登録は DI framework ごとに書き方が大きく違うので、ひな形を同梱しない。AI は、プロジェクトで既に使っている DI の書き方に合わせて `HandleError` と `HandleWarning` を登録する
 
 ## 同梱の script
 
@@ -144,7 +144,7 @@ class ItemListViewModel(
 [`scripts/kotlin-error-handling/check/run.sh`](../scripts/kotlin-error-handling/check/run.sh) (CI は [`.github/workflows/kotlin-error-handling-check.yml`](../.github/workflows/kotlin-error-handling-check.yml)) で、次を確かめている。
 
 - setup.py で Kotlin/JVM の 5 モジュール (common・domain・data・ui・testing) に基盤を置き、Kotlin 2.5.0・Ktor 3.6.3・Compose runtime 1.13.1 でコンパイルが通る
-- fix-abnormal-cases の書き方 (境界での `toAppError()`・`retryIf`・Warning・`invokeSuspend`) で書いたコードのテストが通り、キャンセルが Error として扱われない
+- fix-abnormal-cases の流儀 (境界での `toAppError()`・`retryIf`・Warning・`invokeSuspend`) に沿ったコードのテストが通り、キャンセルが Error として扱われない
 - check.py の検出結果が fixture の期待どおりになる
 - スキルをプロジェクトの `.claude/skills/` に入れた状態でも、setup.py と check.py がスキル同梱の `.kt` を見ない
 
@@ -156,4 +156,4 @@ Android・iOS の実機での動作は確かめていない。
 
 以前の rule [`kmp-error-handling`](../rules/kmp-error-handling.ja.md) (Archived) の内容は、このスキルの setup が入れる rule に引き継いだ。
 rule を入れていたプロジェクトは、`.claude/rules/kmp-error-handling.md` と `docs/error-handling/` を消してから setup を実行する。
-基盤のコードを既に自分のプロジェクトに置いているときは、setup がそれを見つけて止まるので、既存を使い続けるかを選ぶ。
+基盤のコードを既に自分のプロジェクトに置いているときは、setup がそれを見つけて止まる。そのときは、既存の基盤を使い続けるかどうかを選ぶ。

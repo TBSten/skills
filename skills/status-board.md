@@ -10,14 +10,14 @@ epic-by-epic kanban, built so that "what is waiting on me" and "what is next" re
 Reading the example above:
 
 - **Graph (top)** — dependencies flow left to right. Dashed frames are epics; a red hexagon is
-  blocked on a human, and the gold `NEXT 1` marks the next move. **Open decisions sit directly
-  beneath whatever they hold up, with a dashed red arrow pushing up into it** — far easier to read
+  blocked on a human, and the gold `NEXT 1` marks the next move. **Open decisions and human-blocked items sit directly
+  beneath the ticket they hold up, with a dashed red arrow rising into it** — far easier to read
   than a long edge sweeping across the whole graph
-- **Kanban (bottom)** — one band per epic, showing only the status columns that band actually has.
+- **Kanban (bottom)** — one band per epic, showing columns only for the statuses its tickets actually have.
   A column with more than 10 cards wraps into side-by-side stacks of 10
 - **Detail panel (right)** — body, dependencies (prerequisite / blocked-by / next), and linked PRs
   for the current selection
-- **Filter row (top)** — status chips; pressing one dims the graph and removes the column from the kanban
+- **Filter row (top)** — status chips; pressing one dims that status's tickets in the graph and removes its column from the kanban
 
 ## Install
 
@@ -31,9 +31,9 @@ Collects GitHub PRs and issues, local branches, and — crucially — **the open
 human-blocked items that only exist in the conversation**, then writes a **standalone single file**
 to `.local/status-board/<yyyy-MM-dd-HH-mm>.html`. CSS and JS are inlined, so it just opens in a browser.
 
-Drag to pan and wheel to zoom; zooming out triggers **semantic zoom**, dropping detail lines so the
-whole chain stays readable. Clicking an epic label folds that group into a single node and reroutes
-its dependency edges. Epics whose tickets are all closed start folded (an epic with no tickets
+Drag to pan and wheel to zoom; zooming out triggers **semantic zoom**, which omits detail lines so the
+whole chain stays readable. Clicking an epic label folds that epic into a single node and reroutes
+its dependency edges to that node. Epics whose tickets are all closed start folded (an epic with no tickets
 stays open); a manual fold/unfold is kept in the URL (`?fold=`) and wins over that default.
 Epics can be nested up to three levels with `parent`: a child epic's frame is drawn inside its parent's,
 and its kanban band sits inside the parent's band. Folding a parent folds its whole subtree into one node,
@@ -68,14 +68,14 @@ detail panel: the question and the answer.
 ## Multi-select — build the figure you paste into a PR
 
 **Shift-click to select several tickets.** It works the same in the graph and in the kanban; a plain
-click still selects exactly one.
+click selects exactly one.
 The selection and view filters are kept in the URL query (`?sel=…`), so copying the URL shares the same view.
 
 - While more than one is selected, the detail panel becomes **a list of the selection**. Clicking a
   row drills into that single ticket; ✕ drops it from the selection
 - With a selection active, `SVG` / `PNG` exports **the whole graph with only the selected tickets
-  lifted out**: everything except the selection and its direct neighbours sinks to a faint wash,
-  and the edges touching a selected ticket — even with only one selected endpoint — stay bold
+  lifted out**: everything except the selected tickets and their direct neighbours sinks to a faint wash,
+  and the edges touching a selected ticket stay bold (including edges with only one selected endpoint)
 
 Pasting the entire graph leaves the reader guessing which part you mean. Select the few tickets that
 matter and the exported figure **drops straight into a PR or issue description**. It keeps the full
@@ -94,7 +94,7 @@ When you do want the whole chain, use the explicit trace below.
 
 - **Upstream / downstream trace** — the `⇠ 上流を点灯` / `下流を点灯 ⇢` buttons in the detail
   panel light everything **transitively** reachable from that ticket (everything else sinks).
-  In a PR stack this answers "what stalls if this is stuck" and "what is this stuck behind" at a
+  In a PR stack this shows "what stalls if this is stuck" and "what is this stuck behind" at a
   glance. Press again, hit Esc, or use the clear button on the graph to exit.
   Shareable via `?trace=up:<id>` / `?trace=down:<id>` in the URL
 - **NEXT tour** — the `▶ NEXT` button (or the `N` key) walks NEXT 1 → 2 → 3 in order, selecting

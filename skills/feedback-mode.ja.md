@@ -20,7 +20,7 @@ gh skill install tbsten/skills feedback-mode
 選んだ部品を枠で囲んだスクリーンショット）を自動で付けて、**1 件 = 1 記録**としてフィードバック置き場（Inbox）に保存する。
 Claude Code は置き場を読み、記録を実装・調査・設計に振り分けてサブエージェントに任せ、対応済みの記録を archive して報告する。
 
-references と assets/templates は **共有したい内容のレイヤー** で分けた。どの環境でも同じ考え方（`concepts/`）、フレームワークに依らないプラットフォームごとの構成（`platforms/`）、フレームワークごとの実装（`frameworks/`）を 1 枚に混ぜない。各層をつなぐ対応表が [`references/catalog.md`](./feedback-mode/references/catalog.md) である。起動時にタイミングを判定（[`scripts/detect.sh`](./feedback-mode/scripts/detect.sh)）し、その手順（[`references/workflows/`](./feedback-mode/references/workflows/)）の入口だけを読む。
+references と assets/templates は **共有したい内容のレイヤー** で分けた。どの環境でも同じ考え方（`concepts/`）、フレームワークに依らないプラットフォームごとの構成（`platforms/`）、フレームワークごとの実装（`frameworks/`）を、同じファイルに混ぜない。各層をつなぐ対応表が [`references/catalog.md`](./feedback-mode/references/catalog.md) である。スキルは起動時に、置き場や配線の有無から今どの段階かを判定し（[`scripts/detect.sh`](./feedback-mode/scripts/detect.sh)）、その段階の手順（[`references/workflows/`](./feedback-mode/references/workflows/)）の入口だけを読む。
 
 | 判定 | 状況 | 読むもの |
 |---|---|---|
@@ -29,16 +29,16 @@ references と assets/templates は **共有したい内容のレイヤー** で
 | `loop` | 置き場がある | [`references/workflows/loop/`](./feedback-mode/references/workflows/loop/)（消化ループ）だけ |
 | `review` | `review/` だけがある | [`references/workflows/review/`](./feedback-mode/references/workflows/review/)（agent の指摘を人に答えてもらう側）だけ |
 
-考え方（構成と通信・人 → agent / agent → 人の体験・記録の形・方針・差し込み口）は [`references/concepts/`](./feedback-mode/references/concepts/) にあり、手順の中で指されたところだけを読む。
+考え方（構成と通信・人 → agent / agent → 人の体験・記録の形・方針・差し込み口）は [`references/concepts/`](./feedback-mode/references/concepts/) にある。スキルは、手順が参照するよう指示した箇所だけを読む。
 必要なところしか読まないので、関係のない指示がコンテキストに入らない。
 
-逆向き（agent → 人）の道具も持つ。
+人から agent への向きだけでなく、agent から人への向きの道具もある。
 
 | 向き | 道具 | 中身 |
 |---|---|---|
-| agent → 人 | **Review** | agent がレビュー・チェックで見つけた指摘を `<Inbox>/review/*.md` に書き、人は画面の印と popup（または チャット）で読んで「解決済みにする / 直さない / 直してもらう / 人が足した選択肢」で答える。指摘には `impact`（ユーザー影響の有無）と `recommend`（ボタンごとの推奨度）を付ける。cli は [`scripts/review.mjs`](./feedback-mode/scripts/review.mjs) |
-| 人の答え → 次の回 | **判断の記録** | 「直さない・このまま・後で・方針」を git の `.claude/feedback-decisions/` に溜め、次の回は照らしてから指摘を出す（同じことを二度聞かない）。[`scripts/decisions.py`](./feedback-mode/scripts/decisions.py) |
-| 人 → agent（agent が作った HTML） | **静的な HTML のフィードバック** | agent が作る 1 枚のレポート・チェックリストに、人が項目を選んでコメント（Shift で複数・引用・書きかけ保持）し、回答とまとめてコピーしてチャットに貼る。宛先は HTML の中の JSON の場所 |
+| agent → 人 | **Review** | agent がレビュー・チェックで見つけた指摘を `<Inbox>/review/*.md` に書き、人は画面上の該当箇所に付く印と popup（またはチャット）で指摘を読み、「解決済みにする / 直さない / 直してもらう / 人が足した選択肢」で答える。指摘には `impact`（ユーザー影響の有無）と `recommend`（ボタンごとの推奨度）を付ける。cli は [`scripts/review.mjs`](./feedback-mode/scripts/review.mjs) |
+| 人の答え → 次の回 | **判断の記録** | 「直さない・このまま・後で・方針」を git の `.claude/feedback-decisions/` に溜め、次の回はその記録と照らし合わせてから指摘を出す（同じことを二度聞かない）。[`scripts/decisions.py`](./feedback-mode/scripts/decisions.py) |
+| 人 → agent（agent が作った HTML） | **静的な HTML のフィードバック** | agent が作る 1 枚のレポート・チェックリストに、人が項目を選んでコメントする（Shift で複数選択・引用・書きかけの保持ができる）。コメントは回答とまとめてコピーし、チャットに貼る。コメントの宛先は、HTML に埋め込んだ JSON の中の場所で表す |
 
 ## 使うべきタイミング
 
@@ -46,13 +46,13 @@ references と assets/templates は **共有したい内容のレイヤー** で
 - フィードバックの保存先（ローカルのファイル・開発機への HTTP 受け口・Issue トラッカー・クラウドストレージ）を変えたい
 - フォルダに溜まったフィードバックを、サブエージェントで一通り対応させたい
 - すでに debug menu・開発者向け画面があり、そこにフィードバックの入口を足したい
-- agent の指摘（レビュー・リリース前チェック）が多く、表ではなく場所の上で人に読んでもらい、ボタンで答えてもらいたい
+- agent の指摘（レビュー・リリース前チェック）が多く、表ではなく画面上の該当箇所で人に読んでもらい、ボタンで答えてもらいたい
 - 前の回に「直さない」と答えた指摘を、次の回に聞き直されたくない
 - agent が作る HTML のレポートに、人がその場でコメントして返せるようにしたい
 
 ## 設計方針
 
-- **プラットフォームとフレームワークで差し替え**: 環境で変わるのは決まった差し込み口（入口・部品の選択・名前・操作を止める・文脈・ログ・スクショ・送り方・本番除外・Agent への案内）だけ。受け口・Sink・記録の形は共通なので、新しいフレームワークは、platform のファイルがあればフレームワークのファイルを 1 枚埋めれば足せる
+- **プラットフォームとフレームワークで差し替え**: 環境で変わるのは決まった差し込み口（入口・部品の選択・名前・操作を止める・文脈・ログ・スクショ・送り方・本番除外・Agent への案内）だけ。受け口・Sink・記録の形は共通なので、platform のファイルがあれば、新しいフレームワークにはフレームワークのファイルを 1 つ書くだけで対応できる
 - **Sink による抽象化**: 置き場を `Sink` インターフェース（`putAttachments` / `putEntry` / `list` / `read` / `archive`）にした。
   同梱の実装はローカルのファイル・メモリ（テスト用）・HTTP。Issue トラッカー・クラウドストレージは概要のみ
 - **debug ビルド限定**: 配線はビルド時に消す（DCE + 動的 import、`#if DEBUG`、debug source set、別 entrypoint など）。実行時の `enabled` は保険で、
@@ -81,7 +81,7 @@ references と assets/templates は **共有したい内容のレイヤー** で
 
 | 機能 | DOM | React + Vite | Astro | Electron | Tauri | 1 枚の HTML | Android（Compose） | CMP（Android・iOS・Desktop・Web） | iOS（SwiftUI） |
 |---|---|---|---|---|---|---|---|---|---|
-| 必須の通し（入る → 選ぶ → 送る → 記録ができる・下にクリックが届かない・本番の検査） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 必須の流れ（入る → 選ぶ → 送る → 記録ができる。あわせて、下の画面にクリックが届かないことと本番の検査） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 入口 | ホットキー・既存の dev panel から `enter()` | 同左 | Dev Toolbar のアプリ | 開発メニューの項目 | ホットキー | 右下のボタン | 画面の隅の「FB」ボタン | 同左 | 同左 |
 | 送り方（Transport） | HTTP | HTTP | toolbar のメッセージ | IPC | HTTP | クリップボード | HTTP | HTTP | HTTP |
 | O1 スクリーンショット | ✅ html2canvas | ✅ html2canvas | 📝 modern-screenshot | ✅ `capturePage` | — | — | ✅ graphics layer | ✅ graphics layer | ✅ `drawHierarchy` |
@@ -100,7 +100,7 @@ references と assets/templates は **共有したい内容のレイヤー** で
 
 CMP の Desktop は、ウィンドウを人が操作するところまでは確かめていない（同じ画面を UI テストで動かして送った）。モバイルの実機（USB の Android・iOS）も未確認。
 
-機能の中身は [`references/concepts/ux-to-ai.md`](./feedback-mode/references/concepts/ux-to-ai.md)、各環境で何の版をどう確かめたかは各 platform・フレームワークのファイルの冒頭。
+機能の中身は [`references/concepts/ux-to-ai.md`](./feedback-mode/references/concepts/ux-to-ai.md)、各環境でどのバージョンをどう確かめたかは各 platform・フレームワークのファイルの冒頭。
 
 ## 成熟度と既知の制約
 
@@ -119,5 +119,5 @@ adapter は、ひな形をそのままコピーした最小アプリを実際に
 - Compose Multiplatform（Android エミュレータ・iOS シミュレータ・wasmJs の Chrome。Desktop は UI テストで 1 件送るまで）
 - iOS の SwiftUI（iOS 26.2 シミュレータ）
 
-USB の Android 実機と iOS 実機はまだ確かめていない。どれも本番の成果物を `check-no-feedback-in-prod.sh` で検査した。
-実際に動かしたものだけを載せている。各 platform・フレームワークのファイルの冒頭に、何の版で何を確かめたかを書いてある。リリース前には必ず成果物を検査すること。
+USB の Android 実機と iOS 実機はまだ確かめていない。上の環境はどれも、本番の成果物を `check-no-feedback-in-prod.sh` で検査した。
+実際に動かしたものだけを載せている。どのバージョンで何を確かめたかは、各 platform・フレームワークのファイルの冒頭に書いた。リリース前には必ず成果物を検査すること。

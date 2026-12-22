@@ -35,8 +35,8 @@ gh skill install tbsten/skills kotlin-tuple
 | [`TupleResult.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleResult.kt) | `Result` の Tuple 用 `allSuccessOrNull()` / `allSuccessOrFailure()` | 選択 |
 | [`AllNotNullOrNull.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AllNotNullOrNull.kt) | `allNotNullOrNull()` トップレベル関数 + 拡張関数 | 選択 |
 
-Tuple の最大サイズ (N)、生成先モジュール、どのオプションファイルを生成するか、生成のタイミングは、生成前に対話的に確認される。
-コードは手で書かず、スキルが置く Gradle の script plugin のタスク `generateTuple` が生成する。
+スキルは生成の前に、Tuple の最大サイズ (N)・生成先モジュール・生成するオプションファイル・生成のタイミングを対話で確認する。
+コードは手で書かない。スキルが Gradle の script plugin を置き、その `generateTuple` タスクがコードを生成する。
 
 ## 使い方
 
@@ -50,7 +50,7 @@ Tuple の最大サイズ (N)、生成先モジュール、どのオプション�
 - 「awaitAll の結果を Result で受け取りたい」
 - 「nullable な値をまとめて non-null チェックしたい」
 
-パッケージ名と出力先ディレクトリはプロジェクト構造から推測、または確認の上で生成される。
+パッケージ名と出力先ディレクトリは、プロジェクト構造から推測するか、ユーザーに確認して決める。
 
 ### Tuple データクラスと `tupleOf()`
 
@@ -151,8 +151,8 @@ val resolvedAge = age.getOrDefault(0)
 ```
 
 `awaitAll` は fail-fast。1 つの `Deferred` が失敗すると構造化並行性により周囲のスコープごと
-キャンセルされ、例外が再送出される。`awaitAllCatching` は代わりに `suspend () -> T` ブロックを
-受け取り、コルーチンを自身で起動する。そのため各結果は個別の `Result` に格納され、失敗した
+キャンセルされ、例外が再送出される。`awaitAllCatching` は `Deferred` ではなく `suspend () -> T` ブロックを
+受け取り、コルーチンを自分で起動する。そのため各結果は個別の `Result` に格納され、失敗した
 ブロックが他を巻き込むことはない。`CancellationException` は常に再送出されるため、周囲の
 コルーチンのキャンセルは従来どおり機能する。
 
@@ -178,7 +178,7 @@ val single: Result<Tuple2<String, Int>> = results.allSuccessOrFailure()  // 最�
 ```
 
 `allSuccessOrNull()` は `allNotNullOrNull()` の `Result` 版。`getOrNull()` と違い、成功値としての
-`null` は保持され、`Result.isFailure` だけが Tuple を畳み潰す。
+`null` は保持される。Tuple 全体が `null` になるのは、`Result.isFailure` の要素があるときだけである。
 
 ### `allNotNullOrNull()`
 
@@ -212,14 +212,14 @@ val missing: Tuple2<String, Int>? = allNotNullOrNull("Alice", null)
 | 向いている場面 | 生成物をレビューで見たい・ビルドを軽くしたい | 設定を変えたら叩き直す手間を省きたい |
 
 既定を手動にしているのは、生成物が普通のソースとして見え、ビルドの流れに手を入れずに済むからである。
-手動のときは、最大サイズや部品などの設定を変えたらタスクを叩き直す。
+手動のときは、最大サイズや部品などの設定を変えたらタスクを実行し直す。
 
-スキルが置くのは次の 2 つで、設定ブロックはスキルの setup script を実行し直すと書き換わる。
+スキルが置くのは次の 2 つである。2 つ目の設定ブロックは、スキルの setup script を実行し直すと書き換わる。
 
 - `gradle/kotlin-tuple.gradle.kts` — `generateTuple` タスクを登録する Gradle script plugin ([`assets/kotlin-tuple.gradle.kts`](./kotlin-tuple/assets/kotlin-tuple.gradle.kts) の写し)
 - `<module>/build.gradle.kts` の末尾 — package・最大サイズ・部品・生成のタイミングを設定して script plugin を apply するブロック
 
-Kotlin DSL の Kotlin/JVM と Kotlin Multiplatform のモジュール (Gradle 9.9.3・Kotlin 2.5.0、configuration cache 有効) で確かめている。Android だけのモジュールと Groovy DSL には対応していない。
+動作は、Kotlin DSL で書いた Kotlin/JVM と Kotlin Multiplatform のモジュール (Gradle 9.9.3・Kotlin 2.5.0、configuration cache 有効) で確かめている。Android 専用のモジュールと Groovy DSL には対応していない。
 生成物が [`example/`](./kotlin-tuple/example/) と 1 バイトも違わないことは CI ([`.github/workflows/kotlin-tuple-check.yml`](../.github/workflows/kotlin-tuple-check.yml)) が確かめる。
 
 ## リポジトリ
@@ -231,4 +231,4 @@ skills/kotlin-tuple/
 └── SKILL.md          ← `gh skill install` でインストールされるのはこのディレクトリのみ
 ```
 
-`kotlin-tuple.md` などのリポジトリレベルのファイルはスキルのインストールには含まれない。
+`kotlin-tuple.md` など、リポジトリ側にだけあるファイルは、スキルをインストールしても入らない。

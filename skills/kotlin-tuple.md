@@ -35,8 +35,8 @@ This skill auto-generates up to 8 files:
 | [`TupleResult.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/TupleResult.kt) | `allSuccessOrNull()` / `allSuccessOrFailure()` for a Tuple of `Result` | Optional |
 | [`AllNotNullOrNull.kt`](./kotlin-tuple/example/src/commonMain/kotlin/com/example/tuple/AllNotNullOrNull.kt) | `allNotNullOrNull()` top-level and extension functions | Optional |
 
-The max Tuple size (N), target module, which optional files to generate, and when to generate them are all confirmed interactively before generation.
-The code is not written by hand: the `generateTuple` task of a Gradle script plugin that the skill installs generates it.
+Before generating, the skill confirms interactively the max Tuple size (N), the target module, the optional files to generate, and when to generate.
+The code is not written by hand. The skill installs a Gradle script plugin, and its `generateTuple` task generates the code.
 
 ## Usage
 
@@ -50,7 +50,7 @@ After installing the skill, Claude Code will automatically activate it when you 
 - "I want awaitAll to return Result"
 - "Check multiple nullable values for non-null at once"
 
-The package name and output directory will be inferred from your project structure or confirmed interactively.
+The package name and output directory are inferred from your project structure, or decided by asking you.
 
 ### Tuple data classes & `tupleOf()`
 
@@ -151,7 +151,7 @@ val resolvedAge = age.getOrDefault(0)
 ```
 
 `awaitAll` is fail-fast: when one `Deferred` fails, structured concurrency cancels the surrounding
-scope and the exception is rethrown. `awaitAllCatching` takes `suspend () -> T` blocks instead and
+scope and the exception is rethrown. `awaitAllCatching` takes `suspend () -> T` blocks instead of `Deferred` values and
 starts the coroutines itself, so each outcome is captured in its own `Result` and a failing block
 never cancels its siblings. `CancellationException` is always rethrown, so cancelling the
 surrounding coroutine still works.
@@ -178,7 +178,7 @@ val single: Result<Tuple2<String, Int>> = results.allSuccessOrFailure()  // firs
 ```
 
 `allSuccessOrNull()` is the `Result` counterpart of `allNotNullOrNull()`. Unlike `getOrNull()`, a
-*successful* `null` value is preserved: only `Result.isFailure` collapses the Tuple.
+*successful* `null` value is preserved. The whole Tuple becomes `null` only when an element has `Result.isFailure`.
 
 ### `allNotNullOrNull()`
 
@@ -214,12 +214,12 @@ Returns a non-nullable Tuple if all elements are non-null, or `null` if any elem
 On demand is the default because the generated code shows up as normal source and the build pipeline stays untouched.
 In this mode, rerun the task after changing a setting such as the max size or the parts.
 
-The skill adds these two things. Running its setup script again rewrites the settings block.
+The skill adds these two things. Running the skill's setup script again rewrites the settings block (the second one).
 
 - `gradle/kotlin-tuple.gradle.kts` — Gradle script plugin that registers the `generateTuple` task (a copy of [`assets/kotlin-tuple.gradle.kts`](./kotlin-tuple/assets/kotlin-tuple.gradle.kts))
 - End of `<module>/build.gradle.kts` — a block that sets the package, max size, parts and when to generate, then applies the script plugin
 
-Verified with Kotlin/JVM and Kotlin Multiplatform modules using the Kotlin DSL (Gradle 9.9.3, Kotlin 2.5.0, configuration cache enabled). Android-only modules and the Groovy DSL are not supported.
+Verified with Kotlin/JVM and Kotlin Multiplatform modules written in the Kotlin DSL (Gradle 9.9.3, Kotlin 2.5.0, configuration cache enabled). Android-only modules and the Groovy DSL are not supported.
 CI ([`.github/workflows/kotlin-tuple-check.yml`](../.github/workflows/kotlin-tuple-check.yml)) checks that the generated code is byte-identical to [`example/`](./kotlin-tuple/example/).
 
 ## Repository
@@ -231,4 +231,4 @@ skills/kotlin-tuple/
 └── SKILL.md          ← Only this directory is installed by `gh skill install`
 ```
 
-`kotlin-tuple.md` and other repo-level files are not included when installing the skill.
+Files that exist only in the repository, such as `kotlin-tuple.md`, are not installed with the skill.

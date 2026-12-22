@@ -20,15 +20,15 @@ gh skill install tbsten/skills dev-kmp-snapshot-testing
 
 ## インストールの仕組み
 
-ファイル配置・置換は [`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh) が一括で行う
-(必須: `--project` / `--package`、任意: `--module-path`, `--ui-module-path`,
-`--skip-compose`, `--dry-run`, `--force`)。script は冪等で、再実行しても
-catalog エントリや `settings.gradle.kts` の include が二重追記されることはなく、
-`--force` なしで既存ファイルを上書きしない。実行結果は末尾に 1 行 JSON
-(conflicts / warnings / manual follow-ups) で出力される。
-その後、AI エージェントがプロジェクト固有のフォローアップ
-(build-logic への serialization plugin classpath 追加、`AppTheme` / `WithTestGraph` の調整、
-catalog alias の整合) とビルド確認を行う。
+ファイルの配置とテキストの置換は、[`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh) が一括で行う。
+オプションは、必須が `--project` / `--package`、任意が `--module-path` / `--ui-module-path` /
+`--skip-compose` / `--dry-run` / `--force` である。script は冪等で、再実行しても
+catalog エントリや `settings.gradle.kts` の include を二重に追記しない。
+`--force` なしでは既存ファイルを上書きしない。実行結果は、出力の最後に 1 行の JSON
+(conflicts / warnings / manual follow-ups) で出る。
+その後、AI エージェントがプロジェクト固有の残りの作業とビルド確認を行う。
+残りの作業は、build-logic への serialization plugin classpath の追加、`AppTheme` / `WithTestGraph` の調整、
+catalog alias の整合である。
 
 ## セットアップされるもの
 
@@ -37,7 +37,7 @@ catalog alias の整合) とビルド確認を行う。
 | ファイル | 説明 |
 |---|---|
 | `convention-kmp-test.gradle.kts` | Kotest, Turbine, coroutines-test を commonTest/jvmTest に追加 |
-| `convention-kmp-snapshot-testing.gradle.kts` | jvmSnapshotTest コンパイル、Record/Verify/Report タスクを登録 |
+| `convention-kmp-snapshot-testing.gradle.kts` | jvmSnapshotTest 用のコンパイルと、Record/Verify/Report タスクを登録 |
 | `SnapshotReportTask.kt` | 差分レポート生成 (JSON + Markdown + HTML) |
 
 ### テストモジュール
@@ -47,9 +47,9 @@ catalog alias の整合) とビルド確認を行う。
 | `core/testing/snapshot` | build.gradle.kts (テンプレート), ProjectConfig, shouldMatchSnapshot, StateHolderSnapshotPbtSpec, LogicSnapshotPbtSpec, KotlinCodeFormat, PBT ユーティリティ |
 | `ui/core/testing` | build.gradle.kts (テンプレート), ComposeSnapshotPbtSpec, runComposableSnapshotTest |
 
-どちらのモジュールも、install script が `settings.gradle.kts` への include と
-version catalog への追記まで行う。catalog に足すのは `gradle/libs.versions.toml` の
-kotest / turbine / kotlinx-serialization / coroutines-test のエントリ。
+install script は、どちらのモジュールについても `settings.gradle.kts` への include と
+version catalog への追記まで行う。version catalog (`gradle/libs.versions.toml`) に追記するのは、
+kotest / turbine / kotlinx-serialization / coroutines-test のエントリである。
 
 ### シェルスクリプト
 

@@ -20,14 +20,15 @@ Set up snapshot testing infrastructure for this project.
 
 ## How It Installs
 
-File placement and text substitution are fully scripted: the agent runs [`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh)
-(`--project` / `--package` required; `--module-path`, `--ui-module-path`, `--skip-compose`,
-`--dry-run`, `--force` optional). The script is idempotent — re-running never duplicates
-catalog entries or `settings.gradle.kts` includes, and it never overwrites existing files
-without `--force`. It prints a one-line result JSON (conflicts / warnings / manual follow-ups).
-The agent then handles project-specific follow-ups (serialization plugin classpath in
-build-logic, adapting `AppTheme` / `WithTestGraph`, catalog alias alignment) and verifies
-the build.
+File placement and text substitution are done in one go by [`scripts/install.sh`](./dev-kmp-snapshot-testing/scripts/install.sh).
+Required options are `--project` / `--package`; optional ones are `--module-path` / `--ui-module-path` /
+`--skip-compose` / `--dry-run` / `--force`. The script is idempotent: re-running never duplicates
+catalog entries or `settings.gradle.kts` includes.
+It never overwrites existing files without `--force`. The result is printed as one line of JSON
+(conflicts / warnings / manual follow-ups) at the end of the output.
+The agent then handles the remaining project-specific work and verifies the build.
+The remaining work is adding the serialization plugin classpath to build-logic, adapting `AppTheme` / `WithTestGraph`,
+and aligning catalog aliases.
 
 ## What Gets Set Up
 
@@ -36,7 +37,7 @@ the build.
 | File | Description |
 |---|---|
 | `convention-kmp-test.gradle.kts` | Adds Kotest, Turbine, coroutines-test to commonTest/jvmTest |
-| `convention-kmp-snapshot-testing.gradle.kts` | Registers jvmSnapshotTest compilation, Record/Verify/Report tasks |
+| `convention-kmp-snapshot-testing.gradle.kts` | Registers a compilation for jvmSnapshotTest and the Record/Verify/Report tasks |
 | `SnapshotReportTask.kt` | Generates diff reports (JSON + Markdown + HTML) |
 
 ### Testing Modules
@@ -46,9 +47,9 @@ the build.
 | `core/testing/snapshot` | build.gradle.kts (template), ProjectConfig, shouldMatchSnapshot, StateHolderSnapshotPbtSpec, LogicSnapshotPbtSpec, KotlinCodeFormat, PBT utilities |
 | `ui/core/testing` | build.gradle.kts (template), ComposeSnapshotPbtSpec, runComposableSnapshotTest |
 
-Both modules are wired into `settings.gradle.kts` (includes) and the version catalog
-(`gradle/libs.versions.toml`: kotest / turbine / kotlinx-serialization / coroutines-test entries)
-by the install script.
+For both modules, the install script adds the include to `settings.gradle.kts` and appends to
+the version catalog. What it appends to the version catalog (`gradle/libs.versions.toml`) is
+the kotest / turbine / kotlinx-serialization / coroutines-test entries.
 
 ### Shell Scripts
 
