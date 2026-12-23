@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, branching on the cause in `invokeOnCompletion { }`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, branching on the cause in `invokeOnCompletion { }`, missing final newline, `.invoke(` calls, `if` nested 3 levels deep, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer.
@@ -449,6 +449,9 @@ FUN_DECL = re.compile(r"(?<![\w.])fun\s+(?:<[^>]*>\s*)?[\w.<>?, ]*?\w+\s*\(")
 USECASE_NOT_FUN_INTERFACE = re.compile(r"(?<![\w])(?<!fun )interface\s+\w*UseCase\b")
 USECASE_MOCK_CLASS = re.compile(r"(?<![\w])(?:class|object)\s+(?:\w+\s*)?:\s*\w*UseCase\b")
 OR_OPERATOR = re.compile(r"\|\|")
+IF_KEYWORD = re.compile(r"(?<![\w.])if\s*\(")
+ELSE_BLOCK = re.compile(r"\s*else\s*\{")
+MAX_IF_NESTING = 2
 PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|DynamicColors)?(?!\w)")
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
@@ -558,6 +561,42 @@ def _match_paren(text: str, open_idx: int) -> int:
             if depth == 0:
                 return j
     return -1
+
+
+def deep_if_starts(text: str) -> list[int]:
+    """Offsets of the `if`s that sit one level deeper than MAX_IF_NESTING.
+
+    Only `{ }` bodies of an `if` / `else` count as a level; `else if` stays on the same level.
+    """
+    ifs: list[tuple[int, list[tuple[int, int]]]] = []
+    for m in IF_KEYWORD.finditer(text):
+        close = _match_paren(text, m.end() - 1)
+        if close < 0:
+            continue
+        bodies: list[tuple[int, int]] = []
+        pos = close + 1
+        while True:
+            brace = re.match(r"\s*\{", text[pos:])
+            if brace is None:
+                break
+            open_idx = pos + brace.end() - 1
+            end = _match_brace(text, open_idx)
+            if end < 0:
+                break
+            bodies.append((open_idx, end))
+            else_block = ELSE_BLOCK.match(text, end + 1)
+            if else_block is None:
+                break
+            pos = else_block.end() - 1
+        ifs.append((m.start(), bodies))
+    found = []
+    for start, _ in ifs:
+        depth = 1 + sum(
+            1 for other, bodies in ifs if other != start and any(a < start < b for a, b in bodies)
+        )
+        if depth == MAX_IF_NESTING + 1:
+            found.append(start)
+    return found
 
 
 def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> list[Finding]:
@@ -685,6 +724,18 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
+    for if_start in deep_if_starts(text):
+        lineno = line_of(if_start)
+        findings.append(
+            Finding(
+                "no-deep-if-nesting",
+                display,
+                lineno,
+                f"`if` nested {MAX_IF_NESTING + 1} levels deep in one function. Leave early (?: return), "
+                "join the conditions with &&, or move the inner part into a private function.",
+                snippet(lineno),
+            )
+        )
     for start in one_per_line_groups(text):
         lineno = line_of(start)
         findings.append(

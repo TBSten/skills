@@ -82,6 +82,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `when-for-closed-types` | Branch on an enum / sealed type with `when`, not `if` | script (candidate) |
 | `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
 | `early-return` | Leave early with `?: return` / `?: throw` | review |
+| `no-deep-if-nesting` | Do not nest `if` 3 or more levels deep in one function | script |
 
 ### Exceptions and errors
 
@@ -271,7 +272,7 @@ There are four tags, and the script decides them from the target code.
 - `library`: the nearest build file enables `explicitApi()` (or `--library` is passed)
 
 The findings and the bodies of the chosen rules come out of a single run (`--show-rules`).
-For example, for the Compose screen used in the evals (2 files), only 23 of the 56 rules are passed on.
+For example, for the Compose screen used in the evals (2 files), only 23 of the 59 rules are passed on.
 
 ## Bundled files
 
