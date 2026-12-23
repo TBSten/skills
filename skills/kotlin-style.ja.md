@@ -82,6 +82,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `when-for-closed-types` | enum / sealed の分岐は `if` ではなく `when` で書く | script (候補) |
 | `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | レビュー |
 | `early-return` | `?: return` / `?: throw` で早く抜ける | レビュー |
+| `no-deep-if-nesting` | 1 つの関数の中で `if` を 3 段以上ネストさせない | script |
 
 ### 例外とエラー
 
@@ -271,7 +272,7 @@ density・fontScale・RTL・背景色・文字色などは、何も書かなく�
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、56 ルールのうち 23 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、59 ルールのうち 23 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 

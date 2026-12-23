@@ -104,6 +104,29 @@ class CheckStyleTest(unittest.TestCase):
         found = check_style.block_checks(["val k = a || b"], ["val k = a || b"], "x")
         self.assertEqual([(f.rule, f.severity) for f in found], [("and-only-condition", "check")])
 
+    def test_no_deep_if_nesting(self):
+        src = (
+            "fun f() {\n"
+            "    if (a) {\n"
+            "        if (b) {\n"
+            "            if (c) {\n"          # 4: third level
+            "                if (d) { x() }\n"  # deeper: reported once, at the third level
+            "            }\n"
+            "        } else {\n"
+            "            list.forEach { if (e) { y() } }\n"  # 8: inside the else of the second level
+            "        }\n"
+            "    } else if (g) {\n"            # same level as the first if
+            "        if (h) { if (i) { z() } }\n"   # 11: second and third level
+            "    }\n"
+            "    if (j) if (k) if (l) w()\n"  # no braces: not counted
+            "}\n"
+        )
+        self.assertEqual(self.only(src, "no-deep-if-nesting"), [4, 8, 11])
+
+    def test_two_levels_of_if_are_allowed(self):
+        src = "fun f() {\n    if (a) {\n        if (b) { x() } else if (c) { y() } else { z() }\n    }\n    if (d) { if (e) { w() } }\n}\n"
+        self.assertEqual(self.only(src, "no-deep-if-nesting"), [])
+
     def test_when_for_closed_types(self):
         src = "val a = if (s is S.A) 1 else 2\nval b = if (c == Color.Red) 1 else 2\nval c = if (x == Foo.bar()) 1 else 2\nval d = if (x == 1) 1 else 2\n"
         self.assertEqual(self.only(src, "when-for-closed-types"), [1, 2])
