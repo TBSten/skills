@@ -281,7 +281,7 @@ def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
     if local is None:
         return None
     url = RAW_BASE.format(repo=catalog["repo"], ref="main") + f"/rules/{rule_id}/RULE.md"
-    remote = fetch_text(url)
+    remote = next((x for x in (fetch_text(url) for _ in range(3)) if x is not None), None)  # 取得の失敗を「差分なし」にしない
     if remote is None:
         return None
     digest = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()  # noqa: E731
@@ -844,7 +844,13 @@ def cmd_install(args: argparse.Namespace) -> None:
     catalog = load_catalog()
     project = args.project
     require_git(project)
-    entries = with_dependencies(catalog, find_entries(catalog, args.ids))
+    ids = list(args.ids)
+    if args.preselect:  # plan の preselect が true の部品を全部 (ID を並べ直さなくて済むように)
+        plan = build_plan(catalog, project, [])
+        ids += [x["id"] for x in plan["entries"] if x["preselect"] and x["id"] not in ids]
+    if not ids:
+        fail("入れる部品が無い", "ID も --preselect も指定されていない", "install <ID...> か install --preselect")
+    entries = with_dependencies(catalog, find_entries(catalog, ids))
     gh = require_gh() if any(e["kind"] == "skill" for e in entries) else ""
     state = load_state(project)
     results = []
@@ -958,12 +964,19 @@ def cmd_verify(args: argparse.Namespace) -> None:
     plan = build_plan(catalog, project, [])
 
     missing, renamed, installed_skills, rule_ids = [], [], [], []
+    old_paths: list[dict] = []
     for e in catalog["entries"]:
         st = entry_status(project, e)
         if e["id"] in state["selected"] and not st["installed"]:
             missing.append(e["id"])
         if st.get("renamed"):
             renamed.append({"id": e["id"], "oldPath": st["path"]})
+        elif st["installed"] and e["kind"] == "skill":
+            # 新名を入れたあとに残っている旧名のディレクトリ (消すのはユーザーに確かめてから)
+            for old_name in e.get("renamedFrom", []):
+                old = installed_skill(project, [old_name])
+                if old is not None:
+                    old_paths.append({"id": e["id"], "oldPath": old["path"]})
         if st["installed"] and e["kind"] == "skill" and st.get("tracked") and not st.get("renamed"):
             installed_skills.append(st["name"])
         if st["installed"] and e["kind"] == "rule":
@@ -972,6 +985,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
     self_inst = installed_skill(project, [SELF_NAME])
     updates: list[str] = []
     drift: list[str] = []
+    unchecked: list[str] = []
     offline_reason = None
     if args.offline:
         offline_reason = "--offline"
@@ -980,7 +994,9 @@ def cmd_verify(args: argparse.Namespace) -> None:
     else:
         names = installed_skills + ([SELF_NAME] if self_inst and self_inst["tracked"] else [])
         updates = gh_updates(project, names)
-        drift = [r for r in rule_ids if rule_drift(catalog, project, r)]
+        drifts = {r: rule_drift(catalog, project, r) for r in rule_ids}
+        drift = [r for r, d in drifts.items() if d]
+        unchecked = [r for r, d in drifts.items() if d is None]
 
     new_entries = [
         {"id": x["id"], "default": x["default"], "summary": x["summary"]}
@@ -997,7 +1013,9 @@ def cmd_verify(args: argparse.Namespace) -> None:
         "selfUpdate": SELF_NAME in updates,
         "updates": [u for u in updates if u != SELF_NAME],
         "rulesChanged": drift,
+        "rulesUnchecked": unchecked,
         "renamed": renamed,
+        "oldPaths": old_paths,
         "missing": missing,
         "newEntries": new_entries,
         "addPlatforms": plan["addPlatforms"],
@@ -1012,13 +1030,15 @@ def cmd_verify(args: argparse.Namespace) -> None:
         "updates": "update <ID...> で最新にする",
         "rulesChanged": "手で直した行かもしれない。update は repo の最新で上書きするので、ユーザーに確かめるまで実行しない。聞けないときは変えずに、最後の返事で差分があると伝えて聞く",
         "renamed": "update <ID...> で新名を入れる。oldPath はユーザーに確かめるまで消さない。聞けないときは残したまま、最後の返事で聞く",
+        "rulesUnchecked": "repo の最新を取得できず、差分の有無を確かめられていない。確かめられていないと伝え、あとで verify をやり直す",
+        "oldPaths": "新名の skill は入っていて、旧名のディレクトリが残っている。消してよいかをユーザーに確かめる。聞けないときは残したまま、最後の返事で聞く",
         "missing": "install <ID...> で入れ直す",
         "newEntries": "入れるか断るかをユーザーに聞く。聞けないときは install も decline もせず、最後の返事で聞く",
         "addPlatforms": "why を理由に添えて足すことを勧め、ユーザーに聞く",
     }
     report["next"] = {k: v for k, v in hints.items() if report[k]}
     actions = sum(
-        len(report[k]) for k in ("updates", "rulesChanged", "renamed", "missing", "newEntries", "addPlatforms")
+        len(report[k]) for k in ("updates", "rulesChanged", "rulesUnchecked", "renamed", "oldPaths", "missing", "newEntries", "addPlatforms")
     ) + int(report["selfUpdate"])
     report["actions"] = actions
     emit(report)
@@ -1039,7 +1059,8 @@ def main() -> None:
     add("inspect", cmd_inspect)
     add("plan", cmd_plan).add_argument("--platforms")
     i = add("install", cmd_install)
-    i.add_argument("ids", nargs="+")
+    i.add_argument("ids", nargs="*")
+    i.add_argument("--preselect", action="store_true", help="plan の preselect が true の部品を全部入れる (platforms を記録したあとに使う)")
     i.add_argument("--module", help="library を足す Gradle module (例: :composeApp)。候補が 2 つ以上のときに要る")
     add("update", cmd_update).add_argument("ids", nargs="+")
     add("decline", cmd_decline).add_argument("ids", nargs="+")

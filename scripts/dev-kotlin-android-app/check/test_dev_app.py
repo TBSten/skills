@@ -124,6 +124,10 @@ class DevAppTest(unittest.TestCase):
         self.assertIn("知らない ID", run(self.script, "decline", "no-such-skill", project=p, ok=False))
         self.assertIn("知らない platform", run(self.script, "platforms", "android,tv", project=p, ok=False))
 
+    def test_install_needs_ids_or_preselect(self) -> None:
+        p = self.project("kmp-android-ios")
+        self.assertIn("--preselect", run(self.script, "install", project=p, ok=False))
+
     def test_install_requires_git_root(self) -> None:
         p = self.project("kmp-android-ios")
         sub = p / "composeApp"

@@ -45,9 +45,13 @@ python3 "$S" decline platform:web --project <root>     # 断ったときだけ
 - 選んだものを入れる。選ばなかった always / recommended は `decline` で記録する (記録しないと verify で新しい部品として再び勧める)
 
 ```bash
-python3 "$S" install <ID...> --project <root>
+python3 "$S" install --preselect --project <root>           # おすすめどおり (preselect が true の全部)
+python3 "$S" install --preselect <足す ID...> --project <root>  # おすすめ + on-demand から選んだもの
+python3 "$S" install <ID...> --project <root>               # 選んだものだけ
 python3 "$S" decline <ID...> --project <root>
 ```
+
+`--preselect` は記録した platform と断った部品を見て決めるので、`platforms` と `decline` を先に済ませる。
 
 `install` は数分かかる (部品を全部入れると 3 分ほど)。Bash の timeout を 10 分にして、終わるまで待つ。途中で止めて入れ直さない。
 
