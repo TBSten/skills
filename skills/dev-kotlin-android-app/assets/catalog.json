@@ -476,7 +476,7 @@
         "kmp": true
       },
       "renamedFrom": [],
-      "summary": "A Claude Code rule that enforces a 4-layer architecture (App / UI / Domain / Data) for Kotlin Multiplatform + Compose p…"
+      "summary": "A Claude Code rule that makes Claude Code follow a 4-layer architecture (App / UI / Domain / Data) in Kotlin Multiplatf…"
     },
     {
       "id": "arrow",

@@ -7,10 +7,8 @@ group: Kotlin ライブラリ/ツール開発
 
 [日本語](./ksp-plugin-setup.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-One-shot prompt version of the [dev-ksp-plugin skill](../skills/dev-ksp-plugin.md). Scaffolds a
-KSP plugin (Symbol Processor) project in the layout [cream.kt](https://github.com/TBSten/cream)
-arrived at — a runtime / ksp / test module split, a four-layer processor, a golden-file test harness,
-and architecture rules installed into the generated project — without installing any skill.
+A prompt that scaffolds a complete KSP plugin (Symbol Processor) project.
+The layout follows the one [cream.kt](https://github.com/TBSten/cream) arrived at after repeated improvement.
 
 ## Run
 
@@ -20,31 +18,22 @@ Paste the following into Claude Code (or any coding agent):
 Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/ksp-plugin-setup/PROMPT.md and follow its instructions
 ```
 
-## What it does
+No installation is needed. To use it repeatedly, install the skill version, [dev-ksp-plugin](../skills/dev-ksp-plugin.md), with `gh skill install tbsten/skills dev-ksp-plugin`.
 
-- Confirms project name, package / group ID, the first annotation name, setup scope and Kotlin/KSP versions before starting
-- Sparse-clones the repository and runs `scripts/scaffold.sh`. The agent never hand-copies or hand-substitutes. The script deterministically does the following
-  - copies `example/` and remaps directories into source sets
-  - substitutes every placeholder and renames the `Greeting*` / `Example*` files
-  - places the `META-INF/services` provider entry and installs five path-scoped `.claude/rules/*.md` files
-- The scaffolded project contains:
-  - the Gradle foundation (version catalog as single source of truth, `buildLogic` included build, `ksp.incremental=false`)
-  - the runtime module (annotation declarations only, every KMP target)
-  - the JVM-only ksp module (three root files plus `feature/` · `core/` · `options/` · `util/` with one-way dependencies)
-  - the `test` module with the KSP × KMP workaround
-  - the kctfork + golden + Konsist test harness, and a GitHub Actions matrix CI
-- Reviews the placed-file list and the layering, then runs `scripts/verify.sh` (the four build checks, logs under `.local/tmp/`) and records and reads the first goldens
+## What happens
 
-## Referenced files
+1. The AI confirms the project name, package / group ID, the first annotation name, setup scope and Kotlin/KSP versions with the user
+2. The AI sparse-clones this repository and runs the skill version's [`scaffold.sh`](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/scripts). The AI never copies or substitutes by hand, so the result is the same every time
+3. The AI reviews the list of placed files and the layering
+4. It checks the build with `verify.sh`, records the goldens for the first time, and checks their content
 
-The prompt sparse-clones these from GitHub instead of a local skill install:
+The resulting project contains the following.
 
-- [skills/dev-ksp-plugin/scripts/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/scripts) — `scaffold.sh` (copy / substitute / rename, the spec's single source of truth) and `verify.sh` (build checks)
-- [skills/dev-ksp-plugin/example/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/example) — build files, processor skeleton, test infrastructure, CI workflows
-- [skills/dev-ksp-plugin/references/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/references) — build & CI details, processor design decisions, test infrastructure guide
-- [skills/dev-ksp-plugin/assets/rules/](https://github.com/TBSten/skills/tree/main/skills/dev-ksp-plugin/assets/rules) — the `.claude/rules/*.md` templates
+- The Gradle foundation (version catalog as single source of truth, `buildLogic` included build, `ksp.incremental=false`)
+- The runtime module (annotation declarations only, every KMP target)
+- The JVM-only ksp module (three top-level files and `feature/` `core/` `options/` `util/`. Dependencies go one way)
+- The `test` module with the KSP × KMP workaround
+- The kctfork + golden + Konsist test harness, and a GitHub Actions matrix CI
+- Five path-scoped `.claude/rules/*.md` files that keep the layout from drifting
 
-## Related
-
-- Skill version: [skills/dev-ksp-plugin](../skills/dev-ksp-plugin.md) — install with `gh skill install tbsten/skills dev-ksp-plugin`
-- [kotlin-maven-central-publish](./kotlin-maven-central-publish.md) — the full Maven Central setup this prompt delegates to
+This prompt does not publish to Maven Central. It leaves that to [kotlin-maven-central-publish](./kotlin-maven-central-publish.md).
