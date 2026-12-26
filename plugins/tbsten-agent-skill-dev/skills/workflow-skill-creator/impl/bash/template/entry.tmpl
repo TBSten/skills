@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# {{NAME}}: ワークフロー CLI のエントリーポイント。
+# flow:begin〜flow:end が全体の流れで、上から 1 行 1 工程で進む (step = script で進める工程、ask = agent に聞く工程)。
+# 工程の中身・説明・agent が変えてよい値は steps/<工程 ID>.sh に置く。仕様: workflow-skill-creator の references/spec/workflow-cli.md
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/wf.sh"
+wf_setup "$@"
+
+# flow:begin
+step collect
+if no_targets; then finish; fi   # 対象が無ければここで終わる
+ask  decide
+step apply
+finish
+# どの工程も、失敗したら recover-<工程 ID> で agent に相談する (retry / retry_with / skip / abort / fix_workflow)
+# flow:end
