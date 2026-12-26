@@ -59,7 +59,9 @@ and streak persistence; hand-transcribing any of it is how data gets silently dr
 Shared contract: stdout is **one line of JSON** (multi-PR scripts emit a JSON array); progress
 and errors go to stderr; on failure the script exits non-zero with a
 "what / why / how to fix" message — relay that message to the user and stop the pass (or defer
-the PR) as it says. All scripts are idempotent, so re-running after a partial pass is safe.
+the PR) as it says. A preflight failure (gh auth, dirty worktree) lists **every** problem at once:
+relay them all, stop, and change nothing — never commit, stash or discard the user's uncommitted
+changes yourself, even though the fix line mentions stash. All scripts are idempotent, so re-running after a partial pass is safe.
 
 With the scripts in charge of the mechanics, **your job per pass collapses to**: run scripts →
 read JSON → delegate to `fix-ci-*` / write the fix → commit & push → resolve/mark → report.
@@ -105,7 +107,8 @@ this session, a dependabot bump, another collaborator's merge).
 
 ### Step 2: Commit tidy-up (optional; fires at ≥ 10 commits ahead of base)
 
-When a PR branch is **≥ 10 commits** ahead of base, tidy the commits for reviewability. The shell
+When a PR branch is **≥ 10 commits** ahead of base
+(`git rev-list --count origin/<baseRef>..origin/<headRef>`, refs from Step 3's JSON), tidy the commits for reviewability. The shell
 Claude Code runs in cannot complete interactive rebase (`-i`), so do everything non-interactively.
 Detect blocks with these heuristics (top wins; leave non-matching commits untouched):
 
@@ -152,7 +155,7 @@ logTail}` and act:
 
 | `kind` | Your action |
 |--------|-------------|
-| `transient` | `gh run rerun <runId> --failed` (rejected while the workflow is in-progress — defer to next pass) |
+| `transient` | `gh run rerun <runId> --failed` (rejected while the workflow is in-progress — defer to next pass). Skip the rerun when this pass will push to that PR anyway (a fix, or a Step 6 rebase onto a parent you pushed): the push starts a new run |
 | `lint` | delegate to `fix-ci-lint` skill |
 | `binary` | delegate to `fix-ci-binary` skill |
 | `build` | delegate to `fix-ci-build` skill |

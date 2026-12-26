@@ -27,8 +27,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 require_cmd git jq
 require_cmd "$GH_CMD"
-preflight_gh_auth
-require_clean_worktree
+preflight --clean-worktree
 derive_owner_repo
 log "[fetch-pr-state] repo: $OWNER/$REPO"
 

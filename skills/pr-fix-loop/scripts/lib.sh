@@ -45,16 +45,31 @@ preflight_gh_auth() {
 
 # Dirty-worktree abort (operations.md): pr-fix-loop checks out several PR
 # branches; never clobber the user's in-progress work.
-require_clean_worktree() {
-  git rev-parse --is-inside-work-tree >/dev/null 2>&1 || die \
-    "not inside a git worktree" \
-    "pr-fix-loop operates on the local clone of the repository" \
-    "cd into the repository clone and re-run"
-  if [ -n "$(git status --porcelain)" ]; then
-    die "worktree is dirty" \
-      "pr-fix-loop switches between PR branches and would clobber in-progress work" \
-      "commit or stash your changes (git stash push -u -m 'pr-fix-loop temp save') and re-run"
+DIRTY_FIX="ask the user to commit or stash their changes (git stash push -u -m 'pr-fix-loop temp save'), then re-run. Do not commit, stash or discard them on the user's behalf"
+
+# preflight [--clean-worktree]: run every preflight check and report ALL
+# failures at once, so the user can fix them in one go (gh auth, then the
+# worktree). Exits 1 if any failed.
+preflight() {
+  local failures=() dirty=""
+  if ! "$GH_CMD" auth status >/dev/null 2>&1; then
+    failures+=("gh auth status failed|GitHub CLI is not authenticated; every pr-fix-loop pass talks to the GitHub API|run 'gh auth login', confirm with 'gh auth status', then re-run")
   fi
+  if [ "${1:-}" = "--clean-worktree" ]; then
+    if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      failures+=("not inside a git worktree|pr-fix-loop operates on the local clone of the repository|cd into the repository clone and re-run")
+    elif dirty="$(git status --porcelain)" && [ -n "$dirty" ]; then
+      failures+=("worktree is dirty ($(printf '%s\n' "$dirty" | awk '{print $NF}' | head -5 | paste -sd' ' -))|pr-fix-loop switches between PR branches and would clobber in-progress work|$DIRTY_FIX")
+    fi
+  fi
+  [ "${#failures[@]}" -eq 0 ] && return 0
+  local f what why fix
+  for f in "${failures[@]}"; do
+    IFS='|' read -r what why fix <<<"$f"
+    printf 'pr-fix-loop: ERROR: %s\n  why: %s\n  fix: %s\n' "$what" "$why" "$fix" >&2
+  done
+  printf 'pr-fix-loop: preflight failed (%d problem(s) above). Stop this pass: relay every ERROR above to the user; change nothing.\n' "${#failures[@]}" >&2
+  exit 1
 }
 
 # Derive owner/repo once (operations.md) into $OWNER / $REPO.
