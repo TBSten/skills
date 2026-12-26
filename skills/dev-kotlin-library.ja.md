@@ -64,4 +64,4 @@ Kotlin Multiplatform ライブラリを新規作成して
   - [`kotlin-compiler-plugin`](./kotlin-compiler-plugin.ja.md) — Kotlin の compiler plugin
   - [`dev-kmp-snapshot-testing`](./dev-kmp-snapshot-testing.ja.md) — snapshot テストと property-based テスト
   - [`kotlin-maven-central-publish`](./kotlin-maven-central-publish.ja.md) — publish 用の GPG 鍵と GitHub Secrets
-  - [`intellij-plugin-dev`](./intellij-plugin-dev.ja.md) — IntelliJ plugin
+  - [`dev-intellij-plugin`](./dev-intellij-plugin.ja.md) — IntelliJ plugin

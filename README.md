@@ -346,11 +346,11 @@ gh skill install tbsten/skills kotlin-maven-central-publish
 </tr>
 <tr>
 <td></td>
-<td><a href="./skills/intellij-plugin-dev.md">intellij-plugin-dev</a></td>
+<td><a href="./skills/dev-intellij-plugin.md">dev-intellij-plugin</a></td>
 <td>
 
 ```sh
-gh skill install tbsten/skills intellij-plugin-dev
+gh skill install tbsten/skills dev-intellij-plugin
 ```
 
 </td>

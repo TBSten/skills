@@ -1,6 +1,6 @@
-# intellij-plugin-dev
+# dev-intellij-plugin
 
-[English](./intellij-plugin-dev.md)
+[English](./dev-intellij-plugin.md)
 
 IntelliJ Platform / Android Studio 向けプラグインを、人手をほとんど借りずにエージェントが実装・検証できるようにするリファレンス。
 動く scaffold を同梱し、IDE を起動しなくても正しさと見た目を確かめられる進め方を示す。
@@ -8,7 +8,7 @@ IntelliJ Platform / Android Studio 向けプラグインを、人手をほとん
 ## インストール
 
 ```sh
-gh skill install tbsten/skills intellij-plugin-dev
+gh skill install tbsten/skills dev-intellij-plugin
 ```
 
 ## 使い方
@@ -22,7 +22,7 @@ Analysis API がテストで動かない
 renderComposeScene で見た目を確認して、VRT golden を組んで
 ```
 
-新しく始めるときは、同梱の [`example/`](./intellij-plugin-dev/example/) から [`scripts/scaffold.sh`](./intellij-plugin-dev/scripts/scaffold.sh) で土台を生成し、[`scripts/verify.sh`](./intellij-plugin-dev/scripts/verify.sh) でビルドを確かめるところから進む。
+新しく始めるときは、同梱の [`example/`](./dev-intellij-plugin/example/) から [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh) で土台を生成し、[`scripts/verify.sh`](./dev-intellij-plugin/scripts/verify.sh) でビルドを確かめるところから進む。
 
 ## できること
 
@@ -41,18 +41,18 @@ IDE プラグインは「IDE に入れて手で触る」以外の確かめ方が
 - **見た目** — headless で描いた PNG をエージェント自身が見る (`renderComposeScene` + standalone Jewel)
 
 実 IDE を起動する確認 (Driver・実機の Android Studio) は、毎回ではなく定期的なチェックポイントでだけ行う。
-6 つの経路の一覧は [`SKILL.md`](./intellij-plugin-dev/SKILL.md) にある。
+6 つの経路の一覧は [`SKILL.md`](./dev-intellij-plugin/SKILL.md) にある。
 
 ## 同梱物
 
 | ファイル | 内容 |
 |---|---|
-| [`example/`](./intellij-plugin-dev/example/) | 動く scaffold 一式 (build 配線・plugin.xml・Compose の tool window・preview・AA テスト harness・雛形テスト) |
-| [`scripts/scaffold.sh`](./intellij-plugin-dev/scripts/scaffold.sh) | [`example/`](./intellij-plugin-dev/example/) から新しいプラグインモジュールを生成する。既存のファイルは `--force` なしでは上書きしない |
-| [`scripts/verify.sh`](./intellij-plugin-dev/scripts/verify.sh) | 生成したモジュールで `buildPlugin` → `test` → preview の検証を決まった順に回す |
-| [`references/`](./intellij-plugin-dev/references/) | build 配線・機能テスト・headless preview・IDE 組み込み・Driver スモーク・ハマりどころの解説 |
+| [`example/`](./dev-intellij-plugin/example/) | 動く scaffold 一式 (build 配線・plugin.xml・Compose の tool window・preview・AA テスト harness・雛形テスト) |
+| [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh) | [`example/`](./dev-intellij-plugin/example/) から新しいプラグインモジュールを生成する。既存のファイルは `--force` なしでは上書きしない |
+| [`scripts/verify.sh`](./dev-intellij-plugin/scripts/verify.sh) | 生成したモジュールで `buildPlugin` → `test` → preview の検証を決まった順に回す |
+| [`references/`](./dev-intellij-plugin/references/) | build 配線・機能テスト・headless preview・IDE 組み込み・Driver スモーク・ハマりどころの解説 |
 
-ハマりどころ (Android Studio と IntelliJ の build 番号のずれなど) は [`references/gotchas.md`](./intellij-plugin-dev/references/gotchas.md) にまとめてある。
+ハマりどころ (Android Studio と IntelliJ の build 番号のずれなど) は [`references/gotchas.md`](./dev-intellij-plugin/references/gotchas.md) にまとめてある。
 
 ## 前提条件
 

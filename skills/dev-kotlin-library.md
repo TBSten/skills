@@ -64,4 +64,4 @@ Choose one of three target sets.
   - [`kotlin-compiler-plugin`](./kotlin-compiler-plugin.md) — Kotlin compiler plugins
   - [`dev-kmp-snapshot-testing`](./dev-kmp-snapshot-testing.md) — snapshot and property-based testing
   - [`kotlin-maven-central-publish`](./kotlin-maven-central-publish.md) — GPG keys and GitHub Secrets for publishing
-  - [`intellij-plugin-dev`](./intellij-plugin-dev.md) — IntelliJ plugins
+  - [`dev-intellij-plugin`](./dev-intellij-plugin.md) — IntelliJ plugins
