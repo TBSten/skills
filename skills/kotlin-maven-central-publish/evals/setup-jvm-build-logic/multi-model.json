@@ -1,0 +1,15 @@
+{
+  "minutes": 30,
+  "gradleWrapper": "scripts/kotlin-tuple/check",
+  "checks": [
+    {"id": "convention-in-build-logic", "type": "file_exists", "path": "build-logic/src/main/kotlin/publish-convention.gradle.kts"},
+    {"id": "no-buildsrc", "type": "file_absent", "path": "buildSrc"},
+    {"id": "core-applies", "type": "file_contains", "path": "core/build.gradle.kts", "pattern": "id\\(\"publish-convention\"\\)"},
+    {"id": "sample-not-applied", "type": "file_not_contains", "path": "sample/build.gradle.kts", "pattern": "publish-convention"},
+    {"id": "no-group-version-lines", "type": "file_not_contains", "path": "core/build.gradle.kts", "pattern": "^\\s*(group|version)\\s*="},
+    {"id": "no-coordinates", "type": "file_not_contains", "path": "core/build.gradle.kts", "pattern": "coordinates\\("},
+    {"id": "ubuntu-runner", "type": "file_contains", "path": ".github/workflows/publish.yml", "pattern": "runs-on:\\s*ubuntu-latest"},
+    {"id": "only-publish-files", "type": "only_changed", "paths": ["gradle/libs\\.versions\\.toml", "build-logic/.*", "core/build\\.gradle\\.kts", "\\.github/workflows/publish(-check)?\\.yml"]},
+    {"id": "publishes-core-only", "type": "command", "minutes": 20, "run": ["bash", "-c", "m2=\"$PWD/../m2-check\"; rm -rf \"$m2\"; ./gradlew publishToMavenLocal --console=plain -Dmaven.repo.local=\"$m2\" && grep -q 'A tiny CSV parser for Kotlin/JVM' \"$m2\"/io/github/fuga/tinycsv/core/0.3.0/core-0.3.0.pom && test ! -e \"$m2\"/io/github/fuga/tinycsv/sample"]}
+  ]
+}

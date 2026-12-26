@@ -1,0 +1,16 @@
+{
+  "minutes": 30,
+  "gradleWrapper": "scripts/kotlin-tuple/check",
+  "checks": [
+    {"id": "convention-in-buildsrc", "type": "file_exists", "path": "buildSrc/src/main/kotlin/publish-convention.gradle.kts"},
+    {"id": "catalog-version", "type": "file_contains", "path": "gradle/libs.versions.toml", "pattern": "^kvstore\\s*=\\s*\"0\\.1\\.0\""},
+    {"id": "module-applies", "type": "file_contains", "path": "kvstore-core/build.gradle.kts", "pattern": "id\\(\"publish-convention\"\\)"},
+    {"id": "module-group", "type": "file_contains", "path": "kvstore-core/build.gradle.kts", "pattern": "^\\s*group\\s*=\\s*\"dev\\.hoge\\.kvstore\""},
+    {"id": "module-version-from-catalog", "type": "file_contains", "path": "kvstore-core/build.gradle.kts", "pattern": "^\\s*version\\s*=\\s*libs\\.versions\\.kvstore\\.get\\(\\)"},
+    {"id": "no-versioned-alias", "type": "file_not_contains", "path": "kvstore-core/build.gradle.kts", "pattern": "alias\\(libs\\.plugins\\.kotlin\\.multiplatform\\)"},
+    {"id": "no-coordinates", "type": "file_not_contains", "path": "kvstore-core/build.gradle.kts", "pattern": "coordinates\\("},
+    {"id": "macos-runner", "type": "file_contains", "path": ".github/workflows/publish.yml", "pattern": "runs-on:\\s*macos-latest"},
+    {"id": "only-publish-files", "type": "only_changed", "paths": ["gradle/libs\\.versions\\.toml", "buildSrc/.*", "build\\.gradle\\.kts", "kvstore-core/build\\.gradle\\.kts", "\\.github/workflows/publish(-check)?\\.yml"]},
+    {"id": "publishes-locally", "type": "command", "minutes": 20, "run": ["bash", "-c", "m2=\"$PWD/../m2-check\"; rm -rf \"$m2\"; ./gradlew :kvstore-core:publishJvmPublicationToMavenLocal :kvstore-core:publishKotlinMultiplatformPublicationToMavenLocal --console=plain -Dmaven.repo.local=\"$m2\" && grep -q 'Simple Kotlin Multiplatform key-value store' \"$m2\"/dev/hoge/kvstore/kvstore-core/0.1.0/kvstore-core-0.1.0.pom"]}
+  ]
+}
