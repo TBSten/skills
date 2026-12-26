@@ -83,6 +83,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | レビュー |
 | `early-return` | `?: return` / `?: throw` で早く抜ける | レビュー |
 | `no-deep-if-nesting` | 1 つの関数の中で `if` を 3 段以上ネストさせない | script |
+| `prefer-in-set-of` | 同じ値を `==` で複数の候補と比べて `\|\|` でつながず、`in setOf(...)` で書く | script |
 
 ### 例外とエラー
 
@@ -272,7 +273,7 @@ density・fontScale・RTL・背景色・文字色などは、何も書かなく�
 - `library`: 近くの build ファイルが `explicitApi()` を有効にしている (`--library` でも付く)
 
 違反の検出と、選んだルールの本文は 1 回の実行 (`--show-rules`) でまとめて出る。
-たとえば評価用の Compose 画面 (2 ファイル) では、59 ルールのうち 23 ルールの本文だけが渡る。
+たとえば評価用の Compose 画面 (2 ファイル) では、60 ルールのうち 23 ルールの本文だけが渡る。
 
 ## 同梱ファイル
 
