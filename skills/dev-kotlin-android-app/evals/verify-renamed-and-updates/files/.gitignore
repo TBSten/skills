@@ -1,0 +1,8 @@
+*.iml
+.gradle
+.idea
+.kotlin
+.DS_Store
+build
+local.properties
+xcuserdata

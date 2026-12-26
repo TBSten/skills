@@ -1,0 +1,9 @@
+# detekt の既定の設定 (buildUponDefaultConfig) から変えるところだけを書く
+naming:
+  FunctionNaming:
+    # Composable 関数は PascalCase
+    ignoreAnnotated:
+      - Composable
+  TopLevelPropertyNaming:
+    # const val は PascalCase (kotlin-style)
+    constantPattern: '[A-Z][A-Za-z0-9]*'

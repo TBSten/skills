@@ -34,6 +34,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -268,12 +269,40 @@ def gh_updates(project: Path, names: list[str]) -> list[str]:
     return found
 
 
-def fetch_text(url: str) -> str | None:
-    try:
-        with urllib.request.urlopen(url, timeout=30) as res:  # noqa: S310 (raw.githubusercontent.com のみ)
-            return res.read().decode("utf-8")
-    except (urllib.error.URLError, TimeoutError):
-        return None
+FETCH_ERRORS: dict[str, str] = {}  # url -> 最後の失敗の理由 (fail の why に出す)
+
+
+def fetch_text(url: str, tries: int = 3) -> str | None:
+    """一時的な失敗で止まらないよう、少し待って取り直す。404 は取り直さない。
+
+    Python の HTTPS が証明書の確認で落ちる環境 (sandbox の中で OS の証明書が読めないなど) があるので、
+    urllib で取れなければ curl にも頼む。
+    """
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as res:  # noqa: S310 (raw.githubusercontent.com と Maven のみ)
+                return res.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            FETCH_ERRORS[url] = f"HTTP {e.code}"
+            if e.code == 404:
+                return None
+        except (urllib.error.URLError, TimeoutError) as e:
+            FETCH_ERRORS[url] = f"{type(e).__name__}: {getattr(e, 'reason', e)}"
+        curl = shutil.which("curl")
+        if curl:
+            r = subprocess.run([curl, "-fsSL", "--max-time", "30", url], capture_output=True, text=True)
+            if r.returncode == 0:
+                return r.stdout
+            if r.returncode == 22 and "404" in r.stderr:
+                return None
+            FETCH_ERRORS[url] += f" / curl: {r.stderr.strip()[-200:]}"
+        if attempt < tries - 1:
+            time.sleep(2 * (attempt + 1))
+    return None
+
+
+def fetch_why(*urls: str) -> str:
+    return " と ".join(f"{u} を取得できない ({FETCH_ERRORS.get(u, '理由不明')})" for u in urls)
 
 
 def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
@@ -281,7 +310,7 @@ def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
     if local is None:
         return None
     url = RAW_BASE.format(repo=catalog["repo"], ref="main") + f"/rules/{rule_id}/RULE.md"
-    remote = fetch_text(url)
+    remote = fetch_text(url)  # 取得の失敗は None (verify が rulesUnchecked に出す。「差分なし」にしない)
     if remote is None:
         return None
     digest = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()  # noqa: E731
@@ -384,7 +413,7 @@ def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
     urls = [u.format(path=path) for u in MAVEN_METADATA[repo]]
     xml = next((x for x in map(fetch_text, urls) if x is not None), None)
     if xml is None:
-        fail(f"{coordinate} の最新版を調べられない", f"{' と '.join(urls)} を取得できない", "ネットワークを確かめて再実行する")
+        fail(f"{coordinate} の最新版を調べられない", fetch_why(*urls), "ネットワークを確かめて再実行する")
     if prerelease:
         m = re.search(r"<release>([^<]+)</release>", xml or "")
         if m:
@@ -393,6 +422,15 @@ def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
     if not versions:
         fail(f"{coordinate} の安定版が見つからない", f"{urls[0]} に数字だけの版が無い", "libraries.json の latestOf を確かめる")
     return max(versions, key=lambda v: tuple(int(x) for x in v.split(".")))
+
+
+def latest_or_placeholder(coordinate: str, repo: str) -> str:
+    """todo の文に入れる最新の安定版。調べられなければ <最新> のまま返す (todo は止めずに出す)。"""
+    group, name = coordinate.split(":")
+    path = f"{group.replace('.', '/')}/{name}"
+    xml = next((x for x in (fetch_text(u.format(path=path)) for u in MAVEN_METADATA[repo]) if x is not None), "")
+    versions = [v for v in re.findall(r"<version>([^<]+)</version>", xml) if re.fullmatch(r"\d+(\.\d+)*", v)]
+    return max(versions, key=lambda v: tuple(int(x) for x in v.split("."))) if versions else "<最新>"
 
 
 def insert_toml_line(text: str, section: str, line: str) -> str:
@@ -658,7 +696,7 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
         if min_sdk is None or min_sdk < below:
             todo.append(
                 f"Android の minSdk が {min_sdk if min_sdk is not None else '(見つからない)'} で {below} 未満なので、core library desugaring を有効にする "
-                "(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:<最新>\")。"
+                f"(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:{latest_or_placeholder('com.android.tools:desugar_jdk_libs', 'google')}\")。"
                 "https://developer.android.com/studio/write/java8-support#library-desugaring)"
             )
     todo += entry.get("notes", [])
@@ -768,8 +806,15 @@ def cmd_inspect(args: argparse.Namespace) -> None:
     )
 
 
+PLAN_NEXT = (
+    "platform (addPlatforms は why を理由に添えて足すことを勧める) と、入れる部品 (preselect が true のものを選んだ状態の一覧、on-demand は別に) を"
+    "ユーザーに見せて決めてもらう。依頼に答えが書いてあるものは聞き直さない。"
+    "答えが要るのに聞けないとき (ユーザーが不在など) は、platforms / decline / install を実行せず、ファイルを変えないまま質問で終える"
+)
+
+
 def cmd_plan(args: argparse.Namespace) -> None:
-    emit(build_plan(load_catalog(), args.project, split(args.platforms)))
+    emit({**build_plan(load_catalog(), args.project, split(args.platforms)), "next": PLAN_NEXT})
 
 
 def split(s: str | None) -> list[str]:
@@ -809,7 +854,7 @@ def install_rule(catalog: dict, project: Path, rule_id: str) -> None:
     url = RAW_BASE.format(repo=catalog["repo"], ref="main") + "/rules/install.sh"
     script = fetch_text(url)
     if script is None:
-        fail(f"rule {rule_id} を入れられない", f"{url} を取得できない", "ネットワークを確かめて再実行する")
+        fail(f"rule {rule_id} を入れられない", fetch_why(url), "ネットワークを確かめて再実行する")
     r = subprocess.run(["bash", "-s", "--", rule_id], input=script, cwd=project, capture_output=True, text=True)
     if r.returncode != 0:
         fail(f"rule {rule_id} の install が失敗した", (r.stderr or r.stdout).strip()[-800:], "出力を見て直し、再実行する")
@@ -828,7 +873,13 @@ def cmd_install(args: argparse.Namespace) -> None:
     catalog = load_catalog()
     project = args.project
     require_git(project)
-    entries = with_dependencies(catalog, find_entries(catalog, args.ids))
+    ids = list(args.ids)
+    if args.preselect:  # plan の preselect が true の部品を全部 (ID を並べ直さなくて済むように)
+        plan = build_plan(catalog, project, [])
+        ids += [x["id"] for x in plan["entries"] if x["preselect"] and x["id"] not in ids]
+    if not ids:
+        fail("入れる部品が無い", "ID も --preselect も指定されていない", "install <ID...> か install --preselect")
+    entries = with_dependencies(catalog, find_entries(catalog, ids))
     gh = require_gh() if any(e["kind"] == "skill" for e in entries) else ""
     state = load_state(project)
     results = []
@@ -876,7 +927,26 @@ def cmd_update(args: argparse.Namespace) -> None:
                 continue
             if st.get("renamed") or not st.get("tracked"):
                 install_skill(gh, catalog, project, e["id"], force=True)
-                results.append({"id": e["id"], "result": "reinstalled", **({"oldPath": st["path"]} if st.get("renamed") else {})})
+                if st.get("renamed"):  # 記録の旧名を新しい ID に置き換える (旧名のディレクトリはユーザーに確かめてから消す)
+                    state = load_state(project)
+                    state["selected"] = list(dict.fromkeys(e["id"] if x == st["name"] else x for x in state["selected"]))
+                    if e["id"] not in state["selected"]:
+                        state["selected"].append(e["id"])
+                    save_state(project, state)
+                results.append(
+                    {
+                        "id": e["id"],
+                        "result": "reinstalled",
+                        **(
+                            {
+                                "oldPath": st["path"],
+                                "ask": "oldPath (旧名のディレクトリ) を消してよいかをユーザーに確かめる。答えをもらうまで消さない。聞けないときは残したまま、最後の返事で聞く",
+                            }
+                            if st.get("renamed")
+                            else {}
+                        ),
+                    }
+                )
                 continue
             r = run([gh, "skill", "update", "--all", st["name"]], project)
             if r.returncode != 0:
@@ -923,12 +993,19 @@ def cmd_verify(args: argparse.Namespace) -> None:
     plan = build_plan(catalog, project, [])
 
     missing, renamed, installed_skills, rule_ids = [], [], [], []
+    old_paths: list[dict] = []
     for e in catalog["entries"]:
         st = entry_status(project, e)
         if e["id"] in state["selected"] and not st["installed"]:
             missing.append(e["id"])
         if st.get("renamed"):
             renamed.append({"id": e["id"], "oldPath": st["path"]})
+        elif st["installed"] and e["kind"] == "skill":
+            # 新名を入れたあとに残っている旧名のディレクトリ (消すのはユーザーに確かめてから)
+            for old_name in e.get("renamedFrom", []):
+                old = installed_skill(project, [old_name])
+                if old is not None:
+                    old_paths.append({"id": e["id"], "oldPath": old["path"]})
         if st["installed"] and e["kind"] == "skill" and st.get("tracked") and not st.get("renamed"):
             installed_skills.append(st["name"])
         if st["installed"] and e["kind"] == "rule":
@@ -937,6 +1014,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
     self_inst = installed_skill(project, [SELF_NAME])
     updates: list[str] = []
     drift: list[str] = []
+    unchecked: list[str] = []
     offline_reason = None
     if args.offline:
         offline_reason = "--offline"
@@ -945,7 +1023,9 @@ def cmd_verify(args: argparse.Namespace) -> None:
     else:
         names = installed_skills + ([SELF_NAME] if self_inst and self_inst["tracked"] else [])
         updates = gh_updates(project, names)
-        drift = [r for r in rule_ids if rule_drift(catalog, project, r)]
+        drifts = {r: rule_drift(catalog, project, r) for r in rule_ids}
+        drift = [r for r, d in drifts.items() if d]
+        unchecked = [r for r, d in drifts.items() if d is None]
 
     new_entries = [
         {"id": x["id"], "default": x["default"], "summary": x["summary"]}
@@ -962,7 +1042,9 @@ def cmd_verify(args: argparse.Namespace) -> None:
         "selfUpdate": SELF_NAME in updates,
         "updates": [u for u in updates if u != SELF_NAME],
         "rulesChanged": drift,
+        "rulesUnchecked": unchecked,
         "renamed": renamed,
+        "oldPaths": old_paths,
         "missing": missing,
         "newEntries": new_entries,
         "addPlatforms": plan["addPlatforms"],
@@ -972,8 +1054,20 @@ def cmd_verify(args: argparse.Namespace) -> None:
         **({"offlineReason": offline_reason} if offline_reason else {}),
         "stateFile": str(state_path(project)) if state_path(project).exists() else None,
     }
+    # 項目ごとに、やってよいことと聞くことを出力に書く (中身のある項目だけ)。guide の表と同じ内容
+    hints = {
+        "updates": "update <ID...> で最新にする",
+        "rulesChanged": "手で直した行かもしれない。update は repo の最新で上書きするので、ユーザーに確かめるまで実行しない。聞けないときは変えずに、最後の返事で差分があると伝えて聞く",
+        "renamed": "update <ID...> で新名を入れる。oldPath はユーザーに確かめるまで消さない。聞けないときは残したまま、最後の返事で聞く",
+        "rulesUnchecked": "repo の最新を取得できず、差分の有無を確かめられていない。確かめられていないと伝え、あとで verify をやり直す",
+        "oldPaths": "新名の skill は入っていて、旧名のディレクトリが残っている。消してよいかをユーザーに確かめる。聞けないときは残したまま、最後の返事で聞く",
+        "missing": "install <ID...> で入れ直す",
+        "newEntries": "入れるか断るかをユーザーに聞く。聞けないときは install も decline もせず、最後の返事で聞く",
+        "addPlatforms": "why を理由に添えて足すことを勧め、ユーザーに聞く",
+    }
+    report["next"] = {k: v for k, v in hints.items() if report[k]}
     actions = sum(
-        len(report[k]) for k in ("updates", "rulesChanged", "renamed", "missing", "newEntries", "addPlatforms")
+        len(report[k]) for k in ("updates", "rulesChanged", "rulesUnchecked", "renamed", "oldPaths", "missing", "newEntries", "addPlatforms")
     ) + int(report["selfUpdate"])
     report["actions"] = actions
     emit(report)
@@ -994,7 +1088,8 @@ def main() -> None:
     add("inspect", cmd_inspect)
     add("plan", cmd_plan).add_argument("--platforms")
     i = add("install", cmd_install)
-    i.add_argument("ids", nargs="+")
+    i.add_argument("ids", nargs="*")
+    i.add_argument("--preselect", action="store_true", help="plan の preselect が true の部品を全部入れる (platforms を記録したあとに使う)")
     i.add_argument("--module", help="library を足す Gradle module (例: :composeApp)。候補が 2 つ以上のときに要る")
     add("update", cmd_update).add_argument("ids", nargs="+")
     add("decline", cmd_decline).add_argument("ids", nargs="+")

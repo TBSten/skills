@@ -1,0 +1,19 @@
+[
+  {"query": "Compose Multiplatform で家計簿アプリを作り始めたい。Android と iOS が成果物。プロジェクトの最初の構成を整えて、いつもの skill も入れておいて", "should_trigger": true},
+  {"query": "KMP wizard で作ったばかりの Android アプリのプロジェクトがある。このアプリに要る skill や rule をまとめて入れてほしい", "should_trigger": true},
+  {"query": "このアプリのプロジェクトの構成をチェックして。入れた skill が古くなってないか、新しく増えた部品がないか見て追いつかせて", "should_trigger": true},
+  {"query": "dev-kotlin-android-app の verify を回して", "should_trigger": true},
+  {"query": "start a new Kotlin Multiplatform Android app and set it up with the usual TBSten skills and libraries", "should_trigger": true},
+  {"query": "Android だけのアプリだけど、開発用に desktop と web の target も足したほうがいいか判断して、必要なら構成に入れて。標準の skill も一緒に", "should_trigger": true},
+  {"query": "新しい KMP アプリに kotlinx-datetime・Ktor・Coil・DataStore・Kermit とか、とりあえず入れておくライブラリを最新の安定版で入れて", "should_trigger": true},
+  {"query": "月に一度のアプリの構成チェック。skill の改名とか更新に追いつかせたい (TodoApp, KMP)", "should_trigger": true},
+  {"query": "Kotlin Multiplatform と Flutter のどちらでアプリを作るべきか、メリット・デメリットを比較して", "should_trigger": false},
+  {"query": "この Composable の名前付き引数と Modifier の並びを kotlin-style に沿って直して", "should_trigger": false},
+  {"query": "libs.versions.toml の Ktor を 3.4 に上げたらビルドが落ちた。エラーを見て直して", "should_trigger": false},
+  {"query": "snapshot テストの基盤を build-logic の convention plugin として入れて", "should_trigger": false},
+  {"query": "Android の minSdk 24 で java.time を使うと落ちる。desugaring って何？", "should_trigger": false},
+  {"query": "iOS の Xcode プロジェクトで ComposeApp.framework が見つからないと言われる。原因を調べて", "should_trigger": false},
+  {"query": "React Native のアプリで使っている npm パッケージを最新にして", "should_trigger": false},
+  {"query": "IntelliJ のプラグインを新しく作り始めたい。必要な構成を作って", "should_trigger": false},
+  {"query": "Kotlin のライブラリを Maven Central に公開する設定をして", "should_trigger": false}
+]

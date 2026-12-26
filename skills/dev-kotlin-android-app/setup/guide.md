@@ -17,6 +17,7 @@ python3 "$S" inspect --project <root>
 python3 "$S" plan --project <root> --platforms <成果物の platform をカンマ区切り>
 ```
 
+- `plan` の出力の `next` に従う。答えが要るのに聞けないとき (ユーザーが不在など) は、ここで `platforms` / `decline` / `install` を実行せずに、勧める platform と部品の一覧を見せて質問で終える
 - 成果物の platform (android / ios) をユーザーに聞く。既存プロジェクトなら `project.platforms` を初期値にして確かめるだけにする
 - `addPlatforms` に出た platform (desktop / web) は、**成果物が Android だけでも足すことを勧める**。`why` をそのまま理由として示し、足すかを聞く (推奨は足す)
 - 決まったら記録する。断った platform は `decline` で記録し、verify で再び勧めないようにする
@@ -44,9 +45,15 @@ python3 "$S" decline platform:web --project <root>     # 断ったときだけ
 - 選んだものを入れる。選ばなかった always / recommended は `decline` で記録する (記録しないと verify で新しい部品として再び勧める)
 
 ```bash
-python3 "$S" install <ID...> --project <root>
+python3 "$S" install --preselect --project <root>           # おすすめどおり (preselect が true の全部)
+python3 "$S" install --preselect <足す ID...> --project <root>  # おすすめ + on-demand から選んだもの
+python3 "$S" install <ID...> --project <root>               # 選んだものだけ
 python3 "$S" decline <ID...> --project <root>
 ```
+
+`--preselect` は記録した platform と断った部品を見て決めるので、`platforms` と `decline` を先に済ませる。
+
+`install` は数分かかる (部品を全部入れると 3 分ほど)。Bash の timeout を 10 分にして、終わるまで待つ。途中で止めて入れ直さない。
 
 `install` は skill を `gh skill install --agent claude-code --scope project` で `<root>/.claude/skills/` に、rule を `<root>/.claude/rules/` に入れる。入っているものは飛ばす。
 
