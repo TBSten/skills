@@ -146,6 +146,8 @@ class DevAppTest(unittest.TestCase):
         (old / "SKILL.md").write_text("---\nname: kotlin-tuple\n---\n", encoding="utf-8")
         d = run(skill / "scripts" / "dev_app.py", "verify", "--offline", project=p)
         self.assertEqual(d["renamed"], [{"id": "dev-kotlin-tuple-new", "oldPath": str(old)}])
+        self.assertIn("消さない", d["next"]["renamed"])
+        self.assertNotIn("updates", d["next"])
 
     def seed_versions(self, p: Path) -> None:
         """版を先に書いておき、install が Maven を見に行かないようにする (offline のテスト)。"""

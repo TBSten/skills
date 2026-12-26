@@ -898,7 +898,20 @@ def cmd_update(args: argparse.Namespace) -> None:
                     if e["id"] not in state["selected"]:
                         state["selected"].append(e["id"])
                     save_state(project, state)
-                results.append({"id": e["id"], "result": "reinstalled", **({"oldPath": st["path"]} if st.get("renamed") else {})})
+                results.append(
+                    {
+                        "id": e["id"],
+                        "result": "reinstalled",
+                        **(
+                            {
+                                "oldPath": st["path"],
+                                "ask": "oldPath (旧名のディレクトリ) を消してよいかをユーザーに確かめる。答えをもらうまで消さない。聞けないときは残したまま、最後の返事で聞く",
+                            }
+                            if st.get("renamed")
+                            else {}
+                        ),
+                    }
+                )
                 continue
             r = run([gh, "skill", "update", "--all", st["name"]], project)
             if r.returncode != 0:
@@ -994,6 +1007,16 @@ def cmd_verify(args: argparse.Namespace) -> None:
         **({"offlineReason": offline_reason} if offline_reason else {}),
         "stateFile": str(state_path(project)) if state_path(project).exists() else None,
     }
+    # 項目ごとに、やってよいことと聞くことを出力に書く (中身のある項目だけ)。guide の表と同じ内容
+    hints = {
+        "updates": "update <ID...> で最新にする",
+        "rulesChanged": "手で直した行かもしれない。update は repo の最新で上書きするので、ユーザーに確かめるまで実行しない。聞けないときは変えずに、最後の返事で差分があると伝えて聞く",
+        "renamed": "update <ID...> で新名を入れる。oldPath はユーザーに確かめるまで消さない。聞けないときは残したまま、最後の返事で聞く",
+        "missing": "install <ID...> で入れ直す",
+        "newEntries": "入れるか断るかをユーザーに聞く。聞けないときは install も decline もせず、最後の返事で聞く",
+        "addPlatforms": "why を理由に添えて足すことを勧め、ユーザーに聞く",
+    }
+    report["next"] = {k: v for k, v in hints.items() if report[k]}
     actions = sum(
         len(report[k]) for k in ("updates", "rulesChanged", "renamed", "missing", "newEntries", "addPlatforms")
     ) + int(report["selfUpdate"])
