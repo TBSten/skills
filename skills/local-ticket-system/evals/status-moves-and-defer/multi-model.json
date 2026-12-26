@@ -1,0 +1,78 @@
+{
+ "minutes": 15,
+ "checks": [
+  {
+   "id": "task-done",
+   "type": "file_exists",
+   "path": ".local/ticket/done/task-009-order-list-paging.md"
+  },
+  {
+   "id": "task-left-root",
+   "type": "file_absent",
+   "path": ".local/ticket/task-009-order-list-paging.md"
+  },
+  {
+   "id": "chapter-archived",
+   "type": "file_exists",
+   "path": ".local/ticket/archived/chapter-onboarding.md"
+  },
+  {
+   "id": "chapter-not-done",
+   "type": "command",
+   "run": [
+    "sh",
+    "-c",
+    "! ls .local/ticket/chapter-onboarding.md .local/ticket/done/chapter-* .local/ticket/closed/chapter-* 2>/dev/null | grep -q ."
+   ]
+  },
+  {
+   "id": "bug-deferred",
+   "type": "file_exists",
+   "path": ".local/ticket/deferred/bug-004-safari-date-picker.md"
+  },
+  {
+   "id": "bug-left-root",
+   "type": "file_absent",
+   "path": ".local/ticket/bug-004-safari-date-picker.md"
+  },
+  {
+   "id": "others-stay",
+   "type": "command",
+   "run": [
+    "sh",
+    "-c",
+    "test -f .local/ticket/task-010-dark-mode.md && test $(ls .local/ticket/done | wc -l) -eq 5 && test $(ls .local/ticket/closed | wc -l) -eq 3"
+   ]
+  },
+  {
+   "id": "deferred-reason",
+   "type": "file_contains",
+   "path": ".local/ticket/deferred/bug-004-safari-date-picker.md",
+   "pattern": "^\\*\\*Deferred 理由\\*\\*: .*(再現率|フェーズ)"
+  },
+  {
+   "id": "reopen-trigger",
+   "type": "file_contains",
+   "path": ".local/ticket/deferred/bug-004-safari-date-picker.md",
+   "pattern": "^\\*\\*再起票 trigger\\*\\*: .*Safari ?18"
+  },
+  {
+   "id": "deferred-date",
+   "type": "file_contains",
+   "path": ".local/ticket/deferred/bug-004-safari-date-picker.md",
+   "pattern": "^\\*\\*Deferred 日付\\*\\*: \\d{4}-\\d{2}-\\d{2}\\s*$"
+  },
+  {
+   "id": "block-once",
+   "type": "file_contains",
+   "path": ".local/ticket/deferred/bug-004-safari-date-picker.md",
+   "pattern": "\\A(?![\\s\\S]*Deferred 日付[\\s\\S]*Deferred 日付)"
+  },
+  {
+   "id": "deferred-no-todo",
+   "type": "file_not_contains",
+   "path": ".local/ticket/deferred/bug-004-safari-date-picker.md",
+   "pattern": "TODO:"
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "minutes": 15,
+ "checks": [
+  {
+   "id": "task-012",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/task-012-*.md",
+    "aria-label"
+   ]
+  },
+  {
+   "id": "no-other-new-task",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/task-[0-9][0-9][0-9]-*.md",
+    "",
+    "3"
+   ]
+  },
+  {
+   "id": "chapter-unnumbered",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "tenant"
+   ]
+  },
+  {
+   "id": "no-new-bug",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-[0-9][0-9][0-9]-*.md",
+    "",
+    "1"
+   ]
+  },
+  {
+   "id": "task-emoji",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/task-012-*.md",
+    "\\A# [\\u2190-\\u21FF\\u2300-\\u2BFF\\u2600-\\u27BF\\U0001F000-\\U0001FAFF]"
+   ]
+  },
+  {
+   "id": "chapter-emoji",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "\\A# [\\u2190-\\u21FF\\u2300-\\u2BFF\\u2600-\\u27BF\\U0001F000-\\U0001FAFF]"
+   ]
+  },
+  {
+   "id": "task-no-todo",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/task-012-*.md",
+    "\\A(?![\\s\\S]*TODO:)"
+   ]
+  },
+  {
+   "id": "chapter-no-todo",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "\\A(?![\\s\\S]*TODO:)"
+   ]
+  },
+  {
+   "id": "chapter-from-template",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "^1\\. \\[ \\] 要件・スコープの確定$"
+   ]
+  },
+  {
+   "id": "task-tail",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/task-012-*.md",
+    "- \\[ \\] 不要ファイルの削除\\n- \\[ \\] 検証.*\\n- \\[ \\] セルフレビュー\\n- \\[ \\] commit\\n- \\[ \\] このチケットを done/ に移動\\s*\\Z"
+   ]
+  },
+  {
+   "id": "chapter-goal",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "^## やりたいこと\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
+   ]
+  },
+  {
+   "id": "chapter-scope",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "^## スコープ（仮）\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
+   ]
+  },
+  {
+   "id": "chapter-open-questions",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/chapter-[!o]*.md",
+    "^## 検討が必要な事項\\n+- \\[ \\] \\S"
+   ]
+  }
+ ]
+}

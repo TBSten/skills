@@ -1,0 +1,19 @@
+{
+ "measured": "2026-12-27",
+ "skill": "コミット 37de7da",
+ "tolerance": {
+  "score": 0.1,
+  "readKb": 1.3
+ },
+ "rows": [
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "numbering-and-type-choice", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 13, "seconds": 43},
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "setup-and-file-bug", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 9, "seconds": 41},
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "status-moves-and-defer", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 10, "seconds": 34},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "numbering-and-type-choice", "score": 1.0, "readKb": 13.0, "pages": 3, "calls": 7, "seconds": 55, "inputTokens": 203885},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "setup-and-file-bug", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 5, "seconds": 46, "inputTokens": 151673},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "status-moves-and-defer", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 7, "seconds": 32, "inputTokens": 200484},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "numbering-and-type-choice", "score": 1.0, "readKb": 13.0, "pages": 3, "calls": 10, "seconds": 30, "inputTokens": 124157},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "setup-and-file-bug", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 10, "seconds": 27, "inputTokens": 140658},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "status-moves-and-defer", "score": 1.0, "readKb": 11.7, "pages": 1, "calls": 6, "seconds": 21, "inputTokens": 116719}
+ ]
+}
