@@ -362,6 +362,15 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "preview-root"), [8, 14])
 
+    def test_state_flag_with_nullables_is_a_candidate(self):
+        src = (
+            "data class A(\n    val isLoading: Boolean = true,\n    val items: List<Item>? = null,\n    val error: String? = null,\n)\n"  # 1
+            "data class B(val isFavorite: Boolean, val name: String)\n"   # no nullable: ok
+            "data class C(val note: String?, val count: Int)\n"           # no flag: ok
+            "class D(val isOpen: Boolean, val onClose: (() -> Unit)?)\n"  # 8
+        )
+        self.assertEqual(self.only(src, "state-as-sealed-interface"), [1, 8])
+
     def test_preview_fixed_values_are_candidates(self):
         src = (
             "@Preview\n@Composable\nprivate fun A() = PreviewRoot {\n"

@@ -66,7 +66,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `no-not-null-assertion` | `!!` を使わない | script |
 | `no-pair-triple` | 複数の値を `Pair` / `Triple` で渡さない | script |
 | `prefer-sealed-interface` | 閉じた分類は `sealed interface` + `data object` で書く | レビュー |
-| `state-as-sealed-interface` | null と `Boolean` の組み合わせで状態を表さず、`sealed interface` にする | レビュー |
+| `state-as-sealed-interface` | null と `Boolean` の組み合わせで状態を表さず、`sealed interface` にする | script (候補) |
 | `duration-literal` | 時間は Duration リテラル (`2.seconds`) で書く | script |
 | `let-null-check` | null チェックは基本 `if` で書き、`?.let { } ?: run { }` を使わない | script (候補) |
 | `take-if-only-for-null` | `takeIf` は `if (cond) x else null` の代わりにだけ使う | script (候補) |

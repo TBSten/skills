@@ -66,7 +66,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `no-not-null-assertion` | Do not use `!!` | script |
 | `no-pair-triple` | Do not pass several values as `Pair` / `Triple` | script |
 | `prefer-sealed-interface` | Write a closed set of kinds as a `sealed interface` with `data object`s | review |
-| `state-as-sealed-interface` | Represent state with a `sealed interface`, not a combination of nulls and `Boolean`s | review |
+| `state-as-sealed-interface` | Represent state with a `sealed interface`, not a combination of nulls and `Boolean`s | script (candidate) |
 | `duration-literal` | Write time as a Duration literal (`2.seconds`) | script |
 | `let-null-check` | Check null with `if`, and do not use `?.let { } ?: run { }` | script (candidate) |
 | `take-if-only-for-null` | Use `takeIf` only in place of `if (cond) x else null` | script (candidate) |

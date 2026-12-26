@@ -460,6 +460,10 @@ PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|Dyn
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
 PREVIEW_ROOT_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*(?:PreviewRoot\s*\{|\w+PreviewTemplate\s*\()")
+# `class XxxState(val isLoading: Boolean, val error: Throwable?)`: a flag next to nullables
+STATE_CLASS = re.compile(r"(?<![\w.])class\s+(\w+)\s*(?:<[^>]*>\s*)?\(")
+STATE_FLAG = re.compile(r"(?<![\w.])va[lr]\s+(is[A-Z]\w*)\s*:\s*Boolean(?![\w?])")
+STATE_NULLABLE = re.compile(r"(?<![\w.])va[lr]\s+(\w+)\s*:\s*[^,=\n]*\?(?=\s*(?:=|,|$|\n))")
 # `text = "Click me"` / `enabled = true` / `size = ButtonSize.Medium` passed to a composable in a preview
 PREVIEW_FIXED_ARG = re.compile(
     r"(?<![\w.])(\w+)\s*=\s*(\"[^\"\n]*\"|true|false|-?\d[\w.]*|[A-Z]\w*\.[A-Z]\w*)\s*(?=[,)\n])"
@@ -682,6 +686,27 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
         return raw_lines[lineno - 1].strip() if lineno - 1 < len(raw_lines) else ""
 
     findings: list[Finding] = []
+    for m in STATE_CLASS.finditer(text):
+        close = _match_paren(text, m.end() - 1)
+        if close < 0:
+            continue
+        header = text[m.end() : close]
+        flags = STATE_FLAG.findall(header)
+        nullables = STATE_NULLABLE.findall(header)
+        if flags and nullables:
+            lineno = line_of(m.start())
+            findings.append(
+                Finding(
+                    "state-as-sealed-interface",
+                    display,
+                    lineno,
+                    f"{m.group(1)} has the Boolean flag {', '.join(flags)} next to the nullable {', '.join(nullables)}. "
+                    "If the flag changes what a nullable means (loading / loaded / failed), make it a sealed interface "
+                    "with one element per state; independent flags are fine.",
+                    snippet(lineno),
+                    "check",
+                )
+            )
     # `||` inside an `x == a || x == b` chain is reported as prefer-in-set-of, not and-only-condition.
     chain_starts = set(set_of_chains(text))
     chain_text = list(text)
