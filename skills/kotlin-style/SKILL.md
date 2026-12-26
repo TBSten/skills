@@ -69,7 +69,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/check_style.py --show-rules --diff <BASE> --
 
 - severity `error` はそのまま違反として扱う。ただしコメント・文字列の解析を誤った明らかな誤検出は外す
 - severity `check` は候補。出力されたそのルールの本文にある確かめ方で確かめ、違反のものだけ残す
-- 出力された `review` ルールの本文を基準に、対象のコードを読んで違反を探す。特に `named-arguments` と `prefer-function-over-sealed-dispatch` は script では見つからないので必ず見る
+- 出力された `review` ルールの本文を基準に、対象のコードを読んで違反を探す。特に `named-arguments` は script では見つからないので必ず見る
 - プロジェクトの CLAUDE.md や `.claude/rules/` がルールと食い違うときは、プロジェクトの規約を優先し、食い違いがあったことを報告に書く
 
 ## Step 4: 報告する

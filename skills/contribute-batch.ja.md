@@ -2,7 +2,8 @@
 
 [English](./contribute-batch.md)
 
-プロジェクトで得た複数の知見を skill / rule / prompt に仕分けし、[TBSten/skills](https://github.com/TBSten/skills) リポジトリへ 1 つの PR としてまとめて登録するための Claude Code スキル。
+プロジェクトで得た複数の知見を skill / rule / prompt に仕分けし、[TBSten/skills](https://github.com/TBSten/skills) リポジトリへの 1 つの PR にまとめて登録する Claude Code スキル。
+種別が決まった知見を 1 つだけ登録するなら、contribute-skill / contribute-rule / contribute-prompt を使う。
 
 ## インストール
 
@@ -10,13 +11,9 @@
 gh skill install tbsten/skills contribute-batch
 ```
 
-## 概要
-
-このスキルはオーケストレータとして動作する。現在のプロジェクトから複数の知見を収集し、それぞれを skill / rule / prompt (または見送り) に仕分け、並列 subagent で成果物を一括作成し、TBSten/skills リポジトリへの 1 つの PR にまとめる。種別が決まった単一の成果物を登録するだけなら contribute-skill / contribute-rule / contribute-prompt を使う。
-
 ## 使い方
 
-スキルをインストール後、現在のプロジェクトから知見の一括登録を依頼する:
+知見を持っているプロジェクトで、Claude Code に次のように頼む。
 
 ```
 知見をまとめて contribute して: このプロジェクトのセットアップ手順と運用規約
@@ -26,16 +23,15 @@ gh skill install tbsten/skills contribute-batch
 contribute batch: CLAUDE.md と .claude/rules/ の知見を仕分けして PR にまとめたい
 ```
 
-## 実行内容
+## 何が起きるか
 
-1. 現プロジェクトから複数の知見を **収集** (CLAUDE.md, ルール, スキル, コードベース)
-2. 知見ごとに skill / rule / prompt / 見送りを **仕分け** し、結果を表で提示して確認
-3. 同梱の [`scripts/setup-workspace.sh`](./contribute-batch/scripts/setup-workspace.sh) で **ワークスペースを準備** (clone + 作業ブランチ、冪等)
-4. 成果物ごとに subagent を **並列起動** (最大 5) し、リポジトリの contribute ガイドに従い作成
-5. README 更新・セルフレビュー (ドキュメントの機械検査 [`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh) を含む)・意味単位の commit を経て **1 つの PR を作成**
+1. 今のプロジェクトの CLAUDE.md・ルール・スキル・コードベースから、複数の知見を集める
+2. 知見ごとに skill / rule / prompt / 見送りのどれにするかを決め、表で見せてユーザーに確かめる
+3. 成果物を subagent で並列に作る (最大 5 つ)
+4. README の一覧の更新とセルフレビューを済ませ、1 つの PR を出す
 
 ## 前提条件
 
 - `git` がインストール済み
-- `gh` CLI がインストール・認証済み (`gh auth login`)
-- TBSten/skills リポジトリ (または fork) への書き込み権限
+- `gh` CLI がインストール済みで、`gh auth login` で認証してある
+- TBSten/skills リポジトリ (または fork) への書き込み権限がある

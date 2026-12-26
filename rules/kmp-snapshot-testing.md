@@ -5,60 +5,41 @@ dev-kotlin-android-app: always
 dev-kotlin-android-app-requires: kmp
 ---
 
-# kmp-snapshot-testing Rule
+# kmp-snapshot-testing
 
 [日本語](./kmp-snapshot-testing.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) rule for snapshot property-based testing (PBT) in Kotlin Multiplatform projects using Kotest and Turbine.
+A Claude Code rule for snapshot property-based testing (PBT) in Kotlin Multiplatform projects using Kotest and Turbine.
+When Claude Code touches snapshot tests, it makes Claude Code read the testing documentation first and write tests from templates.
 
-## Quick Start
-
-### 1. Install the rule:
+## Installation
 
 ```bash
 curl -fsSL https://rules.tbsten.me/i | \
   bash -s -- kmp-snapshot-testing
 ```
 
-### 2. Start coding:
+## Usage
 
-When you modify snapshot test code or test infrastructure, Claude Code will automatically read the testing documentation before making changes.
+No special request is needed. Ask for snapshot tests to be added or changed as usual.
 
-## What it does
+## What happens
 
-This is a **path-triggered rule**. When snapshot test code or test infrastructure is modified, Claude Code reads the testing documentation first.
+Before changing files under the following paths, Claude Code reads the testing documentation ([`docs/test/`](./kmp-snapshot-testing/docs/test/)).
 
-| Path pattern | Description |
-|---|---|
-| `**/jvmSnapshotTest/**/*.kt` | Snapshot test files |
-| `core/testing/**/*.kt` | Core test infrastructure |
-| `ui/core/testing/**/*.kt` | UI test infrastructure |
+- `**/jvmSnapshotTest/**/*.kt` (snapshot tests)
+- `core/testing/**/*.kt` (core test infrastructure)
+- `ui/core/testing/**/*.kt` (UI test infrastructure)
 
-### Test skeleton templates
+New tests are not written from scratch. Claude Code copies a skeleton from [`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) and fills in the TODOs.
+There are three skeletons: for a StateHolder / ViewModel, for logic and functions, and for Compose UI.
 
-New tests start from the skeletons in [`docs/test/templates/`](./kmp-snapshot-testing/docs/test/templates/) (copy & fill the TODOs) instead of having the AI write the boilerplate from scratch:
+Installing places `.claude/rules/kmp-snapshot-testing.md` (the rule itself) and the documents and skeletons above in your project.
 
-| Template | For |
-|---|---|
-| `templates/__Target__PbtSnapshotTest.kt` | StateHolder / ViewModel PBT snapshot tests |
-| `templates/__Target__LogicPbtSnapshotTest.kt` | Logic / function PBT snapshot tests |
-| `templates/__Target__ComposeSnapshotPbt.kt` | Compose UI PBT snapshot tests |
+## Requirements and notes
 
-## Installed files
-
-| File | Description |
-|---|---|
-| `.claude/rules/kmp-snapshot-testing.md` | Rule definition (path-triggered) |
-| [`docs/test/README.md`](./kmp-snapshot-testing/docs/test/README.md) | Testing strategy overview |
-| [`docs/test/snapshot-test.md`](./kmp-snapshot-testing/docs/test/snapshot-test.md) | Snapshot PBT testing guide (state holders, logic) |
-| [`docs/test/compose-snapshot-test.md`](./kmp-snapshot-testing/docs/test/compose-snapshot-test.md) | Compose UI snapshot testing guide |
-| `docs/test/templates/*.kt` | Test skeleton templates (copy & fill the TODOs) |
-
-> **Note:** Re-running the installer overwrites the installed files, including any local customizations you made under [`docs/test/`](./kmp-snapshot-testing/docs/test/).
-
-## Related
-
-If your project doesn't have snapshot testing infrastructure set up yet, use the `dev-kmp-snapshot-testing` skill:
+- Re-running the installer overwrites the installed files. If you edited the testing documentation or the skeletons, those changes are lost too
+- If your project does not have snapshot testing infrastructure yet, set it up first with the `dev-kmp-snapshot-testing` skill
 
 ```bash
 gh skill install tbsten/skills dev-kmp-snapshot-testing

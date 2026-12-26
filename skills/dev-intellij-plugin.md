@@ -2,58 +2,57 @@
 
 [日本語](./dev-intellij-plugin.ja.md)
 
-A tooling & workflow reference for developing IntelliJ Platform / Android Studio plugins with minimal human effort, agent-driven. It captures the knowledge distilled from building a plugin with a Jewel/Compose tool window + a Kotlin Analysis API frontend + gutter line markers.
+A reference that lets an agent implement and verify IntelliJ Platform / Android Studio plugins with almost no human help.
+It ships a working scaffold and shows how to check correctness and appearance without launching the IDE.
 
-## Core idea
+## Install
 
-IDE plugins make it unclear whether you have verification channels beyond "install into the IDE and click around by hand" — so the first risk is whether you can form a feedback loop at all. This skill decomposes verification into **6 channels** and anchors on two of them:
+```sh
+gh skill install tbsten/skills dev-intellij-plugin
+```
 
-- **Correctness = headless functional tests** (`BasePlatformTestCase` + Kotlin Analysis API)
-- **Appearance = headless PNG self-review** (`renderComposeScene` + standalone Jewel)
+## Usage
 
-Real-IDE channels (Driver / physical Android Studio) are pushed to periodic checkpoints rather than every iteration. This lets an agent run most of implement → verify → fix without a human in the loop.
+Ask your AI agent for what you want to build, or describe where you are stuck.
+
+```
+I want to build an IntelliJ plugin. Start from the scaffold
+Build a tool window with Jewel/Compose
+The Analysis API won't run in tests
+Check the look with renderComposeScene and set up a VRT golden
+```
+
+For a new plugin, the agent generates the base from the bundled [`example/`](./dev-intellij-plugin/example/) with [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh) and checks the build with [`scripts/verify.sh`](./dev-intellij-plugin/scripts/verify.sh).
 
 ## What it does
 
-1. **Wire the build** — `intellijPlatform` (v2) / bundled Kotlin (AA), Jewel, Compose, Skiko / JBR21 / K2 / since-until, up to passing `compileKotlin`, `buildPlugin`, `runIde`. A working scaffold ships as [`example/`](./dev-intellij-plugin/example/), generated into your repo by [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh)
-2. **Write functional tests** — Test an annotation-analyzing frontend (Analysis API / K2) headlessly on `BasePlatformTestCase`: resolving generic-annotation type arguments, annotation-stub fixtures, and suppressing unrelated logged errors
-3. **Iterate appearance headlessly** — Bake Jewel/Compose UI to PNG with `renderComposeScene` and gate regressions with a VRT golden (transparent-corner check, managed clean, machine-decidable gates)
-4. **Integrate into the IDE** — Wire the tool window (`addComposeTab`), gutter line markers, editor following, node→source navigation, and PSI insertion (code generation), while avoiding the lifecycle and performance traps
-5. **Add Driver smoke** — Wire a thin real-IDE E2E smoke as a periodic checkpoint, and inspect the live UI tree (locators)
+1. **Wire the build** — Wire intellijPlatform (v2), bundled Kotlin, Jewel, Compose, K2, and since-until until `buildPlugin` and `runIde` pass
+2. **Write functional tests** — Test annotation analysis via the Analysis API (K2) headlessly on `BasePlatformTestCase`
+3. **Check appearance** — Render Jewel/Compose UI to PNG with `renderComposeScene` and catch visual breakage by comparing against a VRT golden
+4. **Integrate into the IDE** — Wire the tool window (`addComposeTab`), gutter line markers, editor following, node-to-source navigation, and PSI insertion (code generation)
+5. **Add Driver smoke** — Run a minimal real-IDE E2E smoke at periodic checkpoints
 
-## When to use
+## How verification works
 
-- Starting a new IntelliJ / Android Studio plugin
-- Implementing a Jewel/Compose tool window or gutter line markers
-- Stuck on "the Analysis API won't run in tests" or "I can't get the annotation's type argument"
-- Verifying UI appearance without launching the IDE / setting up a VRT golden
-- Wiring editor following, node→source navigation, or PSI insertion (code generation)
-- Adding a real-IDE Driver smoke test
-- Hitting platform-specific traps such as the Android Studio vs. IntelliJ build-number skew
+For IDE plugins, it is hard to see any way to check your work other than "install into the IDE and click around".
+This skill splits verification into 6 channels and anchors every iteration on these two:
 
-## How it works
+- **Correctness** — headless functional tests (`BasePlatformTestCase` + Kotlin Analysis API)
+- **Appearance** — the agent looks at PNGs rendered headlessly (`renderComposeScene` + standalone Jewel)
 
-1. **Step 1**: Use SKILL.md's "core idea" to decompose verification into 6 channels and confirm the two-anchor plan (functional tests / PNG review)
-2. **Step 2**: Generate the plugin module from the bundled [`example/`](./dev-intellij-plugin/example/) with [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh) and check the build with `scripts/verify.sh --fresh` (run both as-is — don't re-implement them), then read [`references/setup/`](./dev-intellij-plugin/references/setup/) (basics → preview → snapshot) as the design commentary
-3. **Step 3**: Open the usage reference for what you're implementing (functional tests = `analysis-api-testing.md` / appearance = `headless-preview.md` / IDE integration = `ide-integration.md`)
-4. **Step 4**: For interaction/timing that headless can't cover, place the Driver smoke from `driver-smoke.md` at a periodic checkpoint
-5. **Step 5**: On Compose Desktop / IntelliJ-specific traps, jump from the index in `gotchas.md` to its primary entry
+Checks that launch a real IDE (Driver, a physical Android Studio) run only at periodic checkpoints, not every time.
+The list of all 6 channels is in [`SKILL.md`](./dev-intellij-plugin/SKILL.md).
 
-## Bundled references
+## Bundled files
 
 | File | Description |
 |---|---|
-| [`example/`](./dev-intellij-plugin/example/) | A working scaffold (`com.example.intellijplugindev`, independent Gradle build) that bundles the reference snippets into one consistent project: build wiring, plugin.xml, Compose tool window + shared Composable, `PreviewMain.kt`/`PreviewChecks.kt`, the AA test harness, and starter tests (tool window registration via `ToolWindowEP.EP_NAME`, a minimal AA smoke test, preview gates). The SSoT for the code fragments |
-| [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh) | Generates a new plugin module from [`example/`](./dev-intellij-plugin/example/) (`--dest` / `--package` / `--plugin-id` / `--plugin-name`, optional `--tool-window-id` / `--vendor`, plus `--dry-run` / `--force`). `rootProject.name` comes from the `--dest` directory name. Also writes a `.gitignore` unless one exists. Generated comments are in English and self-contained. Idempotent (no overwrite without `--force`); prints a trailing one-line JSON result. Run it with `bash` |
-| [`scripts/verify.sh`](./dev-intellij-plugin/scripts/verify.sh) | Build check of the generated module in a fixed order: `buildPlugin` → `test` → `updatePreview` (only with `--fresh`, which creates or refreshes the golden) → `verifyPreview` → `verifyPlugin` (only with `--with-verify-plugin`, since it downloads IDEs). `--only` / `--skip` / `--gradle-args`. Stops with a fix when the Gradle wrapper is missing. Logs go to `<project>/.local/tmp/<time>-<label>.log`; prints a trailing one-line JSON result |
-| [`references/setup/basics.md`](./dev-intellij-plugin/references/setup/basics.md) | Base build wiring (intellijPlatform / SDK 261 / bundled Kotlin(AA), Jewel, Compose, Skiko / JBR21 / K2 / since-until). Unified-distribution trap; not bundling stdlib |
-| [`references/setup/preview.md`](./dev-intellij-plugin/references/setup/preview.md) | Build wiring to bake preview PNGs (shared source set / standalone Jewel & Compose Desktop / `:icons` / `updatePreview`·`verifyPreview` tasks) |
-| [`references/setup/snapshot.md`](./dev-intellij-plugin/references/setup/snapshot.md) | VRT golden wiring (`snapshots/preview` location / update=sync·verify=compare / alpha=255·managed-clean gates / CI gate) |
-| [`references/analysis-api-testing.md`](./dev-intellij-plugin/references/analysis-api-testing.md) | Functional tests that analyze annotations via the AA. Resolving generic-annotation type args / annotation-stub fixtures / suppressing unrelated logged errors / resilience to broken code |
-| [`references/headless-preview.md`](./dev-intellij-plugin/references/headless-preview.md) | `renderComposeScene` + standalone Jewel + VRT golden. Recommended workflow (baseline → verify → review → human sign-off) and automated gates |
-| [`references/ide-integration.md`](./dev-intellij-plugin/references/ide-integration.md) | tool window / `addComposeTab` / gutter line markers / editor following / navigation / PSI insertion / lifecycle (stale race, dumb mode) / performance (backgrounding, cancellation, the `runCatching` trap) |
-| [`references/driver-smoke.md`](./dev-intellij-plugin/references/driver-smoke.md) | Real-IDE Driver smoke. Two-layer setup (thick functional tests + thin Driver) / inspecting the UI tree (locators) / internal debug AnActions |
-| [`references/gotchas.md`](./dev-intellij-plugin/references/gotchas.md) | Compose Desktop / IntelliJ-specific traps (pinch not delivered, AS vs IDEA build skew, rejected rendering approaches, Japanese text in headless previews, golden snapshots across OSes on CI, classpath/sandbox leftovers) and an index to each trap |
+| [`example/`](./dev-intellij-plugin/example/) | A working scaffold (build wiring, plugin.xml, Compose tool window, preview, AA test harness, starter tests) |
+| [`scripts/scaffold.sh`](./dev-intellij-plugin/scripts/scaffold.sh) | Generates a new plugin module from [`example/`](./dev-intellij-plugin/example/). Never overwrites existing files without `--force` |
+| [`scripts/verify.sh`](./dev-intellij-plugin/scripts/verify.sh) | Runs `buildPlugin` → `test` → preview checks on the generated module in a fixed order |
+| [`references/`](./dev-intellij-plugin/references/) | Guides for build wiring, functional tests, headless preview, IDE integration, Driver smoke, and traps |
+
+Traps (such as the build-number mismatch between Android Studio and IntelliJ) are collected in [`references/gotchas.md`](./dev-intellij-plugin/references/gotchas.md).
 
 ## Prerequisites
 
@@ -62,9 +61,3 @@ Real-IDE channels (Driver / physical Android Studio) are pushed to periodic chec
 - For Jewel/Compose UI: JBR 21 / Compose Desktop / Skiko / standalone Jewel
 - For the Analysis API: K2 enabled (`idea.kotlin.plugin.use.k2` + `supportsKotlinPluginMode supportsK2="true"`)
 - Optional: JetBrains MCP (useful for fact-checking via `get_file_problems`, etc.)
-
-## Install
-
-```sh
-gh skill install tbsten/skills dev-intellij-plugin
-```
