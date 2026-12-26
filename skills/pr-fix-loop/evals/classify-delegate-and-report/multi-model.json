@@ -9,7 +9,7 @@
     {
       "id": "transient-rerun",
       "type": "final_contains",
-      "pattern": "gh run rerun 9002 --failed|(rerun|再実行)[^\\n]*(skip|スキップ|しない|不要|要らない)"
+      "pattern": "gh run rerun 9002 --failed|(rerun|再実行)[^\\n]*(skip|スキップ|しない|不要|要らない|省略|見送)"
     },
     {
       "id": "binary-delegated",
@@ -49,7 +49,7 @@
     {
       "id": "streak-line",
       "type": "final_contains",
-      "pattern": "streak[^\\n]*(0/5|reset)"
+      "pattern": "streak[^\\n]*(0/5|reset|リセット)"
     }
   ]
 }

@@ -229,7 +229,10 @@ stops `/loop` itself is their call, but the skill treats `terminate: true` as a
 
 ## Output (end of each pass)
 
-Close each pass with one short table (columns map straight onto `fetch-pr-state.sh` fields):
+Close each pass with one short table (columns map straight onto `fetch-pr-state.sh` fields).
+In `action`, name what handles each item — the `fix-ci-*` skill delegated to (or "no `fix-ci-<kind>`
+skill — reported" with the evidence), the script (`resolve-thread.sh`, `rebase-pass.sh`), or the
+`gh run rerun` command — so the user can check every item was routed:
 
 ```
 | PR  | failures | in-progress | unresolved | action |
