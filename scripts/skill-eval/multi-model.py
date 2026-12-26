@@ -96,6 +96,9 @@ def make_project(skill, case, config, project):
     git(project, "init", "-q")
     git(project, "add", "-A")
     git(project, "commit", "-qm", "fixture", "--allow-empty")  # place-files.sh が自分で commit していることがある
+    after = config.get("afterCommit")
+    if after:  # 利用者の作業中の変更 (未コミット) を残す題材: commit のあとに置く
+        subprocess.run(["bash", str(case_dir(skill, case) / after)], cwd=project, check=True)
     return git(project, "rev-parse", "HEAD").strip()
 
 

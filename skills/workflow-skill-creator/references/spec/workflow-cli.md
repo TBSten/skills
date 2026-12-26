@@ -38,20 +38,31 @@ scripts/
 ```
 
 エントリーポイントは、開いた人が数十秒でワークフローの全体像をつかめるファイルにする。
+そのために、流れを図と本体で 2 回書かず、本体そのものをフロー図として読める形にする。
 
-- 冒頭のコメントに、`flow:begin` の行と `flow:end` の行で挟んだフロー図を書く。すべての工程 ID・分岐・agent に聞く工程・失敗時の相談の行き先が載っている (MUST。工程 ID が載っているかは conformance.sh が見る)
-- 本体は「引数の受け取り → 工程を順に呼ぶ → 結果の JSON を出す」だけにする。工程の中身・util・質問の本文は `steps/` に置く (MUST)
-- 長さは、フロー図のコメントを除いて 80 行程度までにする (SHOULD。超えると conformance.sh が警告する)
+- 工程を呼ぶ行を、`flow:begin` の行と `flow:end` の行 (どちらもコメント) で挟む。挟んだ範囲がフローで、通りうるすべての工程 ID が載っている (MUST。conformance.sh が見る)
+- フローは 1 行 1 工程で、上から実行する順に書く。1 行には「種別 (script で進める `step` か、agent に聞く `ask` か) と工程 ID」だけを書く (MUST)
+- 工程の説明・params・skippable・質問の本文・util は、フローの行に書かず `steps/` の工程のファイルに置く (MUST。フローの行にあると conformance.sh が警告する)
+- 分岐と途中での終了は、名前を付けた条件を使って 1 行で書く。条件の中身は、その値を作る工程のファイルに置く (SHOULD)
+- `step` と書いた工程が agent に聞いたら、使い方の誤りとして 2 で終わる。フローを読めば、どの工程が agent に聞くかが必ず分かる (MUST)
+- 失敗時の相談の行き先は、フローの中のコメント 1 行で示す (SHOULD)
+- フローの外に置くのは、lib の読み込みと引数の受け取りだけにする。フローを除いた長さは 80 行程度まで (SHOULD。超えると conformance.sh が警告する)
 
-フロー図の例:
+フローの例 (bash):
 
-```
+```bash
 # flow:begin
-#   collect ──▶ classify (ask: classify-commit, 1 件ずつ) ──▶ append-changelog
-#                                                              │
-#   どの工程も失敗したら recover-<工程> で相談 ─▶ retry / skip / abort(1) / fix_workflow(5)
+step collect-commits
+if no_commits; then finish; fi          # 載せるものが無ければここで終わる
+ask  classify-commits
+step append-changelog
+if ! dry_run; then step commit; fi
+finish
+# どの工程も、失敗したら recover-<工程 ID> で agent に相談する (retry / retry_with / skip / abort / fix_workflow)
 # flow:end
 ```
+
+言語ごとの書き方は、同梱ライブラリの冒頭のコメントにある (bash は `lib/wf.sh`、python は `lib/flow.py`、node は `lib/flow.mjs`)。
 
 ## 4. 聞き方 (ask-command)
 
@@ -135,15 +146,20 @@ pending       # {PARENT} で回答待ちの間だけある。中身は待って�
 
 ### step の宣言 (MUST)
 
-`step(ID, 処理, 説明, params, skippable)` にあたる関数を用意する。
+エントリーポイントから `step ID` / `ask ID` の形で呼べる関数を用意する。
+工程 ID から `steps/` の工程のファイルを決まった規則で探し、そこに書かれた次の項目を読んで実行する。
 
-| 項目 | 意味 |
-|---|---|
-| ID | 工程の ID (質問 ID と同じ文字種) |
-| 処理 | 工程の本体。失敗は例外・非 0 終了で表す |
-| 説明 | 何をしている工程か。agent への相談に使う |
-| params | agent が変えてよい値。名前・今の値・許す形 (正規表現) の組 |
-| skippable | 飛ばしても後の工程が成り立つときだけ true |
+| 項目 | 意味 | 書く場所 |
+|---|---|---|
+| ID | 工程の ID (質問 ID と同じ文字種) | エントリーポイントのフローの行 |
+| 種別 | script で進める (`step`) か、agent に聞く (`ask`) か | エントリーポイントのフローの行 |
+| 処理 | 工程の本体。失敗は例外・非 0 終了で表す | 工程のファイル |
+| 説明 | 何をしている工程か。agent への相談に使う | 工程のファイル |
+| params | agent が変えてよい値。名前・今の値・許す形 (正規表現) の組 | 工程のファイル |
+| skippable | 飛ばしても後の工程が成り立つときだけ true | 工程のファイル |
+
+- 工程の本体が見つからないときは、探した場所を stderr に出して 2 で終わる
+- 結果を出して終える `finish` を用意する。フローの途中の行から呼ばれても、後ろの工程に進まずその場で 0 で終わる
 
 - 工程を始めるたびに `$WF_STATE_DIR/steps/<run-id>/<3 桁の連番>-<ID>/` を作り、試行ごとの stderr や例外を `attempt-<n>.log` に、最後の結果 (`done` `skipped` `failed`) を `status` に書く
 - 想定内の失敗 (対象が 0 件など) は工程の中で処理する。相談に回すのは処理しきれなかった失敗である

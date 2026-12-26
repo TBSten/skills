@@ -76,26 +76,35 @@ Claude 系のプリセットは読み取り系のツール (Read・Grep・Glob) 
 <details>
 <summary>生成されるエントリーポイントの形</summary>
 
-冒頭のコメントにワークフロー全体のフロー図を書き、本体は工程を順に呼ぶ行だけにする。工程の中身や util は `scripts/steps/` に分ける。
+本体そのものがフロー図になる。`flow:begin`〜`flow:end` の間に工程を 1 行ずつ並べ、`step` は script で進める工程、`ask` は agent に聞く工程を表す。
+工程の説明・agent が変えてよい値・中身は `scripts/steps/` の工程のファイルに分ける。
 
-```python
-"""
-flow:begin
-  collect (script: 対象の Markdown を列挙)
-    └─▶ decide (ask: decide-example ─ 最初に整理するファイルを 1 つ選ぶ)
-          └─▶ apply (script: 選んだファイルを報告)
+```bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/wf.sh"
+wf_setup "$@"
 
-  どの工程も失敗したら recover-<工程> で agent に相談
-    ─▶ retry / retry_with (params を変える) / skip / abort (終了 1) / fix_workflow (終了 5)
-flow:end
-"""
-wf.setup(description="demo-flow")
+# flow:begin
+step collect
+if no_targets; then finish; fi   # 対象が無ければここで終わる
+ask  decide
+step apply
+finish
+# どの工程も、失敗したら recover-<工程 ID> で agent に相談する (retry / retry_with / skip / abort / fix_workflow)
+# flow:end
+```
 
-wf.step("collect", collect.run, desc="対象の Markdown を列挙する", params={"BASE": ("main", r"^[A-Za-z0-9/_.-]+$")})
-wf.step("decide", decide.run, desc="最初に整理するファイルを agent に選ばせる")
-result = wf.step("apply", apply.run, desc="選んだファイルを報告する")
+```bash
+# steps/collect.sh
+step_collect_meta() {
+  desc  "対象の Markdown を列挙する"
+  param LIMIT 20 '^[0-9]+$'
+}
 
-wf.done(result)
+step_collect() {
+  find . -maxdepth 1 -type f -name '*.md' | sort | head -n "$WF_PARAM_LIMIT" > "$WF_WORK_DIR/targets.txt"
+}
+
+no_targets() { [ ! -s "$WF_WORK_DIR/targets.txt" ]; }
 ```
 
 </details>
@@ -113,4 +122,4 @@ script が守るべき仕様は [`references/spec/workflow-cli.md`](./workflow-s
 - `{CLAUDE_DEFAULT}` で呼び出し元のセッションを fork するには、Claude Code v2.1.132 以降が要る
 - fork は聞くたびに会話全体を読み直すので重い。質問の多いワークフローでは no-context を基本にする
 - Stop hook は `.claude/settings.json` か `claude --settings` で登録する。クラウドの Claude Code のように project の設定を読まない環境では `--settings` を使う
-- 3 実装は Claude Code 2.1.334 (Linux) で `conformance.sh` の 24 項目を通る。Codex など Claude Code 以外の agent を独自コマンドで使う形は、まだ確かめていない
+- 3 実装は Claude Code 2.1.334 (Linux) で `conformance.sh` の 25 項目を通る。Codex など Claude Code 以外の agent を独自コマンドで使う形は、まだ確かめていない

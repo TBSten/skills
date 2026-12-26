@@ -42,6 +42,33 @@ for lang in "${langs[@]}"; do
   else
     grep -E '^(NG|     )' "$tmp/result" || true; tail -n 2 "$tmp/result"; failed+=("$lang")
   fi
+  echo "== $lang: flow"
+  flow_ng=""
+  # 対象が無いとき、途中の finish で終わり、後ろの工程が動かない
+  mkdir -p "$tmp/empty"
+  if out=$(cd "$tmp/empty" && WF_STATE_DIR="$tmp/empty/.wf" env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID \
+      $runner "$tmp/skill/scripts/demo-flow.$ext" "--ask-command={FIXTURE:$tmp/fx}" 2>/dev/null </dev/null) \
+     && [ "$(tail -n1 <<<"$out" | jq -r .status)" = done ] \
+     && [ "$(find "$tmp/empty/.wf/steps" -mindepth 2 -maxdepth 2 -type d | wc -l | tr -d ' ')" = 1 ]; then
+    echo "ok   途中の finish で終わり、後ろの工程が動かない"
+  else echo "NG   途中の finish で終わり、後ろの工程が動かない"; flow_ng=1; fi
+  # 聞く工程を step と書くと 2 で終わる
+  sed -e 's/^ask  decide$/step decide/' -e 's/ask("decide")/step("decide")/' "$tmp/skill/scripts/demo-flow.$ext" > "$tmp/skill/scripts/bad-kind.$ext"
+  rc=0
+  (cd "$tmp" && WF_STATE_DIR="$tmp/.wf-kind" env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID \
+    $runner "skill/scripts/bad-kind.$ext" "--ask-command={FIXTURE:$tmp/fx}" >/dev/null 2>"$tmp/kind.err" </dev/null) || rc=$?
+  if [ "$rc" = 2 ] && ! cmp -s "$tmp/skill/scripts/demo-flow.$ext" "$tmp/skill/scripts/bad-kind.$ext" && grep -q 'ask' "$tmp/kind.err"; then
+    echo "ok   step の工程が agent に聞くと 2 で終わる"
+  else echo "NG   step の工程が agent に聞くと 2 で終わる (exit $rc)"; flow_ng=1; fi
+  # 工程のファイルが無いと 2 で終わる
+  sed -e 's/^step apply$/step no-such-step/' -e 's/step("apply")/step("no-such-step")/' "$tmp/skill/scripts/demo-flow.$ext" > "$tmp/skill/scripts/bad-step.$ext"
+  rc=0
+  (cd "$tmp" && WF_STATE_DIR="$tmp/.wf-step" env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID \
+    $runner "skill/scripts/bad-step.$ext" "--ask-command={FIXTURE:$tmp/fx}" >/dev/null 2>"$tmp/step.err" </dev/null) || rc=$?
+  if [ "$rc" = 2 ] && grep -q 'no-such-step' "$tmp/step.err"; then
+    echo "ok   工程の本体が無いと 2 で終わる"
+  else echo "NG   工程の本体が無いと 2 で終わる (exit $rc)"; flow_ng=1; fi
+  [ -z "$flow_ng" ] || failed+=("$lang-flow")
   rm -rf "$tmp"
 done
 if [ "${#failed[@]}" -gt 0 ]; then echo "NG check-impls: ${failed[*]}"; exit 1; fi

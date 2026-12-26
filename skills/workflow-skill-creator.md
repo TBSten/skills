@@ -76,26 +76,35 @@ Questions, prompts, and answers are kept under `.wf/asks/`, and each step's resu
 <details>
 <summary>Shape of the generated entry point</summary>
 
-Its leading comment holds a flow diagram of the whole workflow, and its body only calls the steps in order. Step bodies and utilities live in `scripts/steps/`.
+The body itself is the flow diagram. Between `flow:begin` and `flow:end` it lists one step per line: `step` is a step the script runs, and `ask` is a step that asks the agent.
+Each step's description, the values the agent may change, and its body live in the step's file under `scripts/steps/`.
 
-```python
-"""
-flow:begin
-  collect (script: list the target Markdown files)
-    └─▶ decide (ask: decide-example ─ pick one file to tidy up first)
-          └─▶ apply (script: report the chosen file)
+```bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/wf.sh"
+wf_setup "$@"
 
-  If any step fails, consult the agent with recover-{step}
-    ─▶ retry / retry_with (change params) / skip / abort (exit 1) / fix_workflow (exit 5)
-flow:end
-"""
-wf.setup(description="demo-flow")
+# flow:begin
+step collect
+if no_targets; then finish; fi   # stop here when there is no target
+ask  decide
+step apply
+finish
+# If any step fails, consult the agent with recover-{step ID} (retry / retry_with / skip / abort / fix_workflow)
+# flow:end
+```
 
-wf.step("collect", collect.run, desc="List the target Markdown files", params={"BASE": ("main", r"^[A-Za-z0-9/_.-]+$")})
-wf.step("decide", decide.run, desc="Let the agent pick a file")
-result = wf.step("apply", apply.run, desc="Report the chosen file")
+```bash
+# steps/collect.sh
+step_collect_meta() {
+  desc  "List the target Markdown files"
+  param LIMIT 20 '^[0-9]+$'
+}
 
-wf.done(result)
+step_collect() {
+  find . -maxdepth 1 -type f -name '*.md' | sort | head -n "$WF_PARAM_LIMIT" > "$WF_WORK_DIR/targets.txt"
+}
+
+no_targets() { [ ! -s "$WF_WORK_DIR/targets.txt" ]; }
 ```
 
 </details>
@@ -113,4 +122,4 @@ The spec the script must follow is in [`references/spec/workflow-cli.md`](./work
 - Forking the caller's session with `{CLAUDE_DEFAULT}` needs Claude Code v2.1.132 or later
 - Forking rereads the whole conversation on every question, so it is slow. Prefer no-context in workflows that ask many questions
 - Register the Stop hook in `.claude/settings.json` or with `claude --settings`. Use `--settings` in environments that do not read project settings, such as Claude Code in the cloud
-- The three implementations pass all 24 checks in `conformance.sh` with Claude Code 2.1.334 (Linux). Using agents other than Claude Code (such as Codex) through a custom command has not been verified yet
+- The three implementations pass all 25 checks in `conformance.sh` with Claude Code 2.1.334 (Linux). Using agents other than Claude Code (such as Codex) through a custom command has not been verified yet

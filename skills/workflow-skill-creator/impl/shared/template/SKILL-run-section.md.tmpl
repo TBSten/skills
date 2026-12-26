@@ -3,7 +3,7 @@
 
 `{{ENTRY}}` と `scripts/steps/`・`scripts/lib/` を読解・書き換え・再実装せず、そのまま実行する。
 工程の進め方は script が決める。判断が要る工程や工程が失敗したときは script が agent に質問するので、自分で工程を進めない。
-全体の流れは `{{ENTRY}}` 冒頭のフロー図にある。
+全体の流れは `{{ENTRY}}` の `flow:begin`〜`flow:end` に 1 行 1 工程で書いてある。
 
 ```bash
 {{RUN}} --ask-command='{CLAUDE_DEFAULT}'
