@@ -1,0 +1,52 @@
+# open な PR が base とコンフリクトしたら、その PR の head に commit status `pr-conflict` (failure) を付ける。
+# コンフリクトした PR では pull_request の CI が走らず、main に別の PR が入っても PR 側には何も起きないので、
+# この印が「直す必要がある」という唯一の合図になる。AI は呼ばない。
+# 仕組み・直し方・手動実行: .github/pr-conflict/README.md
+name: pr-conflict
+
+on:
+  push:
+    branches: [main]
+  # コンフリクト中の PR でも走るよう pull_request_target を使う。base (main) の script だけを実行し、
+  # PR の中身は checkout も実行もしない (head を fetch して git merge-tree で merge を試すだけ)
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # どの実行も open な PR を全部調べ直すので、並べて 1 つずつ走らせれば最後の実行が最新の状態を書く
+  group: pr-conflict
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    # edited はタイトルや本文の編集でも来る。base を変えたときだけ調べ直す
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: コンフリクトを調べる
+        run: scripts/pr-conflict/detect.sh > "$RUNNER_TEMP/detect.json"
+      - name: 印を付ける / 外す
+        run: |
+          scripts/pr-conflict/set-status.sh --from "$RUNNER_TEMP/detect.json" > "$RUNNER_TEMP/result.json"
+          {
+            echo "### pr-conflict"
+            echo
+            echo "| PR | 結果 | 内容 |"
+            echo "|---|---|---|"
+            jq -r '.[] | "| #\(.number) | \(.action) | \(.description) |"' "$RUNNER_TEMP/result.json"
+            echo
+            jq -r '.[] | select(.conflict) | "- #\(.number) のコンフリクト: \(.files | map("`" + . + "`") | join(", "))"' "$RUNNER_TEMP/detect.json"
+          } >> "$GITHUB_STEP_SUMMARY"

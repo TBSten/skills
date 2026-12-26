@@ -1,0 +1,27 @@
+name: pr-conflict-check
+
+# pr-conflict の script (コンフリクトの判定と印の付け外し) を、手元に作った git リポジトリと偽の gh で確かめる。
+# 中身は scripts/pr-conflict/check/run.sh。仕組みは .github/pr-conflict/README.md。
+on:
+  pull_request:
+    paths:
+      - "scripts/pr-conflict/**"
+      - ".github/workflows/pr-conflict-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/pr-conflict/**"
+      - ".github/workflows/pr-conflict-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: pr-conflict の script のテスト
+        run: scripts/pr-conflict/check/run.sh
