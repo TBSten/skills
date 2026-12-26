@@ -19,12 +19,14 @@ python3 "$S" verify --project <root>
 | 項目 | 意味 | 選ばれたら |
 |---|---|---|
 | `updates` | 入れた skill に新しい版がある (library の版は見ない。Renovate / Dependabot に任せる) | `update <ID...>` |
-| `rulesChanged` | rule の本文が repo の最新と違う (手で直した可能性もある) | 差分の有無をユーザーに確かめてから `update <ID...>` |
+| `rulesChanged` | rule の本文が repo の最新と違う (手で直した可能性もある) | 差分の有無をユーザーに確かめてから `update <ID...>` (rule の `update` は repo の最新で上書きし、手で足した行は消える) |
 | `renamed` | skill が改名された。旧名のまま入っている | `update <ID...>` で新名を入れ、`oldPath` を消してよいかユーザーに確かめてから消す |
 | `missing` | 入れたはずの部品が無い | `install <ID...>` |
 | `newEntries` | 前回の後に増えた部品 (always / recommended。library も含む) | `install <ID...>`、要らなければ `decline <ID...>`。library の入れ方は setup の「4. 入れる部品を決めて入れる」と同じ |
 | `addPlatforms` | まだ無い開発用の platform | setup の「2. platform を決める」と同じく理由を示して聞く。断ったら `decline platform:<id>` |
 | `gaps` | skill がまだ無い要素 | 伝えるだけ |
+
+`update` / `install` は 1 件で 1 分ほどかかる。Bash の timeout を 10 分にして、終わるまで待つ。
 
 ## 3. 引き継ぐ
 

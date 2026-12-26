@@ -73,6 +73,8 @@ class DevAppTest(unittest.TestCase):
         catalog = json.loads((SKILL / "assets" / "catalog.json").read_text(encoding="utf-8"))
         want = sorted(e["id"] for e in catalog["entries"] if e["default"] in ("always", "recommended"))
         self.assertEqual(sorted(e["id"] for e in d["entries"] if e["preselect"]), want)
+        # 聞けないときに入れてしまわないよう、出力そのものが「聞けないなら変えずに質問で終える」と言う
+        self.assertIn("質問で終える", d["next"])
 
     def test_plan_for_android_only_project(self) -> None:
         d = run(self.script, "plan", "--platforms", "android,desktop,web", project=self.project("android-only"))

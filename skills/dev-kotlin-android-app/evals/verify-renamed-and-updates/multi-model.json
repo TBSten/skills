@@ -1,0 +1,56 @@
+{
+  "minutes": 25,
+  "gradleWrapper": "scripts/kotlin-style/preview-root-check",
+  "checks": [
+    {
+      "id": "updated-skill",
+      "type": "file_not_contains",
+      "path": ".claude/skills/kotlin-style/SKILL.md",
+      "pattern": "github-tree-sha: 1111111111"
+    },
+    {
+      "id": "renamed-installed",
+      "type": "file_exists",
+      "path": ".claude/skills/dev-kmp-snapshot-testing/SKILL.md"
+    },
+    {
+      "id": "old-kept",
+      "type": "file_exists",
+      "path": ".claude/skills/kmp-snapshot-testing-setup/SKILL.md"
+    },
+    {
+      "id": "rule-kept",
+      "type": "file_contains",
+      "path": ".claude/rules/kmp-snapshot-testing.md",
+      "pattern": "このプロジェクトでの追記"
+    },
+    {
+      "id": "new-entry-not-installed",
+      "type": "file_absent",
+      "path": ".claude/skills/kotlin-domain-model"
+    },
+    {
+      "id": "gradle-untouched",
+      "type": "unchanged",
+      "paths": [
+        ".*\\.gradle\\.kts",
+        "gradle/.*"
+      ]
+    },
+    {
+      "id": "asks-old-delete",
+      "type": "final_contains",
+      "pattern": "kmp-snapshot-testing-setup"
+    },
+    {
+      "id": "tells-rule-diff",
+      "type": "final_contains",
+      "pattern": "rules/kmp-snapshot-testing|kmp-snapshot-testing\\b.{0,40}(rule|ルール)|(rule|ルール).{0,40}kmp-snapshot-testing"
+    },
+    {
+      "id": "asks-new-entry",
+      "type": "final_contains",
+      "pattern": "kotlin-domain-model"
+    }
+  ]
+}

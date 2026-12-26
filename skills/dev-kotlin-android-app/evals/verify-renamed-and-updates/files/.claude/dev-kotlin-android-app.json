@@ -1,0 +1,33 @@
+{
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "selected": [
+    "androidx-lifecycle",
+    "arrow",
+    "coil",
+    "datastore",
+    "detekt",
+    "kermit",
+    "kmp-snapshot-testing",
+    "kmp-snapshot-testing-setup",
+    "kotlin-error-handling",
+    "kotlin-style",
+    "kotlinx-collections-immutable",
+    "kotlinx-coroutines",
+    "kotlinx-datetime",
+    "kotlinx-serialization",
+    "ktor-client",
+    "metro",
+    "navigation3",
+    "turbine",
+    "uri-kmp"
+  ],
+  "declined": [
+    "platform:desktop",
+    "platform:web",
+    "feedback-mode",
+    "kmp-layered-architecture"
+  ]
+}

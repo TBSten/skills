@@ -395,6 +395,15 @@ def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
     return max(versions, key=lambda v: tuple(int(x) for x in v.split(".")))
 
 
+def latest_or_placeholder(coordinate: str, repo: str) -> str:
+    """todo の文に入れる最新の安定版。調べられなければ <最新> のまま返す (todo は止めずに出す)。"""
+    group, name = coordinate.split(":")
+    path = f"{group.replace('.', '/')}/{name}"
+    xml = next((x for x in (fetch_text(u.format(path=path)) for u in MAVEN_METADATA[repo]) if x is not None), "")
+    versions = [v for v in re.findall(r"<version>([^<]+)</version>", xml) if re.fullmatch(r"\d+(\.\d+)*", v)]
+    return max(versions, key=lambda v: tuple(int(x) for x in v.split("."))) if versions else "<最新>"
+
+
 def insert_toml_line(text: str, section: str, line: str) -> str:
     """[section] の最後の中身の行の後に line を足す。section が無ければ末尾に作る。"""
     lines = text.splitlines()
@@ -658,7 +667,7 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
         if min_sdk is None or min_sdk < below:
             todo.append(
                 f"Android の minSdk が {min_sdk if min_sdk is not None else '(見つからない)'} で {below} 未満なので、core library desugaring を有効にする "
-                "(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:<最新>\")。"
+                f"(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:{latest_or_placeholder('com.android.tools:desugar_jdk_libs', 'google')}\")。"
                 "https://developer.android.com/studio/write/java8-support#library-desugaring)"
             )
     todo += entry.get("notes", [])
@@ -768,8 +777,15 @@ def cmd_inspect(args: argparse.Namespace) -> None:
     )
 
 
+PLAN_NEXT = (
+    "platform (addPlatforms は why を理由に添えて足すことを勧める) と、入れる部品 (preselect が true のものを選んだ状態の一覧、on-demand は別に) を"
+    "ユーザーに見せて決めてもらう。依頼に答えが書いてあるものは聞き直さない。"
+    "答えが要るのに聞けないとき (ユーザーが不在など) は、platforms / decline / install を実行せず、ファイルを変えないまま質問で終える"
+)
+
+
 def cmd_plan(args: argparse.Namespace) -> None:
-    emit(build_plan(load_catalog(), args.project, split(args.platforms)))
+    emit({**build_plan(load_catalog(), args.project, split(args.platforms)), "next": PLAN_NEXT})
 
 
 def split(s: str | None) -> list[str]:
@@ -876,6 +892,12 @@ def cmd_update(args: argparse.Namespace) -> None:
                 continue
             if st.get("renamed") or not st.get("tracked"):
                 install_skill(gh, catalog, project, e["id"], force=True)
+                if st.get("renamed"):  # 記録の旧名を新しい ID に置き換える (旧名のディレクトリはユーザーに確かめてから消す)
+                    state = load_state(project)
+                    state["selected"] = list(dict.fromkeys(e["id"] if x == st["name"] else x for x in state["selected"]))
+                    if e["id"] not in state["selected"]:
+                        state["selected"].append(e["id"])
+                    save_state(project, state)
                 results.append({"id": e["id"], "result": "reinstalled", **({"oldPath": st["path"]} if st.get("renamed") else {})})
                 continue
             r = run([gh, "skill", "update", "--all", st["name"]], project)
