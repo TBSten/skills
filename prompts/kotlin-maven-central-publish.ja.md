@@ -2,7 +2,8 @@
 
 [English](./kotlin-maven-central-publish.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-[kotlin-maven-central-publish スキル](../skills/kotlin-maven-central-publish.ja.md)の一回限りプロンプト版。Kotlin/KMP プロジェクトに Maven Central の公開設定を、スキルのインストールなしでセットアップする。設定するのは Vanniktech Maven Publish による convention plugin (buildSrc / build-logic)、GPG 署名、Sonatype Central Portal 向けの GitHub Actions CI/CD ワークフロー。
+Kotlin/KMP プロジェクトに Maven Central (Sonatype Central Portal) への公開設定を入れる、一回限りのプロンプト。
+Vanniktech Maven Publish を使う convention plugin (buildSrc / build-logic)、GPG 署名、GitHub Actions のワークフローをまとめて設定する。
 
 ## 実行方法
 
@@ -12,25 +13,20 @@
 https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/kotlin-maven-central-publish/PROMPT.md を取得して、その指示に従って実行して
 ```
 
-## やること
+インストール不要で使える。繰り返し使うなら、スキル版 [kotlin-maven-central-publish](../skills/kotlin-maven-central-publish.ja.md) を `gh skill install tbsten/skills kotlin-maven-central-publish` で入れる。
 
-- プロジェクト情報の収集 (Group ID、バージョン、ライセンス、GitHub URL、開発者情報、公開対象モジュール)
-- [`scripts/setup-publish.sh`](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/scripts/setup-publish.sh) を `curl` で取得して実行する。次を一括で行う
-  - `gradle/libs.versions.toml` に Vanniktech Maven Publish プラグインを冪等に足す
-  - convention plugin (buildSrc / build-logic) の `publish-convention.gradle.kts` を生成する。GitHub URL・ライセンス・開発者情報は `git remote` と `LICENSE` ファイルから推定して埋める
-  - `.github/workflows/publish.yml` / `publish-check.yml` を生成する
-- 公開対象の各モジュールに convention plugin を適用 (エージェントの判断)
-- `./gradlew publishToMavenLocal` でローカル動作確認
-- [`scripts/setup-secrets.sh`](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/scripts/setup-secrets.sh) を取得して実行 — GPG 鍵の生成、キーサーバー送信、秘密鍵 export、`gh secret set` による 5 つの GitHub Secrets 登録までを対話で自動化。残る手作業は Sonatype Central Portal の User Token 発行だけ
+## 実行すると起きること
 
-## 参照ファイル
+1. Group ID・バージョン・公開対象モジュールなど、プロジェクトの情報を確かめる
+2. [`scripts/setup-publish.sh`](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/scripts/setup-publish.sh) を取得して実行し、version catalog への追記、convention plugin、`.github/workflows/publish.yml` / `publish-check.yml` を生成する
+3. 公開対象の各モジュールに convention plugin を適用し、`./gradlew publishToMavenLocal` で確かめる
+4. [`scripts/setup-secrets.sh`](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/scripts/setup-secrets.sh) を取得して実行し、GPG 鍵の生成から 5 つの GitHub Secrets の登録までを対話式で進める
 
-ローカルへのスキルインストールの代わりに、以下の script を GitHub から取得して実行する (script は読解・書き換え・再実装せずそのまま実行する)。setup script は必要な `example/` テンプレートを GitHub raw から自動取得する:
+手作業で残るのは、Sonatype Central Portal での User Token の発行だけである。
 
-- [scripts/setup-publish.sh](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/scripts/setup-publish.sh) — catalog 追記・convention plugin (buildSrc / build-logic)・publish ワークフローの一括セットアップ
-- [scripts/setup-secrets.sh](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/scripts/setup-secrets.sh) — GPG 鍵 + GitHub Secrets の対話セットアップ (`--dry-run` 対応)
-- [references/github-secrets.md](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/references/github-secrets.md) / [references/gpg-setup.md](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/references/gpg-setup.md) — script が使えない環境向けのフォールバック手動手順
+## 前提条件
 
-## 関連
-
-- スキル版: [skills/kotlin-maven-central-publish](../skills/kotlin-maven-central-publish.ja.md) — `gh skill install tbsten/skills kotlin-maven-central-publish` でインストール
+- Kotlin プロジェクト (KMP または JVM) で、Gradle + version catalog を使っている
+- GitHub でホスティングされている (GitHub Actions を使う)
+- bash / git / curl が使える
+- script が使えない環境では、[references/gpg-setup.md](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/references/gpg-setup.md) / [references/github-secrets.md](https://github.com/TBSten/skills/blob/main/skills/kotlin-maven-central-publish/references/github-secrets.md) の手順で手作業で進める

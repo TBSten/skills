@@ -2,7 +2,8 @@
 
 [English](./contribute-skill.md)
 
-プロジェクトの知見を [TBSten/skills](https://github.com/TBSten/skills) リポジトリに登録するための Claude Code スキル。
+プロジェクトで得た知見・パターン・ワークフローを、再利用できる Claude Code スキルにまとめる Claude Code スキル。
+[TBSten/skills](https://github.com/TBSten/skills) リポジトリに PR を出すところまでを自動で行う。
 
 ## インストール
 
@@ -10,13 +11,9 @@
 gh skill install tbsten/skills contribute-skill
 ```
 
-## 概要
-
-プロジェクトで得た知見・パターン・ワークフローを再利用可能な Claude Code スキルとしてパッケージングし、TBSten/skills リポジトリへの PR 作成までを自動化する。
-
 ## 使い方
 
-スキルをインストール後、現在のプロジェクトから知見の登録を依頼する:
+知見を持っているプロジェクトで、Claude Code に次のように頼む。
 
 ```
 知見をスキルリポジトリに登録して: Kotlin Coroutines のエラーハンドリングパターン
@@ -26,16 +23,14 @@ gh skill install tbsten/skills contribute-skill
 このプロジェクトのテスト戦略をスキル化したい
 ```
 
-## 実行内容
+## 何が起きるか
 
-1. 現プロジェクトから知見を **収集** (CLAUDE.md, ルール, スキル, コードベース)
-2. 知見を構造化されたスキル形式に **整理**
-3. TBSten/skills を一時ディレクトリに **clone**
-4. リポジトリの規約に従いスキルファイルを **作成** し、ドキュメントの機械検査 ([`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh)) を通す
-5. TBSten/skills に対して **PR を作成**
+1. 今のプロジェクトの CLAUDE.md・ルール・スキル・コードベースから知見を集める
+2. 知見をスキルの形にまとめる
+3. TBSten/skills の決まりとドキュメントの機械検査に沿ってファイルを作り、PR を出す
 
 ## 前提条件
 
 - `git` がインストール済み
-- `gh` CLI がインストール・認証済み (`gh auth login`)
-- TBSten/skills リポジトリ (または fork) への書き込み権限
+- `gh` CLI がインストール済みで、`gh auth login` で認証してある
+- TBSten/skills リポジトリ (または fork) への書き込み権限がある
