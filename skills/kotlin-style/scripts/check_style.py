@@ -1109,6 +1109,7 @@ def warnings_as_errors_findings(paths: list[str]) -> list[Finding]:
 def setup_notices(paths: list[str]) -> list[str]:
     """`SETUP ...` lines for the projects of `paths` whose setup report is due (see setup_report.py notice)."""
     # Imported here: setup_report imports this module
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under python3 -I
     import setup_report
 
     lines = []

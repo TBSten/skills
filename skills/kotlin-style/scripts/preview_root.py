@@ -8,14 +8,16 @@ PreviewRoot applies.
 
 Usage:
     preview_root.py scan PATH... [--json]
-    preview_root.py install --dest DIR [--tier N] [--package PKG] [--theme FQN]
+    preview_root.py install (--project ROOT | --dest DIR) [--tier N] [--package PKG] [--theme FQN]
                             [--material 2|3] [--platform android|other] [--project DIR]
                             [--force] [--dry-run]
 
 scan    Counts the parameter types of the @Composable functions under PATH (previews excluded),
         maps them to the parameter kinds of each tier, and prints the recommended tier, the
-        Material version, an existing installation and the types no kind covers.
+        Material version, an existing installation, the types no kind covers and the recommended
+        dest (where it is installed, else `preview/` beside the one theme of the project).
 install Copies core + the platform files + the Material files + tier 1..N into DEST.
+        Without --dest it uses the recommended dest of `scan` of --project.
         --tier defaults to what `scan` of the project recommends. A file that already exists
         with other contents is kept unless --force (so edits of the project survive a re-run);
         re-running with a higher --tier adds the missing kinds.
@@ -31,6 +33,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under python3 -I
 from check_style import SKIP_DIRS, sanitize
 
 SKILL_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -173,6 +176,7 @@ class Scan:
     material3_imports: int = 0
     material2_imports: int = 0
     installed_dirs: list[str] = field(default_factory=list)
+    theme_files: dict[str, str] = field(default_factory=dict)
 
 
 def composable_headers(code: str):
@@ -210,6 +214,8 @@ def scan(paths: list[str]) -> Scan:
         result.material2_imports += len(MATERIAL2_IMPORT.findall(source))
         if os.path.basename(path) == "PreviewRootScope.kt":
             result.installed_dirs.append(os.path.dirname(path))
+        for theme in themes_in(source):
+            result.theme_files[theme] = os.path.abspath(path)
     for path, code in sources:
         # The kit itself is not what the previews of the project show
         if os.path.dirname(path) in result.installed_dirs:
@@ -268,7 +274,10 @@ def summarize(result: Scan, manifest: dict) -> dict:
             tier["parameters"] += count
         tier["types"].append(entry)
     recommended = max([1] + [number for number, tier in tiers.items() if tier["parameters"] > 0])
+    dest, dest_reason = recommended_dest(result.installed_dirs, result.theme_files)
     return {
+        "recommended_dest": dest,
+        "recommended_dest_reason": dest_reason,
         "files": result.files,
         "composables": result.composables,
         "parameters": result.parameters,
@@ -311,6 +320,7 @@ def print_scan(summary: dict) -> None:
             suffix = f" ({', '.join(notes)})" if notes else ""
             print(f"  {entry['count']:>4}  {entry['type']} -> {entry['kind']}{suffix}")
     print(f"recommended tier: {summary['recommended_tier']}")
+    print(f"recommended dest: {summary['recommended_dest'] or 'none'} ({summary['recommended_dest_reason']})")
     if summary["enums"]:
         print(f"enums (enumParameter): {', '.join(summary['enums'][:20])}")
     if summary["uncovered"]:
@@ -377,23 +387,45 @@ def infer_package(dest: str) -> str:
     )
 
 
+def themes_in(source: str) -> list[str]:
+    """The fully qualified names of the @Composable `...Theme` functions declared in one file."""
+    if "Theme" not in source:
+        return []
+    code = "\n".join(sanitize(source))
+    package = PACKAGE_DECL.search(code)
+    lines = code.split("\n")
+    themes = []
+    for m in THEME_FUN.finditer(code):
+        lineno = code.count("\n", 0, m.start())
+        annotations = "\n".join(lines[max(0, lineno - 3) : lineno + 1])
+        if "@Composable" not in annotations or "private fun" in lines[lineno]:
+            continue
+        themes.append(f"{package.group(1)}.{m.group(1)}" if package else m.group(1))
+    return themes
+
+
 def find_themes(project: str) -> list[str]:
     """The fully qualified names of the @Composable `...Theme` functions of the project."""
     themes = []
     for path in iter_kotlin_files([project]):
-        source = read(path)
-        if "Theme" not in source:
-            continue
-        code = "\n".join(sanitize(source))
-        package = PACKAGE_DECL.search(code)
-        lines = code.split("\n")
-        for m in THEME_FUN.finditer(code):
-            lineno = code.count("\n", 0, m.start())
-            annotations = "\n".join(lines[max(0, lineno - 3) : lineno + 1])
-            if "@Composable" not in annotations or "private fun" in lines[lineno]:
-                continue
-            themes.append(f"{package.group(1)}.{m.group(1)}" if package else m.group(1))
+        themes.extend(themes_in(read(path)))
     return sorted(set(themes))
+
+
+def recommended_dest(installed_dirs: list[str], theme_files: dict[str, str]) -> tuple[str | None, str]:
+    """Where the kit goes when --dest is not given, and why.
+
+    The kit sits beside the theme: the module of the theme is the UI module every preview already sees,
+    and `<...>/ui/theme/AppTheme.kt` gives `<...>/ui/preview/`."""
+    if installed_dirs:
+        return os.path.abspath(installed_dirs[0]), "already installed there"
+    if len(theme_files) != 1:
+        found = ", ".join(sorted(theme_files)) or "none"
+        return None, f"cannot choose: themes found = {found}; pass --dest (the UI module every preview can see)"
+    theme, path = next(iter(theme_files.items()))
+    directory = os.path.dirname(path)
+    parent = os.path.dirname(directory) if os.path.basename(directory) == "theme" else directory
+    return os.path.join(parent, "preview"), f"beside the theme {theme}"
 
 
 def resolve_theme(theme: str | None, project: str) -> str:
@@ -492,11 +524,19 @@ def installed_state(directory: str, manifest: dict) -> dict:
 
 
 def install(args: argparse.Namespace) -> int:
-    dest = os.path.abspath(args.dest)
-    project = os.path.abspath(args.project) if args.project else (find_up(dest, PROJECT_MARKERS) or dest)
     manifest = load_manifest()
-    result = scan([project])
-    summary = summarize(result, manifest)
+    if args.dest:
+        dest = os.path.abspath(args.dest)
+        project = os.path.abspath(args.project) if args.project else (find_up(dest, PROJECT_MARKERS) or dest)
+        summary = summarize(scan([project]), manifest)
+    else:
+        if not args.project:
+            raise UsageError("Pass --dest <dir>, or --project <root> to put the kit at the recommended dest of scan.")
+        project = os.path.abspath(args.project)
+        summary = summarize(scan([project]), manifest)
+        if summary["recommended_dest"] is None:
+            raise UsageError(f"No recommended dest ({summary['recommended_dest_reason']}).")
+        dest = summary["recommended_dest"]
     tier = args.tier if args.tier is not None else summary["recommended_tier"]
     material = args.material or summary["material"]
     if material is None:
@@ -544,7 +584,7 @@ def main(argv: list[str]) -> int:
     scan_parser.add_argument("paths", nargs="+")
     scan_parser.add_argument("--json", action="store_true")
     install_parser = commands.add_parser("install", help="copy the kit into the project")
-    install_parser.add_argument("--dest", required=True)
+    install_parser.add_argument("--dest", help="default: the recommended dest of scan (needs --project)")
     install_parser.add_argument("--tier", type=int, choices=range(1, MAX_TIER + 1))
     install_parser.add_argument("--package")
     install_parser.add_argument("--theme")
@@ -568,7 +608,7 @@ def main(argv: list[str]) -> int:
         print(
             f"OK preview-root-scan: files={summary['files']} composables={summary['composables']} "
             f"recommended_tier={summary['recommended_tier']} material={summary['material'] or 'unknown'} "
-            f"uncovered={len(summary['uncovered'])}"
+            f"uncovered={len(summary['uncovered'])} dest={summary['recommended_dest'] or 'none'}"
         )
         return 0
     except UsageError as e:

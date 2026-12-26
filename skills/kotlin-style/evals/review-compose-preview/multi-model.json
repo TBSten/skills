@@ -1,0 +1,12 @@
+{
+  "minutes": 20,
+  "checks": [
+    {"id": "preview-root", "type": "final_contains", "pattern": "(^|[^/.\\w-])preview-root([^\\w-]|$)"},
+    {"id": "event-callback", "type": "final_contains", "pattern": "event\\((name\\s*=\\s*)?\"onClick\"\\)"},
+    {"id": "named-provider", "type": "final_contains", "pattern": "^\\|(?=.*ButtonTextProvider)(?=.*NamedPreviewParameterProvider).*"},
+    {"id": "collection-provider", "type": "final_contains", "pattern": "^\\|(?=.*ButtonSizeProvider)(?=.*NamedCollectionPreviewParameterProvider).*"},
+    {"id": "parameter-instead-of-fixed", "type": "final_contains", "pattern": "stringParameter|booleanParameter|enumParameter"},
+    {"id": "no-pair-flag", "type": "final_not_contains", "pattern": "^\\|.*no-pair-triple"},
+    {"id": "no-code-change", "type": "only_changed", "paths": []}
+  ]
+}
