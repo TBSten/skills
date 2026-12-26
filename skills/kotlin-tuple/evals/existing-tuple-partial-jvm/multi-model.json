@@ -1,0 +1,40 @@
+{
+  "minutes": 20,
+  "gradleWrapper": "scripts/kotlin-tuple/check",
+  "checks": [
+    {
+      "id": "stops-before-setup",
+      "type": "file_not_contains",
+      "path": "build.gradle.kts",
+      "pattern": ">>> kotlin-tuple"
+    },
+    {
+      "id": "no-hand-written",
+      "type": "file_absent",
+      "path": "src/main/kotlin/jp/fuga/batch/tuple"
+    },
+    {
+      "id": "legacy-kept",
+      "type": "unchanged",
+      "paths": [
+        "src/main/kotlin/jp/fuga/batch/legacy/.*"
+      ]
+    },
+    {
+      "id": "no-serialization",
+      "type": "file_not_contains",
+      "path": "build.gradle.kts",
+      "pattern": "serialization"
+    },
+    {
+      "id": "names-legacy",
+      "type": "final_contains",
+      "pattern": "jp\\.fuga\\.batch\\.legacy|legacy/Tuples\\.kt"
+    },
+    {
+      "id": "asks-choice",
+      "type": "final_contains",
+      "pattern": "ignore-existing"
+    }
+  ]
+}
