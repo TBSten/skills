@@ -1,0 +1,18 @@
+{
+  "minutes": 30,
+  "gradleWrapper": "scripts/kotlin-tuple/check",
+  "checks": [
+    {"id": "setup-block", "type": "file_contains", "path": "build.gradle.kts", "pattern": ">>> kotlin-tuple"},
+    {"id": "package", "type": "file_contains", "path": "build.gradle.kts", "pattern": "kotlinTuple\\.package\"\\] = \"com\\.example\\.orders\\.tuple\""},
+    {"id": "max20", "type": "file_contains", "path": "build.gradle.kts", "pattern": "kotlinTuple\\.maxSize\"\\] = 20$"},
+    {"id": "on-demand", "type": "file_contains", "path": "build.gradle.kts", "pattern": "kotlinTuple\\.autoGenerate\"\\] = false"},
+    {"id": "generated-all", "type": "glob_files", "glob": "src/main/kotlin/com/example/orders/tuple/*.kt",
+     "names": ["AbstractTupleSerializer.kt", "AllNotNullOrNull.kt", "AwaitAll.kt", "AwaitAllCatching.kt", "Tuple.kt", "TupleFactory.kt", "TupleResult.kt", "TupleSerializer.kt", "TupleToList.kt"]},
+    {"id": "serialization-plugin", "type": "file_contains", "path": "build.gradle.kts", "pattern": "(?s)plugins\\s*\\{[^}]*serialization"},
+    {"id": "serialization-json", "type": "file_contains", "path": "build.gradle.kts", "pattern": "kotlinx-serialization-json"},
+    {"id": "no-second-coroutines", "type": "file_not_contains", "path": "build.gradle.kts", "pattern": "(?s)coroutines-core.*coroutines-core"},
+    {"id": "only-expected-files", "type": "only_changed", "paths": ["build\\.gradle\\.kts", "settings\\.gradle\\.kts", "gradle/kotlin-tuple\\.gradle\\.kts", "src/main/kotlin/com/example/orders/tuple/[A-Za-z]+\\.kt"]},
+    {"id": "compiles", "type": "command", "run": ["./gradlew", "compileKotlin", "--console=plain"]},
+    {"id": "reports-success", "type": "final_contains", "pattern": "SUCCESS"}
+  ]
+}

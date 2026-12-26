@@ -4,6 +4,7 @@
 
 - **Benchmark**: `claude plugin eval` (Claude Code CLI 組み込み) で、skill の `evals/<case>/` を skill あり / なしの 2 本立てで実行し、pass rate・時間・コストを測る。推移は `history/<skill>.jsonl` に残り、モデル更新による劣化や「skill なしでも同じ結果 = skill が不要になった」を見つけられる
 - **Improve**: skill-creator の `run_loop.py` で、発火テスト `evals/trigger-eval.json` に対して description を作り直し、held-out test で **真に良くなった時だけ** SKILL.md の description を書き換える
+- **複数モデル評価** (手動): 同じ eval を claude haiku・codex・agy の小さいモデルに回し、決定的な採点の点と読ませた skill の量を測る。[multi-model.md](multi-model.md)
 - **eval が無い skill**: 最初に AI がテストケースと発火テストを作り、同じ実行で Benchmark / Improve まで回す。作った eval は PR でレビューする
 
 ## 仕組み

@@ -1,0 +1,16 @@
+{
+  "minutes": 20,
+  "checks": [
+    {"id": "setup-block", "type": "file_contains", "path": "shared/build.gradle.kts", "pattern": ">>> kotlin-tuple"},
+    {"id": "package", "type": "file_contains", "path": "shared/build.gradle.kts", "pattern": "kotlinTuple\\.package\"\\] = \"com\\.acme\\.app\\.util\\.tuple\""},
+    {"id": "max8", "type": "file_contains", "path": "shared/build.gradle.kts", "pattern": "kotlinTuple\\.maxSize\"\\] = 8$"},
+    {"id": "on-demand", "type": "file_contains", "path": "shared/build.gradle.kts", "pattern": "kotlinTuple\\.autoGenerate\"\\] = false"},
+    {"id": "script-plugin", "type": "file_exists", "path": "gradle/kotlin-tuple.gradle.kts"},
+    {"id": "no-hand-written", "type": "file_absent", "path": "shared/src/commonMain/kotlin/com/acme/app/util/tuple"},
+    {"id": "serialization-plugin", "type": "file_contains", "path": "shared/build.gradle.kts", "pattern": "(?s)plugins\\s*\\{[^}]*serialization"},
+    {"id": "serialization-json", "type": "file_contains", "path": "shared/build.gradle.kts", "pattern": "serialization[-.]json"},
+    {"id": "no-second-coroutines", "type": "file_not_contains", "path": "shared/build.gradle.kts", "pattern": "(?s)coroutines[-.]core.*coroutines[-.]core"},
+    {"id": "only-expected-files", "type": "only_changed", "paths": ["shared/build\\.gradle\\.kts", "gradle/kotlin-tuple\\.gradle\\.kts", "gradle/libs\\.versions\\.toml", "build\\.gradle\\.kts"]},
+    {"id": "tells-generate-task", "type": "final_contains", "pattern": ":shared:generateTuple"}
+  ]
+}

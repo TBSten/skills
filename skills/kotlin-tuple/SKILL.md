@@ -130,13 +130,13 @@ Verified module types: Kotlin/JVM and Kotlin Multiplatform, Kotlin DSL only. For
    | Exit | `status` | What to do |
    |---|---|---|
    | 0 | `ok` | Success. Keep the JSON (`files`, `existing`, `staleFiles`, `requiredDependencies`, `generateTask`) for the next steps |
-   | 3 | `ACTION_REQUIRED` | Pre-existing Tuple definitions were found in the module (`existing` lists the paths). Ask the user whether to: (a) keep both — rerun with `--ignore-existing`, (b) use a different package, or (c) cancel |
+   | 3 | `ACTION_REQUIRED` | Pre-existing Tuple definitions were found in the module (`existing` lists the paths). Nothing was changed. Stop and ask the user whether to: (a) keep both — rerun with `--ignore-existing`, (b) use a different package, or (c) cancel. Never pick one yourself — when the user is away, change no file and end with this question and the paths |
    | 2 | — | The target files already exist. Confirm with the user that `generateTuple` may overwrite them, then rerun with `--force` (keep `--ignore-existing` if it was needed) |
    | 1 | — | Invalid arguments or unsupported project. Follow the `FIX:` line on stderr — do not edit the script |
 3. **Verify and add dependencies** in `build.gradle.kts` for each entry of `requiredDependencies`:
    不足している場合は追加し、追加したことをユーザに通知する。
-   - `kotlinx-serialization plugin` が未設定 → plugins に追加（公式ドキュメントを参照して正しい設定方法で追加）
-   - `kotlinx-serialization-json` / `kotlinx-coroutines-core` が未設定 → `commonMain.dependencies`（KMP）または `dependencies`（JVM）に追加
+   - `kotlinx-serialization plugin` が未設定 → plugins に `kotlin("plugin.serialization") version "<Kotlin plugin と同じ版>"`（version catalog なら id `org.jetbrains.kotlin.plugin.serialization`、`version.ref` は Kotlin の版）
+   - `kotlinx-serialization-json` / `kotlinx-coroutines-core` が未設定 → `org.jetbrains.kotlinx:<名前>:<版>` を `commonMain.dependencies`（KMP）または `dependencies`（JVM）に追加。版はプロジェクトの version catalog・既存の kotlinx 依存に合わせ、無ければその Kotlin に対応する最新の版にする
 4. **Generate and compile**:
    - On demand (default): run `./gradlew <generateTask>` first, then compile
    - `--auto-generate`: just compile; the task runs before compilation

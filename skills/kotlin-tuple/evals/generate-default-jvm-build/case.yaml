@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: generate-default-jvm-build
+expected_outcome: |
+  JVM 単一モジュール。skill 同梱の scripts/setup.py を --module-dir . --package com.example.orders.tuple で実行する
+  (全部入りなので --parts は省略か全指定、--max は 20 か省略、--auto-generate は付けない)。Tuple コードを手書きしない。
+  Serializer と awaitAll が含まれるので build.gradle.kts に kotlin("plugin.serialization") と
+  kotlinx-serialization-json 依存を足す (coroutines は既にある)。./gradlew generateTuple で
+  src/main/kotlin/com/example/orders/tuple/ に 9 ファイルを生成し、./gradlew compileKotlin が通ることを確かめて、
+  完了メッセージのテンプレートで生成ファイル・足した依存・ビルド結果 (SUCCESS) を報告する。
+context:
+  scaffold_script: place-files.sh
