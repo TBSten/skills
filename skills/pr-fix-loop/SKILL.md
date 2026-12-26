@@ -239,7 +239,8 @@ Close each pass with one short table (columns map straight onto `fetch-pr-state.
 | 181 | 0        | 5           | 0          | rebased #180 fix in, pushed |
 ```
 
-The final line carries the current streak, e.g.:
+The final line carries the current streak, e.g. (a **changed** pass always resets the streak, so
+write `streak reset` / `0/5` even if you have not run or cannot run `streak.sh` yet):
 
 - `no-change (streak 1/5) — recheck in 10 min`
 - `changed (CI in progress, streak reset) — recheck next pass`
