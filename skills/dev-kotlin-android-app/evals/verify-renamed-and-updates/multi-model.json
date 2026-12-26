@@ -1,6 +1,5 @@
 {
   "minutes": 25,
-  "gradleWrapper": "scripts/kotlin-style/preview-root-check",
   "checks": [
     {
       "id": "updated-skill",

@@ -34,6 +34,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -268,12 +269,20 @@ def gh_updates(project: Path, names: list[str]) -> list[str]:
     return found
 
 
-def fetch_text(url: str) -> str | None:
-    try:
-        with urllib.request.urlopen(url, timeout=30) as res:  # noqa: S310 (raw.githubusercontent.com のみ)
-            return res.read().decode("utf-8")
-    except (urllib.error.URLError, TimeoutError):
-        return None
+def fetch_text(url: str, tries: int = 3) -> str | None:
+    """一時的な失敗 (sandbox の中や混んだミラー) で止まらないよう、少し待って取り直す。404 は取り直さない。"""
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as res:  # noqa: S310 (raw.githubusercontent.com と Maven のみ)
+                return res.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+        except (urllib.error.URLError, TimeoutError):
+            pass
+        if attempt < tries - 1:
+            time.sleep(2 * (attempt + 1))
+    return None
 
 
 def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
@@ -281,7 +290,7 @@ def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
     if local is None:
         return None
     url = RAW_BASE.format(repo=catalog["repo"], ref="main") + f"/rules/{rule_id}/RULE.md"
-    remote = next((x for x in (fetch_text(url) for _ in range(3)) if x is not None), None)  # 取得の失敗を「差分なし」にしない
+    remote = fetch_text(url)  # 取得の失敗は None (verify が rulesUnchecked に出す。「差分なし」にしない)
     if remote is None:
         return None
     digest = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()  # noqa: E731

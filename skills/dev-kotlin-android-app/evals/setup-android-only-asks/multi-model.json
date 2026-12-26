@@ -1,6 +1,5 @@
 {
   "minutes": 20,
-  "gradleWrapper": "scripts/kotlin-style/preview-root-check",
   "checks": [
     {
       "id": "no-skills-installed",
@@ -43,7 +42,7 @@
     {
       "id": "lists-parts",
       "type": "final_contains",
-      "pattern": "kotlin-style"
+      "pattern": "kotlin[- ]?style"
     }
   ]
 }

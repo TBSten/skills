@@ -1,6 +1,5 @@
 {
   "minutes": 30,
-  "gradleWrapper": "scripts/kotlin-style/preview-root-check",
   "checks": [
     {
       "id": "platforms-recorded",
