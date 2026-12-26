@@ -2,7 +2,10 @@
 // 生成した skill の scripts/lib/ にコピーして import する。Node.js 18 以上、依存パッケージなし。
 // このファイルは手で編集しない。更新は workflow-skill-creator の scaffold.sh --update-lib で行う。
 //
-// エントリーポイントから使う関数:
+// エントリーポイントは lib/flow.mjs の setup / step / ask / finish で書く (使い方は flow.mjs の冒頭)。
+// このファイルはその下の層で、工程 (steps/) からは ask / run / workDir を使う。
+//
+// 下の層の関数 (flow.mjs が使う。直接呼んでもよい):
 //   const args = setup({ description, options: { "dry-run": { type: "boolean" } } })
 //       標準の引数を処理し、聞き方を決めて疎通確認する。固有の引数は options (node:util の parseArgs の形) で足す
 //   await step("collect", fn, { desc, params: { LIMIT: ["20", "^[0-9]+$"] }, skippable: false })
@@ -26,7 +29,7 @@ const PRESETS = "{CLAUDE_DEFAULT} {CLAUDE_FORK} {CLAUDE_NO_CONTEXT} {HUMAN} {PAR
 
 export class AskFailed extends Error {}
 
-const S = { mode: "", spec: "", command: "", commandNoContext: "", fixtureDir: "", claudePreset: false, runId: "", stateDir: ".wf", stepSeq: 0 };
+const S = { mode: "", spec: "", command: "", commandNoContext: "", fixtureDir: "", claudePreset: false, runId: "", stateDir: ".wf", stepSeq: 0, kind: "" };
 
 const envInt = (name, def) => {
   const v = Number.parseInt(process.env[name] ?? "", 10);
@@ -307,6 +310,10 @@ export function ask(id, schemaFile, question, { noContext = false } = {}) {
     err(`ask: ID は英数字と _ . - だけにする: '${id}'`);
     process.exit(2);
   }
+  if (S.kind === "script") {
+    err(`step の工程が ask (${id}) を呼んだ。エントリーポイントで、その工程を ask(...) と書く`);
+    process.exit(2);
+  }
   let schema;
   try {
     schema = JSON.parse(fs.readFileSync(schemaFile, "utf8"));
@@ -461,7 +468,7 @@ function recoverSchema(actions, params) {
 }
 
 /** 工程を実行する。失敗したら agent に相談し、その答えに従う。fn の戻り値を返す (skip なら null)。 */
-export async function step(id, fn, { desc = "", params = {}, skippable = false } = {}) {
+export async function step(id, fn, { desc = "", params = {}, skippable = false, kind = "" } = {}) {
   if (!/^[A-Za-z0-9_.-]+$/.test(id)) {
     err(`step: 工程 ID は英数字と _ . - だけにする: '${id}'`);
     process.exit(2);
@@ -485,7 +492,13 @@ export async function step(id, fn, { desc = "", params = {}, skippable = false }
     log(`step ${id} (attempt ${attempt})`);
     try {
       if (process.env.WF_FAIL_STEP === id && attempt === 1) throw new Error(`injected failure (WF_FAIL_STEP=${id})`);
-      const result = await fn({ ...values });
+      S.kind = kind;
+      let result;
+      try {
+        result = await fn({ ...values });
+      } finally {
+        S.kind = "";
+      }
       status("done");
       return result;
     } catch (e) {

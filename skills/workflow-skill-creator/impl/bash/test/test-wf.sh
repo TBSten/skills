@@ -118,6 +118,61 @@ expect_ok parent-mode-and-stop-hook '
   [ "$(jq -r .decision "$T/hook.json")" = block ]
   [ -z "$(find "$WF_STATE_DIR/asks" -name pending)" ]'
 
+# ---- step / ask / finish (1 行 1 工程の層) ----
+expect_ok flow-meta-param-and-retry-with '
+  echo "{\"action\":\"retry_with\",\"reason\":\"t\",\"params\":{\"BASE\":\"main\"}}" > "$T/fx-rw.json"
+  mkdir -p "$T/fx2"; cp "$T/fx-rw.json" "$T/fx2/recover-collect-commits.json"
+  wf_setup "--ask-command={FIXTURE:$T/fx2}"
+  step_collect_commits_meta() { desc "集める"; param BASE master "^[a-z]+$"; }
+  step_collect_commits() { [ "$WF_PARAM_BASE" = main ] && echo "$WF_PARAM_BASE" > "$WF_WORK_DIR/base.txt"; }
+  step collect-commits
+  [ "$(cat "$WF_WORK_DIR/base.txt")" = main ]
+  grep -q "集める" "$WF_STATE_DIR"/asks/*/*-recover-collect-commits/question.md'
+
+expect_ok flow-skippable '
+  mkdir -p "$T/fx3"; echo "{\"action\":\"skip\",\"reason\":\"t\"}" > "$T/fx3/recover-notify.json"
+  wf_setup "--ask-command={FIXTURE:$T/fx3}"
+  step_notify_meta() { skippable; }
+  step_notify() { return 1; }
+  step notify
+  [ "$(cat "$WF_STATE_DIR"/steps/*/001-notify/status)" = skipped ]'
+
+expect_ok flow-finish-default-and-result '
+  mkdir -p "$T/fx4"
+  wf_setup "--ask-command={FIXTURE:$T/fx4}"
+  [ "$( (finish) | jq -r .status)" = done ]
+  echo "{\"status\":\"done\",\"n\":3}" > "$WF_WORK_DIR/result.json"
+  [ "$( (finish) | jq -r .n)" = 3 ]
+  [ "$( (finish "{\"status\":\"done\",\"n\":9}") | jq -r .n)" = 9 ]'
+
+expect_ok flow-ask-step-can-ask '
+  mkdir -p "$T/fx5"; echo "{\"kind\":\"fix\"}" > "$T/fx5/q1.json"
+  wf_setup "--ask-command={FIXTURE:$T/fx5}"
+  step_classify() { wf_ask q1 "$SCHEMA" <<<"質問" > "$WF_WORK_DIR/a.json"; }
+  ask classify
+  [ "$(jq -r .kind "$WF_WORK_DIR/a.json")" = fix ]'
+
+expect_code flow-script-step-cannot-ask 2 '
+  mkdir -p "$T/fx6"; echo "{\"kind\":\"fix\"}" > "$T/fx6/q1.json"
+  wf_setup "--ask-command={FIXTURE:$T/fx6}"
+  step_classify() { wf_ask q1 "$SCHEMA" <<<"質問" > "$WF_WORK_DIR/a.json"; }
+  step classify'
+
+expect_code flow-missing-function 2 '
+  mkdir -p "$T/fx7"; wf_setup "--ask-command={FIXTURE:$T/fx7}"
+  step no-such'
+
+expect_code flow-detail-on-flow-line 2 '
+  mkdir -p "$T/fx8"; wf_setup "--ask-command={FIXTURE:$T/fx8}"
+  step_x() { :; }
+  step x --desc "説明"'
+
+expect_code flow-bad-param-decl 2 '
+  mkdir -p "$T/fx9"; wf_setup "--ask-command={FIXTURE:$T/fx9}"
+  step_x_meta() { param BASE main; }
+  step_x() { :; }
+  step x'
+
 echo "passed=$pass failed=$fail"
 if [ "$fail" -gt 0 ]; then echo "NG test-wf"; exit 1; fi
 echo "OK test-wf"

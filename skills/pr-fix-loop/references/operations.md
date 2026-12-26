@@ -43,9 +43,10 @@ result means the working directory is the wrong clone.
 
 Sequentially checking out several PRs churns the local worktree. To avoid touching the user's
 in-progress work, `fetch-pr-state.sh` and `rebase-pass.sh` **abort while the worktree is dirty**.
-Resolve it before the pass: commit, or stash small/short-lived work with
-`git stash push -u -m "pr-fix-loop temp save"` and `git stash pop` after — but `pop` can
-conflict, so only do this for genuinely short-lived work.
+The preflight reports a gh auth failure and a dirty worktree together, so the user can fix both
+at once. Resolving it is **the user's** call, never the agent's: relay the message and stop. The
+user commits, or stashes small/short-lived work with `git stash push -u -m "pr-fix-loop temp save"`
+and `git stash pop` after — but `pop` can conflict, so only for genuinely short-lived work.
 
 ## Log-fetch timing
 

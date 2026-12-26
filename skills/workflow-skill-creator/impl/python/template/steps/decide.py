@@ -6,6 +6,8 @@ from lib import wf
 
 SCHEMA = Path(__file__).resolve().parent.parent / "schemas" / "decide-example.json"
 
+DESC = "最初に整理するファイルを agent に選ばせる"
+
 
 def run(params: dict[str, str]) -> None:
     answer = wf.ask("decide-example", SCHEMA, f"""{wf.work_dir() / 'targets.txt'} に並んだファイルを読み、どれを最初に整理すべきか 1 つ選ぶ。
