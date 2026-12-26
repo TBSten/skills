@@ -38,6 +38,7 @@ skill を各社のいちばん小さいモデル (claude haiku・codex・agy の
 
 - 点 = 通った項目の割合。llm の judge は使わない (長い trace の途中が judge に渡らず、誤って落ちることがある)
 - `gradleWrapper`: 題材に Gradle wrapper を写す元。eval の `files/` に jar を持たない
+- `afterCommit`: 題材を commit したあとに case のフォルダで走らせる script。利用者の未コミットの変更を残したい題材で使う (place-files.sh で作った変更は commit に入ってしまう)
 - 題材にしか通らない直しを skill に入れない。題材だけの事情は題材の側を直す
 
 ## 回し方
