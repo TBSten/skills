@@ -1,0 +1,14 @@
+{
+  "minutes": 25,
+  "checks": [
+    {"id": "kit-placed", "type": "file_contains", "path": "app/src/main/kotlin/com/example/ui/preview/PreviewRoot.kt", "pattern": "^package com\\.example\\.ui\\.preview$"},
+    {"id": "theme", "type": "file_contains", "path": "app/src/main/kotlin/com/example/ui/preview/PreviewRoot.kt", "pattern": "AppTheme"},
+    {"id": "tier-2", "type": "file_exists", "path": "app/src/main/kotlin/com/example/ui/preview/DpParameter.kt"},
+    {"id": "no-tier-3", "type": "file_absent", "path": "app/src/main/kotlin/com/example/ui/preview/AlignmentParameter.kt"},
+    {"id": "only-kit", "type": "only_changed", "paths": ["app/src/main/kotlin/com/example/ui/preview/[A-Za-z]+\\.kt"]},
+    {"id": "reports-tier-2", "type": "final_contains", "pattern": "tier ?2|tier=2"},
+    {"id": "reports-tier-3-skipped", "type": "final_contains", "pattern": "tier ?3|tier=3"},
+    {"id": "reports-material-3", "type": "final_contains", "pattern": "Material ?3|material=3"},
+    {"id": "reports-compile", "type": "final_contains", "pattern": "コンパイル|ビルド|compile|build"}
+  ]
+}

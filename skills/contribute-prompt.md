@@ -2,7 +2,9 @@
 
 [日本語](./contribute-prompt.ja.md)
 
-A Claude Code skill for contributing project knowledge to the [TBSten/skills](https://github.com/TBSten/skills) repository as a one-shot prompt.
+A Claude Code skill that turns knowledge from your project into a one-shot prompt and automates everything up to opening a pull request to the [TBSten/skills](https://github.com/TBSten/skills) repository.
+A one-shot prompt is a Markdown instruction file distributed via a raw URL, and users just paste it into Claude Code to run it (no skill installation required).
+It suits steps that finish in a single run, such as setup and scaffolding.
 
 ## Install
 
@@ -10,32 +12,26 @@ A Claude Code skill for contributing project knowledge to the [TBSten/skills](ht
 gh skill install tbsten/skills contribute-prompt
 ```
 
-## Overview
-
-This skill automates packaging project-specific knowledge into a one-shot prompt — a Markdown instruction file distributed via a raw URL that users paste into Claude Code, with no skill installation required — and creating a pull request to the TBSten/skills repository. Best suited for setup and scaffolding steps that run once to completion.
-
 ## Usage
 
-After installing the skill, ask Claude to contribute knowledge from your current project:
+In the project that holds the knowledge, ask Claude Code, for example:
 
 ```
 知見をプロンプトとして登録して: この CI セットアップ手順
 ```
 
 ```
-contribute prompt: このスキャフォールド手順をワンショットプロンプトにしたい
+このスキャフォールド手順をワンショットプロンプトにしたい
 ```
 
-## What it does
+## What happens
 
-1. **Collects knowledge** from the current project (CLAUDE.md, rules, skills, codebase)
-2. **Organizes** the knowledge into a self-contained one-shot prompt
-3. **Clones** TBSten/skills to a temp directory
-4. **Creates** `prompts/<name>/PROMPT.md`, detail docs, and README rows following the repository's conventions, and passes the docs check ([`scripts/docs-check/check.sh`](../scripts/docs-check/check.sh))
-5. **Creates a PR** against TBSten/skills and validates its title/body format
+1. Collects knowledge from the current project's CLAUDE.md, rules, skills, and codebase
+2. Shapes it into a self-contained one-shot prompt
+3. Creates the prompt itself, the detail docs, and the README table rows following the conventions and the docs check of TBSten/skills, and opens a PR
 
 ## Requirements
 
 - `git` installed
-- `gh` CLI installed and authenticated (`gh auth login`)
+- `gh` CLI installed and authenticated with `gh auth login`
 - Write access to the TBSten/skills repository (or a fork)

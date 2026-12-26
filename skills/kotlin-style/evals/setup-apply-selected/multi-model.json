@@ -1,0 +1,10 @@
+{
+  "minutes": 15,
+  "checks": [
+    {"id": "editorconfig", "type": "file_contains", "path": ".editorconfig", "pattern": "ij_kotlin_allow_trailing_comma = true"},
+    {"id": "dismissed-kotest", "type": "file_contains", "path": ".claude/kotlin-style-setup.json", "pattern": "(?s)\"dismissed\": \\[[^\\]]*\"kotest\""},
+    {"id": "only-selected", "type": "only_changed", "paths": ["\\.editorconfig"]},
+    {"id": "reports-editorconfig", "type": "final_contains", "pattern": "\\.editorconfig"},
+    {"id": "reports-kotest", "type": "final_contains", "pattern": "kotest"}
+  ]
+}

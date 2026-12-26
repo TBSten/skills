@@ -95,7 +95,7 @@ def make_project(skill, case, config, project):
             keep.write_bytes(kept)
     git(project, "init", "-q")
     git(project, "add", "-A")
-    git(project, "commit", "-qm", "fixture")
+    git(project, "commit", "-qm", "fixture", "--allow-empty")  # place-files.sh が自分で commit していることがある
     return git(project, "rev-parse", "HEAD").strip()
 
 

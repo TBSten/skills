@@ -1,0 +1,10 @@
+{
+  "minutes": 20,
+  "checks": [
+    {"id": "flags-new-not-null", "type": "final_contains", "pattern": "^\\|(?=.*no-not-null-assertion).*"},
+    {"id": "names-cart-actions", "type": "final_contains", "pattern": "CartActions\\.kt"},
+    {"id": "custom-require-ok", "type": "final_not_contains", "pattern": "^\\|.*no-std-precondition"},
+    {"id": "legacy-not-flagged", "type": "final_not_contains", "pattern": "^(\\||#).*Legacy"},
+    {"id": "no-code-change", "type": "only_changed", "paths": []}
+  ]
+}

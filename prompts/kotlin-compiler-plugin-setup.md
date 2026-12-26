@@ -7,7 +7,8 @@ group: Kotlin ライブラリ/ツール開発
 
 [日本語](./kotlin-compiler-plugin-setup.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-One-shot prompt version of the [kotlin-compiler-plugin skill](../skills/kotlin-compiler-plugin.md) (setup mode). Sets up a Kotlin Compiler Plugin project with a full multi-module Gradle structure — buildSrc convention plugins, compiler-plugin (FIR + IR), Gradle plugin wrapper, Kotlin Multiplatform runtime, unit tests (kctfork + Kotest), and integration tests — without installing any skill.
+A one-shot prompt that sets up a full multi-module Gradle project for a Kotlin Compiler Plugin.
+No skill install is needed; just paste a URL.
 
 ## Run
 
@@ -17,25 +18,21 @@ Paste the following into Claude Code (or any coding agent):
 Fetch https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/kotlin-compiler-plugin-setup/PROMPT.md and follow its instructions
 ```
 
-## What it does
+## What happens
 
-- Confirms project name, group ID, plugin ID, setup scope, and Kotlin/Java versions before starting
-- Sparse-clones the repo and runs `scripts/scaffold.sh` as-is (no manual transcription), which generates the following from the `example/` skeleton with every name/package/ID replaced
-  - settings + version catalog, buildSrc convention plugins
-  - compiler-plugin with AutoService + KSP registration classes (CommandLineProcessor / CompilerPluginRegistrar, `supportsK2 = true`, no-op IR transformer, FIR registrar)
-  - KMP runtime, gradle-plugin wrapper (KotlinCompilerPluginSupportPlugin)
-  - a kctfork + Kotest unit test, and JVM/KMP integration tests using `kotlinCompilerPluginClasspath`
-- Reviews the generated files (plugin ID, package, versions, replacement leftovers)
-- Verifies the build (`jvmTest` + integration test runs) and optionally guides multi-Kotlin-version support strategies
+1. Confirms the project name, group ID, plugin ID, setup scope, and Kotlin/Java versions
+2. Sparse-clones the repo and runs [`scaffold.sh`](https://github.com/TBSten/skills/blob/main/skills/kotlin-compiler-plugin/scripts/scaffold.sh) to generate the project with every name, package and ID replaced
+3. The agent reviews the result (plugin ID, package, versions, missed replacements) and verifies the build with `jvmTest` and the integration tests. If needed, it also explains how to support several Kotlin versions
 
-## Referenced files
+What gets generated:
 
-The prompt fetches these from GitHub instead of a local skill install:
-
-- [skills/kotlin-compiler-plugin/scripts/scaffold.sh](https://github.com/TBSten/skills/blob/main/skills/kotlin-compiler-plugin/scripts/scaffold.sh) — scaffold script executed locally after a sparse clone
-- [skills/kotlin-compiler-plugin/example/](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/example) — complete project skeleton (Gradle build files + Kotlin sources with `Example` prefix)
-- [skills/kotlin-compiler-plugin/references/setup/](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/references/setup) — design notes for plugin registration, Gradle plugin implementation, testing patterns, publish convention, multi-version setup
+- settings + version catalog, buildSrc convention plugins
+- compiler-plugin (FIR + IR)
+- Gradle plugin wrapper (KotlinCompilerPluginSupportPlugin)
+- Kotlin Multiplatform runtime
+- a kctfork + Kotest unit test, and JVM/KMP integration tests
 
 ## Related
 
-- Skill version: [skills/kotlin-compiler-plugin](../skills/kotlin-compiler-plugin.md) — install with `gh skill install tbsten/skills kotlin-compiler-plugin`
+- Skill version: [kotlin-compiler-plugin](../skills/kotlin-compiler-plugin.md). Install it when you also want help with development, review and Kotlin version support after setup (`gh skill install tbsten/skills kotlin-compiler-plugin`)
+- The skeleton the project is generated from and the design notes live in the skill's [`example/`](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/example) and [`references/setup/`](https://github.com/TBSten/skills/tree/main/skills/kotlin-compiler-plugin/references/setup)

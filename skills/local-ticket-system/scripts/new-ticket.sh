@@ -114,3 +114,9 @@ fi
 # --- Create ------------------------------------------------------------------
 cp "$TEMPLATE" "$DEST"
 printf '%s\n' "$DEST"
+{
+  printf 'NEXT: open %s and replace every TODO: placeholder below with real content (no need to read the template or this script first).\n' "$DEST"
+  ! grep -q 'TODO:ListUpTasks' "$DEST" ||
+    printf 'NEXT: replace TODO:ListUpTasks with the actual work items, delete the "- [ ] ..." line and empty "-" / "- [ ]" lines, keep the common checklist tail.\n'
+  grep -n 'TODO:' "$DEST" | sed 's/^/  line /'
+} >&2

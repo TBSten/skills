@@ -3,12 +3,11 @@
 [日本語](./feedback-mode.ja.md)
 
 Build a **debug-only feedback mode** into your app, and let Claude Code triage the feedback it collects.
+Pick a UI part in the running app and write a comment, and a record with the screen, state, logs and a screenshot lands in an inbox.
 
 [![Demo: picking a heading on an Astro docs site and sending a comment](./feedback-mode-demo.gif)](./feedback-mode-demo.mp4)
 
 Picking a heading on an Astro docs site, writing a comment and sending it (about 50 s; [video (mp4)](./feedback-mode-demo.mp4)).
-
-> The skill body is written in Japanese. This page is an English overview.
 
 ## Install
 
@@ -16,80 +15,62 @@ Picking a heading on an Astro docs site, writing a comment and sending it (about
 gh skill install tbsten/skills feedback-mode
 ```
 
-## Overview
+## Usage
 
-In the feedback mode, a tester (or you) selects a UI part in the running app and writes a comment.
-The app attaches context automatically (which part, the screen state, recent logs, a screenshot with the
-selected part outlined) and stores **one record per feedback** in a feedback inbox. Claude Code then reads the inbox,
-splits the records into implement / investigate / design work for subagents, archives the handled ones, and reports.
+Ask Claude Code like this. The skill decides what to do from your request and from whether an inbox and wiring already exist.
 
-References and assets/templates are split **by the layer of what they share**. Ideas that hold on every platform (`concepts/`), per-platform structure that does not depend on the framework (`platforms/`), and per-framework implementations (`frameworks/`) never share a file. [`references/catalog.md`](./feedback-mode/references/catalog.md) is the map that links the layers. On start the skill decides the timing ([`scripts/detect.sh`](./feedback-mode/scripts/detect.sh)) and reads only that procedure's entry ([`references/workflows/`](./feedback-mode/references/workflows/)):
-
-| Verdict | Situation | What is read |
-|---|---|---|
-| `setup` | no inbox, no wiring | [`references/workflows/setup.md`](./feedback-mode/references/workflows/setup.md) plus **one** platform file and **one** framework file (e.g. `platforms/browser.md` and `frameworks/astro.md`) |
-| `partial` | wiring but no records | a few steps of `setup.md`, then the loop |
-| `loop` | an inbox exists | only [`references/workflows/loop/`](./feedback-mode/references/workflows/loop/) (triage loop) |
-| `review` | only `review/` exists | only [`references/workflows/review/`](./feedback-mode/references/workflows/review/) (a human answers the agent's findings) |
-
-The ideas (components and communication, the human → agent and agent → human experience, record formats, policies, slots) live in [`references/concepts/`](./feedback-mode/references/concepts/) and are read only where a step points to them.
-Only one side is read, so unrelated instructions never enter the context.
-
-It also covers the other direction (agent → human):
-
-| Direction | Tool | What it does |
-|---|---|---|
-| agent → human | **Review** | The agent writes review / check findings to `<Inbox>/review/*.md`; a human reads them as marks and popups on the page (or in chat) and answers with buttons: resolved / won't fix / send as feedback / buttons the human added. Each finding carries `impact` (does it affect users) and `recommend` (a 0–10 score per button). CLI: [`scripts/review.mjs`](./feedback-mode/scripts/review.mjs) |
-| human's answer → next run | **Decisions** | "Won't fix / as intended / later / policy" answers are kept in git (`.claude/feedback-decisions/`) and checked before the next run reports findings, so the same question is never asked twice. [`scripts/decisions.py`](./feedback-mode/scripts/decisions.py) |
-| human → agent (an HTML the agent made) | **Static HTML feedback** | On a single-file report or checklist the agent generates, the human picks items and comments (Shift for several, quotes, drafts kept), then copies all comments together with answers and pastes them into the chat. Targets are paths into the JSON embedded in the HTML |
-
-## When to use
-
-- You develop a web (DOM / React / Astro), desktop (Electron / Tauri), or mobile (Android Compose / Compose Multiplatform / iOS SwiftUI) app and want
-  in-app feedback that carries screen, state, logs, and screenshots into a Claude Code workflow
-- You want to change where feedback is stored (local files, an HTTP receiver on a dev machine, an issue tracker, cloud storage)
-- Feedback has piled up in a folder and you want Claude Code to work through it with subagents
-- You already have a debug menu / dev panel and want to hang the feedback entry off it
-- The agent produces many findings (reviews, pre-release checks) and you want a human to read them in place and answer with a button, not in a table
-- You do not want to be asked again next run about a finding you already declined
-- You want people to comment directly on an HTML report the agent generated
-
-## Design policies
-
-- **Swap by platform and framework**: only a fixed set of slots changes per environment (entry, pick, name, block, collect, logs, capture, transport, exclude, pointer). The receiver, Sink and record format stay shared, so when a platform file exists, a new framework needs only one framework file
-- **Sink abstraction**: the inbox is a `Sink` interface (`putAttachments` / `putEntry` / `list` / `read` / `archive`).
-  Implementations shipped: local files, memory (tests), HTTP. Issue tracker and cloud storage are outlined only
-- **Debug builds only**: wiring is removed at build time (DCE + dynamic import, `#if DEBUG`, debug source set,
-  separate entrypoint, ...), with a runtime `enabled` guard as insurance, and a script greps the production artifact
-- **Reuse the existing debug infrastructure**: if the app already has a debug menu / dev panel, add one entry there
-  instead of creating a new entry point or guard
-- **Logging is a separate task**: the feedback mode only reads logs through a `getRecentLogs` hook and attaches them
-
-## Contents
-
-| Path | Role |
+| Example request | What happens |
 |---|---|
-| [`SKILL.md`](./feedback-mode/SKILL.md) | Overview, timing decision, list of bundled templates |
-| [`references/catalog.md`](./feedback-mode/references/catalog.md) | Map of which platform and framework files to read per environment, optional-feature templates, receivers and how settings are passed, production checks |
-| [`references/concepts/`](./feedback-mode/references/concepts/) | Abstract layer: `architecture.md` (components and communication, Sink contract, receiver API), `ux-to-ai.md` (human → agent behavior), `ux-to-human.md` (agent → human Review UI), `data.md` (directories, records, memos, history), `policies.md` (debug-only, existing debug infra, logging, storage choices), `adapter.md` (slots, how to add one) |
-| [`references/platforms/`](./feedback-mode/references/platforms/) | Middle layer: `receiver-node.md` (receiver and Sinks on the dev machine's Node), `browser.md` (DOM and WebView, with Web optional features in `browser/`), `android.md`, `ios.md` |
-| [`references/frameworks/`](./feedback-mode/references/frameworks/) | Concrete layer: `dom`, `react`, `astro`, `single-html`, `electron`, `tauri`, `compose`, `cmp`, `swiftui` |
-| [`references/workflows/setup.md`](./feedback-mode/references/workflows/setup.md) | Setup steps and checklist |
-| [`references/workflows/loop/`](./feedback-mode/references/workflows/loop/) | Triage loop (rules, classification, history, reporting), subagent prompts, full check, lessons |
-| [`references/workflows/review/`](./feedback-mode/references/workflows/review/) | Review format / CLI / agent steps, where decisions live and their script |
-| [`assets/templates/concepts/`](./feedback-mode/assets/templates/concepts/) | JSON Schema and examples of records, memos, review findings and decisions |
-| [`assets/templates/platforms/`](./feedback-mode/assets/templates/platforms/) | Receiver-side core (`receiver-node/`, `receiver-node-ts/`: Sink contract, numbering, redact, record builder, file / memory / HTTP Sinks, HTTP receiver, tests) and debug-only settings for Android and iOS |
-| [`assets/templates/frameworks/`](./feedback-mode/assets/templates/frameworks/) | Per-framework templates: `dom`, `astro`, `single-html`, `electron`, `compose`, `cmp`, `swiftui` |
-| [`scripts/`](./feedback-mode/scripts/) | `detect.sh` (timing), `copy-core.sh` (copy core + run tests), `check-no-feedback-in-prod.sh` (grep production artifacts), `check-android-release.sh` / `check-ios-release.sh` (also check permissions and settings in release APKs / `.app`), `watch-inbox.mjs` (watch the Inbox and report or run a command for each new record), `single-html.mjs` (create a single HTML page and read / write its data; its e2e lives alongside), `review.mjs` (Review CLI), `decisions.py` (decisions) |
+| "Add feedback mode to my app" | **setup**: wires in the entry, part picking and transport for your environment. You choose how to store records (where, attachments, whether to keep them in git, record format) along the way |
+| "Process the feedback inbox", "Watch the feedback inbox" | **loop**: splits records into implement / investigate / design work for subagents, archives the handled ones, and reports |
+| "Change where feedback is stored" | Swaps the storage (local files, an HTTP receiver on a dev machine, an issue tracker, cloud storage) |
+| "Show review findings to a human" | **Review**: shows the agent's findings as marks and popups on the relevant part of the screen, and a human answers with buttons |
+| "Don't ask me again about findings I declined" | **Decisions**: keeps the human's answers in git, and the next run checks them before reporting findings |
+| "Let people comment on the HTML report" | Lets a human pick items in a single HTML page the agent made, comment, and paste the comments back into the chat |
 
-## Supported features by platform
+## What happens
 
-| Feature | DOM | React + Vite | Astro | Electron | Tauri | Single HTML | Android (Compose) | CMP (Android, iOS, Desktop, Web) | iOS (SwiftUI) |
+### Collecting and triaging feedback
+
+1. A person enters feedback mode in the app, picks a part and writes a comment
+2. The app attaches context (which part, the screen state, recent logs, a screenshot with the selected part outlined) and stores **one record per feedback** in the inbox
+3. Claude Code reads the inbox, hands the records to subagents, archives the handled ones, and reports
+
+If the app already has a debug menu or dev panel, the skill adds one entry there instead of creating a new entry point.
+
+### Handing things back from the agent to a human
+
+Besides the human → agent direction, there are also tools for the agent → human direction.
+
+| Tool | What it does |
+|---|---|
+| **Review** | The agent writes review / check findings to `<Inbox>/review/*.md`. A human reads them as marks and popups on the screen (or in chat) and answers: resolved / won't fix / send as feedback / buttons the human added. CLI: [`scripts/review.mjs`](./feedback-mode/scripts/review.mjs) |
+| **Decisions** | "Won't fix / as intended / later / policy" answers are kept in git (`.claude/feedback-decisions/`), so the same question is never asked twice. [`scripts/decisions.py`](./feedback-mode/scripts/decisions.py) |
+| **Static HTML feedback** | On a single-file report or checklist the agent generates, a human picks items and comments. The comments are copied together with the answers and pasted into the chat |
+
+## Supported environments
+
+| Environment | Entry point | Transport | Screenshot |
+|---|---|---|---|
+| DOM | Hotkey, or `enter()` from an existing dev panel | HTTP | ✅ html2canvas |
+| React + Vite | Same | HTTP | ✅ html2canvas |
+| Astro | Dev Toolbar app | Toolbar messages | 📝 modern-screenshot |
+| Electron | Dev menu item | IPC | ✅ `capturePage` |
+| Tauri | Hotkey | HTTP | — |
+| Single HTML | Button at the bottom right | Clipboard | — |
+| Android (Compose) | Corner “FB” button | HTTP | ✅ graphics layer |
+| CMP (Android, iOS, Desktop, Web) | Same | HTTP | ✅ graphics layer |
+| iOS (SwiftUI) | Same | HTTP | ✅ `drawHierarchy` |
+
+✅ template code exists and was run on that platform · 🧩 template code exists, but that feature was not run on that platform · 📝 recipe only (no code) · — not available
+
+Every environment was run through the required flow (enter → pick → send → record saved; also, no click reaches the screen below, and the production check).
+The versions and how each environment was verified are written at the top of each platform and framework file.
+
+<details><summary>Optional features by environment</summary>
+
+| Feature | DOM | React + Vite | Astro | Electron | Tauri | Single HTML | Android (Compose) | CMP | iOS (SwiftUI) |
 |---|---|---|---|---|---|---|---|---|---|
-| Required flow (enter → pick → send → record saved, no click reaches the app, production check) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Entry point | Hotkey, or `enter()` from an existing dev panel | Same | Dev Toolbar app | Dev menu item | Hotkey | Button at the bottom right | Corner “FB” button | Same | Same |
-| Transport | HTTP | HTTP | Toolbar messages | IPC | HTTP | Clipboard | HTTP | HTTP | HTTP |
-| O1 Screenshot | ✅ html2canvas | ✅ html2canvas | 📝 modern-screenshot | ✅ `capturePage` | — | — | ✅ graphics layer | ✅ graphics layer | ✅ `drawHierarchy` |
 | O2 Drafts | 🧩 | 🧩 | 📝 | 🧩 | 🧩 | ✅ | — | — | — |
 | O3 Multi-select | — | — | 📝 | — | — | ✅ | — | — | — |
 | O4 Text selection | — | — | 📝 | — | — | ✅ | — | — | — |
@@ -101,28 +82,16 @@ It also covers the other direction (agent → human):
 | O10 Memos | — | — | 📝 | — | — | — | — | — | — |
 | O11 Remember options | 🧩 | 🧩 | — | 🧩 | 🧩 | — | — | — | — |
 
-✅ template code exists and was run on that platform · 🧩 template code exists, but that feature was not run on that platform · 📝 recipe only (no code; a recipe used in real use) · — not available
+See [`references/concepts/ux-to-ai.md`](./feedback-mode/references/concepts/ux-to-ai.md) for what each feature does.
 
-CMP Desktop was not operated by hand in a window (the same screen was driven by a UI test to send a record). Physical mobile devices (USB Android, iOS) are not verified.
+</details>
 
-See [`references/concepts/ux-to-ai.md`](./feedback-mode/references/concepts/ux-to-ai.md) for what each feature does, and the top of each platform and framework file for the versions and how each platform was verified.
+The map of which files to read per environment is [`references/catalog.md`](./feedback-mode/references/catalog.md), and the overview is [`SKILL.md`](./feedback-mode/SKILL.md).
 
-## Maturity and known limitations
+## Requirements and limitations
 
-Status is **Experimental**. Verified by tests:
-
-- Core: `node:test` 36 passing + 1 skipped over memory / file / HTTP Sinks
-- TypeScript core: vitest 32
-- `review.mjs`: `node:test` 19, `decisions.py`: unittest 21, `watch-inbox.mjs`: `node:test` 8
-
-Each adapter was verified by actually running a minimal app with the templates copied as-is.
-
-- DOM and React 19 + Vite 7 in headless Chromium (including html2canvas screenshots)
-- Astro 7 (a real Starlight site and a minimal project)
-- Electron 38 (Playwright `_electron` under xvfb), Tauri 2 (tauri-driver under xvfb on Linux)
-- Android Compose (emulator, API 36.1)
-- Compose Multiplatform (Android emulator, iOS simulator, wasmJs in Chrome; Desktop up to sending one record from a UI test)
-- iOS SwiftUI (iOS 26.2 simulator)
-
-Physical Android (USB) and iOS devices are not verified yet. Each run also checked the production artifact with `check-no-feedback-in-prod.sh`.
-Only things that were actually run are included. Each platform and framework file starts with what was verified and on which versions. Always check the production artifact before release.
+- Status is **Experimental**
+- Never shipped in production builds. Wiring is removed at build time (DCE + dynamic import, `#if DEBUG`, debug source set, separate entrypoint, ...), with a runtime `enabled` guard as insurance. Always check the production artifact with [`scripts/check-no-feedback-in-prod.sh`](./feedback-mode/scripts/check-no-feedback-in-prod.sh) before release
+- It does not build a logging system. It only reads logs through a `getRecentLogs` hook and attaches them
+- Bundled Sinks: local files, memory (tests), HTTP. Issue tracker and cloud storage are outlined only
+- Physical Android (USB) and iOS devices are not verified. CMP Desktop was not operated by hand in a window (the same screen was driven by a UI test to send a record)

@@ -182,7 +182,8 @@ class ScanTest(ProjectCase):
         code, out, _ = run(["scan", self.root])
         self.assertEqual(code, 0)
         self.assertIn("recommended tier: 2", out)
-        self.assertRegex(out, r"OK preview-root-scan: files=2 composables=2 recommended_tier=2 material=3 uncovered=1")
+        self.assertRegex(out, r"OK preview-root-scan: files=2 composables=2 recommended_tier=2 material=3 uncovered=1 dest=\S+")
+        self.assertIn(f"recommended dest: {self.dest} (beside the theme com.example.ui.theme.ExampleTheme)", out)
         code, out, _ = run(["scan", self.root, "--json"])
         self.assertEqual(json.loads(out[: out.rindex("OK ")])["recommended_tier"], 2)
         code, _, err = run(["scan", os.path.join(self.root, "missing")])
@@ -191,6 +192,25 @@ class ScanTest(ProjectCase):
 
 
 class InstallTest(ProjectCase):
+    def test_without_dest_installs_beside_the_theme_then_where_it_is(self):
+        code, out, err = run(["install", "--project", self.root])
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"dest={self.dest} package=com.example.ui.preview ", out)
+        self.assertTrue(os.path.isfile(os.path.join(self.dest, "PreviewRoot.kt")))
+        os.rename(os.path.join(self.src, "com/example/ui/theme"), os.path.join(self.src, "com/example/theme2"))
+        code, out, err = run(["install", "--project", self.root, "--tier", "3"])
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"dest={self.dest} ", out)
+
+    def test_without_dest_and_two_themes_asks_for_dest(self):
+        write(self.src, "com/example/ui/theme/Other.kt", THEME.replace("ExampleTheme", "OtherTheme"))
+        code, _, err = run(["install", "--project", self.root])
+        self.assertEqual(code, 2)
+        self.assertIn("--dest", err)
+        code, _, err = run(["install"])
+        self.assertEqual(code, 2)
+        self.assertIn("--project", err)
+
     def test_installs_the_recommended_tier_with_package_and_theme(self):
         code, out, err = self.install()
         self.assertEqual(code, 0, err)

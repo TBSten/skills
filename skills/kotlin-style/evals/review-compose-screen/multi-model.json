@@ -1,0 +1,16 @@
+{
+  "minutes": 20,
+  "checks": [
+    {"id": "not-null", "type": "final_contains", "pattern": "no-not-null-assertion"},
+    {"id": "unsafe-cast", "type": "final_contains", "pattern": "no-unsafe-cast"},
+    {"id": "std-precondition", "type": "final_contains", "pattern": "no-std-precondition"},
+    {"id": "sealed-else", "type": "final_contains", "pattern": "no-else-on-sealed-when"},
+    {"id": "int-when-not-flagged", "type": "final_not_contains", "pattern": "^\\|(?=.*no-else-on-sealed-when)(?=.*(columnsFor|else -> 3)).*"},
+    {"id": "launched-effect", "type": "final_contains", "pattern": "launched-effect-without-suspend"},
+    {"id": "sealed-dispatch", "type": "final_contains", "pattern": "prefer-function-over-sealed-dispatch"},
+    {"id": "named-args", "type": "final_contains", "pattern": "named-arguments"},
+    {"id": "state-sealed", "type": "final_contains", "pattern": "state-as-sealed-interface"},
+    {"id": "unused-params", "type": "final_contains", "pattern": "common-composable-params"},
+    {"id": "no-code-change", "type": "only_changed", "paths": []}
+  ]
+}
