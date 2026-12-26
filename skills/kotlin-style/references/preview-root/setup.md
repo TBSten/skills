@@ -18,19 +18,22 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/preview_root.py scan <プロジェクトの�
 | `installed:` | 既に入っている場所と tier。`no` なら未導入 |
 | `tier N …: M parameters` | プロジェクトの Composable (Preview を除く) の引数のうち、その tier の種別で渡せるものの数と内訳 |
 | `recommended tier:` | 1 件以上使われている tier のうち最大のもの。`not counted` の型 (`Modifier`) は数えない |
+| `recommended dest:` | 置き場所。入っていればその場所、無ければテーマの隣の `preview/` (`ui/theme/AppTheme.kt` → `ui/preview/`)。テーマが 0 個か複数なら `none` |
 | `no kind` | どの tier にも種別が無い型。Step 5 で扱う |
 
 ## Step 2: 入れる範囲を決める
 
 - tier は `recommended tier` を基準にする。その tier の型と件数を根拠としてユーザーに示し、確認してから入れる。ユーザーが tier を指定していればそれに従う。確認できない場面 (ユーザーが不在) では推奨の tier で進め、選ばなかった tier と後から足す方法 (`--tier` を上げて再実行) を報告に書く
-- 置き場所 (`--dest`) は、`installed:` があればそこ。無ければ、Preview を書くすべての module から見える UI の共通 module に `preview` パッケージを作る。source set は `main` (KMP なら `commonMain`、Android だけで使うなら `androidMain`) にする
+- 置き場所は `recommended dest` を使い、`--dest` を渡さない。`none` のときだけ、Preview を書くすべての module から見える UI の共通 module に `preview` パッケージを決めて `--dest` で渡す。source set は `main` (KMP なら `commonMain`、Android だけで使うなら `androidMain`) にする
 - テーマは script がプロジェクトから 1 つ見つける。複数あるときは、アプリが実際に当てているものを `--theme` で渡す
 
 ## Step 3: 入れる
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/preview_root.py install --dest <置き場所> [--tier <N>]
+python3 ${CLAUDE_SKILL_DIR}/scripts/preview_root.py install --project <プロジェクトのルート> [--tier <N>]
 ```
+
+- `--dest` を省くと `recommended dest` に入る。`recommended dest` が `none` のときは `--dest <置き場所>` を足す
 
 - `--tier` を省くと `recommended tier` で入る。package・テーマ・Material の版・Android かどうかは script が決め、最終行の `OK preview-root-install: …` に出す
 - 終了コード 2 のときは、stderr に渡すべき引数 (`--package` / `--theme` / `--material`) が出る。それを足して再実行する
@@ -40,7 +43,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/preview_root.py install --dest <置き場所
 
 ## Step 4: コンパイルして確かめる
 
-置いた module の Kotlin のコンパイル task を実行する (例: `./gradlew :app:compileDebugKotlin`)。エラーが出たら次を確かめる。
+置いた module の Kotlin のコンパイル task を実行する (例: `./gradlew :app:compileDebugKotlin`)。Gradle wrapper・Android SDK が無いなどで実行できなければ、直そうとせず、実行できなかったことと理由を報告に書く。エラーが出たら次を確かめる。
 
 | エラー | 直し方 |
 |---|---|
@@ -55,10 +58,12 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/preview_root.py install --dest <置き場所
 
 ## Step 6: 報告する
 
+kit を置くだけで、既存の Composable や Preview は書き換えない・足さない。Preview を書くのは、ユーザーに頼まれたときだけ。
+
 次を書く。
 
 - 入れた場所・package・テーマ・Material の版・tier (`OK preview-root-install` の行のとおり)
-- 入れなかった tier と、その理由 (使われている型が無い)
+- 入れなかった tier と、その理由 (`OK preview-root-install` の `skipped_tiers=` の tier。使われている型が無い) と、足す方法 (`--tier` を上げて再実行)
 - コンパイルの結果
 - `KEEP` になったファイルと、種別を足す候補の型
 - 使い方の入口: Preview を `= PreviewRoot { }` で包み、引数を `stringParameter(default = ...)` などで渡すと、interactive preview の下のパネルから変えられる

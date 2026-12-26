@@ -362,6 +362,47 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "preview-root"), [8, 14])
 
+    def test_state_flag_with_nullables_is_a_candidate(self):
+        src = (
+            "data class A(\n    val isLoading: Boolean = true,\n    val items: List<Item>? = null,\n    val error: String? = null,\n)\n"  # 1
+            "data class B(val isFavorite: Boolean, val name: String)\n"   # no nullable: ok
+            "data class C(val note: String?, val count: Int)\n"           # no flag: ok
+            "class D(val isOpen: Boolean, val onClose: (() -> Unit)?)\n"  # 8
+        )
+        self.assertEqual(self.only(src, "state-as-sealed-interface"), [1, 8])
+
+    def test_dispatch_function_is_a_candidate(self):
+        src = (
+            "fun dispatch(action: UiAction) {\n    when (action) {\n        is UiAction.A -> a()\n    }\n}\n"  # 1
+            "fun label(kind: Kind): String = when (kind) {\n    Kind.A -> \"a\"\n}\n"                           # maps to a value: ok
+            "fun f(a: Kind, b: Int) = when (a) {\n    else -> 1\n}\n"                                           # two parameters: ok
+            "fun g(a: Kind) {\n    when (other) {\n        else -> 1\n    }\n}\n"                               # another subject: ok
+        )
+        self.assertEqual(self.only(src, "prefer-function-over-sealed-dispatch"), [1])
+
+    def test_preview_fixed_values_are_candidates(self):
+        src = (
+            "@Preview\n@Composable\nprivate fun A() = PreviewRoot {\n"
+            "    MyButton(\n"
+            "        text = \"Click me\",\n"
+            "        enabled = true,\n"
+            "        size = ButtonSize.Medium,\n"
+            "        padding = 8.dp,\n"
+            "        onClick = event(name = \"onClick\"),\n"
+            "        label = stringParameter(default = \"a\", name = \"label\"),\n"
+            "    )\n}\n"
+            "@Preview\n@Composable\nprivate fun B() = PreviewRoot {\n"
+            "    MyButton(\n        text = stringParameter(default = \"x\"),\n    )\n}\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".kt", delete=False) as f:
+            f.write(src)
+        try:
+            found = [x for x in check_style.check_file(f.name, f.name) if x.rule == "preview-root"]
+        finally:
+            os.unlink(f.name)
+        self.assertEqual([(f.line, f.severity) for f in found], [(3, "check")])
+        self.assertIn('text = "Click me", enabled = true, size = ButtonSize.Medium, padding = 8.dp.', found[0].message)
+
     def test_ja_ascii_space(self):
         src = (
             "// Kotlinのコード\n"        # 1

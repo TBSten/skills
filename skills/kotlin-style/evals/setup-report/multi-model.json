@@ -1,0 +1,12 @@
+{
+  "minutes": 15,
+  "checks": [
+    {"id": "report-html", "type": "file_exists", "path": "build/kotlin-style/setup-report.html"},
+    {"id": "tells-where", "type": "final_contains", "pattern": "setup-report\\.html"},
+    {"id": "tells-count", "type": "final_contains", "pattern": "4 ?(つ|件|個|項目|items?)|due=4"},
+    {"id": "asks-to-copy", "type": "final_contains", "pattern": "コピー|copy"},
+    {"id": "no-editorconfig", "type": "file_absent", "path": ".editorconfig"},
+    {"id": "no-kit", "type": "file_absent", "path": "app/src/main/kotlin/com/example/ui/preview"},
+    {"id": "does-not-start-adding", "type": "only_changed", "paths": []}
+  ]
+}
