@@ -6,7 +6,6 @@
 [日本語](./README.ja.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
 A collection of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills, rules and prompts by TBSten.
-They make it easier to hand work on Kotlin / Android apps, Kotlin libraries, web frontends, Git / GitHub, testing and verification to AI.
 
 ## 🚀 Usage
 

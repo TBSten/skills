@@ -6,7 +6,6 @@
 [English](./README.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
 TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 向けのスキル・ルール・プロンプト集。
-Kotlin / Android アプリ、Kotlin ライブラリ、Web フロントエンド、Git / GitHub、テスト・検証などの作業を AI に任せやすくする。
 
 ## 🚀 使い方
 
