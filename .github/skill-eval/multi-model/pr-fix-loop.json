@@ -1,0 +1,13 @@
+{
+ "measured": "2026-12-27",
+ "skill": "コミット ca3dc97。preflight-failure-stops-pass の行は a2d3ee9 (codex・agy) と 8b22888 (haiku)。その間の変更は表の action と streak の行の書き方で、この case は通らない",
+ "tolerance": {"score": 0.1, "readKb": 1.3},
+ "rows": [
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "classify-delegate-and-report", "score": 1.0, "readKb": 27.2, "pages": 4, "calls": 6, "seconds": 39},
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "preflight-failure-stops-pass", "score": 1.0, "readKb": 26.7, "pages": 4, "calls": 9, "seconds": 35},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "classify-delegate-and-report", "score": 0.9, "readKb": 13.7, "pages": 1, "calls": 2, "seconds": 38, "inputTokens": 74114},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "preflight-failure-stops-pass", "score": 1.0, "readKb": 13.5, "pages": 1, "calls": 2, "seconds": 20, "inputTokens": 71051},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "classify-delegate-and-report", "score": 1.0, "readKb": 13.7, "pages": 1, "calls": 1, "seconds": 25, "inputTokens": 36627},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "preflight-failure-stops-pass", "score": 1.0, "readKb": 13.5, "pages": 1, "calls": 2, "seconds": 19, "inputTokens": 56570}
+ ]
+}
