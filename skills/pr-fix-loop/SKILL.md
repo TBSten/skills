@@ -207,7 +207,9 @@ Then persist the verdict:
 "${CLAUDE_SKILL_DIR}/scripts/streak.sh" no-change   # or: changed
 ```
 
-Read `{streak, limit, terminate}`. Any "changed" pass resets the streak; the streak survives
+Read `{streak, limit, terminate}`. Any "changed" pass resets the streak to **0** — that is
+known without the script's output, so a changed pass's report says `changed (streak 0/5)`
+(`/limit`) even when `streak.sh` has not run yet. The streak survives
 across passes (file under `.local/tmp/`), so a `/loop` driver stops cleanly. When `terminate`
 is `true` (default limit 5), state "terminating" explicitly — the streak file is already
 cleaned for the next invocation.
