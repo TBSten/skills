@@ -104,6 +104,48 @@ class CheckStyleTest(unittest.TestCase):
         found = check_style.block_checks(["val k = a || b"], ["val k = a || b"], "x")
         self.assertEqual([(f.rule, f.severity) for f in found], [("and-only-condition", "check")])
 
+    def test_prefer_in_set_of(self):
+        src = (
+            'val a = hoge == "a" || hoge == "b" || hoge == "c"\n'   # 1
+            "val b = s != Status.Done && s != Status.Canceled\n"    # 2: negated form
+            "val c = k == 1 ||\n    k == 2\n"                      # 3: across lines
+            "val d = x == 1 || x == 2 && ok\n"                     # && binds tighter: skipped
+            'val e = s == null || s == ""\n'                        # null: skipped
+            "val f = x == 1 || y == 2\n"                           # different subjects
+            "val g = x.size() == 1 || x.size() == 2\n"            # 8
+            "val h = x == 1 && x == 2\n"                           # not a set membership
+        )
+        self.assertEqual(self.only(src, "prefer-in-set-of"), [1, 2, 3, 8])
+
+    def test_prefer_in_set_of_replaces_and_only_condition(self):
+        src = 'val a = k == "a" || k == "b"\nval b = ok || k == "a" || k == "b"\nval c = k !in Finished\n'
+        found = rules(src)
+        self.assertEqual([line for r, line in found if r == "and-only-condition"], [2])
+        self.assertEqual([line for r, line in found if r == "positive-condition"], [])
+
+    def test_no_deep_if_nesting(self):
+        src = (
+            "fun f() {\n"
+            "    if (a) {\n"
+            "        if (b) {\n"
+            "            if (c) {\n"          # 4: third level
+            "                if (d) { x() }\n"  # deeper: reported once, at the third level
+            "            }\n"
+            "        } else {\n"
+            "            list.forEach { if (e) { y() } }\n"  # 8: inside the else of the second level
+            "        }\n"
+            "    } else if (g) {\n"            # same level as the first if
+            "        if (h) { if (i) { z() } }\n"   # 11: second and third level
+            "    }\n"
+            "    if (j) if (k) if (l) w()\n"  # no braces: not counted
+            "}\n"
+        )
+        self.assertEqual(self.only(src, "no-deep-if-nesting"), [4, 8, 11])
+
+    def test_two_levels_of_if_are_allowed(self):
+        src = "fun f() {\n    if (a) {\n        if (b) { x() } else if (c) { y() } else { z() }\n    }\n    if (d) { if (e) { w() } }\n}\n"
+        self.assertEqual(self.only(src, "no-deep-if-nesting"), [])
+
     def test_when_for_closed_types(self):
         src = "val a = if (s is S.A) 1 else 2\nval b = if (c == Color.Red) 1 else 2\nval c = if (x == Foo.bar()) 1 else 2\nval d = if (x == 1) 1 else 2\n"
         self.assertEqual(self.only(src, "when-for-closed-types"), [1, 2])

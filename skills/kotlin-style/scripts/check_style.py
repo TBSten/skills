@@ -2,7 +2,7 @@
 """Mechanical checks for the kotlin-style skill.
 
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
-preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, branching on the cause in `invokeOnCompletion { }`, missing final newline, `.invoke(` calls, 2+ arguments on one line, file length), plus candidates
+preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, branching on the cause in `invokeOnCompletion { }`, missing final newline, `.invoke(` calls, `if` nested 3 levels deep, `x == a || x == b` instead of `x in setOf(a, b)`, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
 a LaunchedEffect with no known suspend call). Everything that needs
 judgement is left to the reviewer.
@@ -187,7 +187,7 @@ RULES_ON_CODE = [
     ),
     (
         "positive-condition",
-        re.compile(r"(?<![\w)\]!])!(?!=)\s*[\w(]"),
+        re.compile(r"(?<![\w)\]!])!(?!=|in\b|is\b)\s*[\w(]"),
         "Write the condition in positive form (`isNotEmpty()`, `isEnabled`), not `!x`.",
     ),
     (
@@ -449,6 +449,13 @@ FUN_DECL = re.compile(r"(?<![\w.])fun\s+(?:<[^>]*>\s*)?[\w.<>?, ]*?\w+\s*\(")
 USECASE_NOT_FUN_INTERFACE = re.compile(r"(?<![\w])(?<!fun )interface\s+\w*UseCase\b")
 USECASE_MOCK_CLASS = re.compile(r"(?<![\w])(?:class|object)\s+(?:\w+\s*)?:\s*\w*UseCase\b")
 OR_OPERATOR = re.compile(r"\|\|")
+IF_KEYWORD = re.compile(r"(?<![\w.])if\s*\(")
+ELSE_BLOCK = re.compile(r"\s*else\s*\{")
+MAX_IF_NESTING = 2
+_SET_SUBJECT = r"(?<![\w.])([A-Za-z_][\w.]*(?:\(\))?)"
+_SET_VALUE = r"(?:\"[^\"\n]*\"|'[^'\n]*'|-?[\w.]+(?:\(\))?)(?![\w.(])"
+EQUALS_CHAIN = re.compile(_SET_SUBJECT + r"\s*==\s*" + _SET_VALUE + r"(?:\s*\|\|\s*\1(?![\w.(])\s*==\s*" + _SET_VALUE + r")+")
+NOT_EQUALS_CHAIN = re.compile(_SET_SUBJECT + r"\s*!=\s*" + _SET_VALUE + r"(?:\s*&&\s*\1(?![\w.(])\s*!=\s*" + _SET_VALUE + r")+")
 PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|DynamicColors)?(?!\w)")
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
@@ -560,6 +567,63 @@ def _match_paren(text: str, open_idx: int) -> int:
     return -1
 
 
+def set_of_chains(text: str) -> list[int]:
+    """Offsets of `x == a || x == b` / `x != a && x != b` that read better as `in setOf(...)`.
+
+    Skipped: chains with `null` among the values (use isNullOrEmpty() and the like), and `==`
+    chains that sit next to `&&`, where the precedence makes the rewrite change the meaning.
+    """
+    found = []
+    for pattern, operator in ((EQUALS_CHAIN, "=="), (NOT_EQUALS_CHAIN, "!=")):
+        for m in pattern.finditer(text):
+            values = re.findall(re.escape(operator) + r"\s*(\S+)", m.group(0))
+            if any(re.match(r"null(?![\w.])", v) for v in values):
+                continue
+            if operator == "==":
+                before = text[: m.start()].rstrip()
+                after = text[m.end():].lstrip()
+                if before.endswith("&&") or after.startswith("&&"):
+                    continue
+            found.append(m.start())
+    return sorted(found)
+
+
+def deep_if_starts(text: str) -> list[int]:
+    """Offsets of the `if`s that sit one level deeper than MAX_IF_NESTING.
+
+    Only `{ }` bodies of an `if` / `else` count as a level; `else if` stays on the same level.
+    """
+    ifs: list[tuple[int, list[tuple[int, int]]]] = []
+    for m in IF_KEYWORD.finditer(text):
+        close = _match_paren(text, m.end() - 1)
+        if close < 0:
+            continue
+        bodies: list[tuple[int, int]] = []
+        pos = close + 1
+        while True:
+            brace = re.match(r"\s*\{", text[pos:])
+            if brace is None:
+                break
+            open_idx = pos + brace.end() - 1
+            end = _match_brace(text, open_idx)
+            if end < 0:
+                break
+            bodies.append((open_idx, end))
+            else_block = ELSE_BLOCK.match(text, end + 1)
+            if else_block is None:
+                break
+            pos = else_block.end() - 1
+        ifs.append((m.start(), bodies))
+    found = []
+    for start, _ in ifs:
+        depth = 1 + sum(
+            1 for other, bodies in ifs if other != start and any(a < start < b for a, b in bodies)
+        )
+        if depth == MAX_IF_NESTING + 1:
+            found.append(start)
+    return found
+
+
 def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> list[Finding]:
     """Checks that need a whole block: candidates the reviewer confirms."""
     text = "\n".join(code_lines)
@@ -581,6 +645,13 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
         return raw_lines[lineno - 1].strip() if lineno - 1 < len(raw_lines) else ""
 
     findings: list[Finding] = []
+    # `||` inside an `x == a || x == b` chain is reported as prefer-in-set-of, not and-only-condition.
+    chain_starts = set(set_of_chains(text))
+    chain_text = list(text)
+    for m in EQUALS_CHAIN.finditer(text):
+        if m.start() in chain_starts:
+            chain_text[m.start() : m.end()] = [c if c == "\n" else " " for c in m.group(0)]
+    or_free_lines = "".join(chain_text).split("\n")
     for m in WHEN_WITH_SUBJECT.finditer(text):
         close = _match_paren(text, m.end() - 1)
         if close < 0:
@@ -650,7 +721,7 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
-        if OR_OPERATOR.search(line):
+        if OR_OPERATOR.search(or_free_lines[idx]):
             findings.append(
                 Finding(
                     "and-only-condition",
@@ -685,6 +756,30 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
                     "check",
                 )
             )
+    for chain_start in sorted(chain_starts):
+        lineno = line_of(chain_start)
+        findings.append(
+            Finding(
+                "prefer-in-set-of",
+                display,
+                lineno,
+                "The same value is compared with several candidates. Write `x in setOf(a, b)` "
+                "(`x !in setOf(a, b)` for `!=` / `&&`), or name the set as a private val.",
+                snippet(lineno),
+            )
+        )
+    for if_start in deep_if_starts(text):
+        lineno = line_of(if_start)
+        findings.append(
+            Finding(
+                "no-deep-if-nesting",
+                display,
+                lineno,
+                f"`if` nested {MAX_IF_NESTING + 1} levels deep in one function. Leave early (?: return), "
+                "join the conditions with &&, or move the inner part into a private function.",
+                snippet(lineno),
+            )
+        )
     for start in one_per_line_groups(text):
         lineno = line_of(start)
         findings.append(

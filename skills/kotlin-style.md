@@ -49,7 +49,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 
 - **Naming**: `const val` in PascalCase, do not name a `CoroutineScope` `scope`, name extension files `XxxExt.kt`
 - **Null and types**: no `as` and no `!!`, do not pass values as `Pair` / `Triple`, model state as a `sealed interface`, write time as Duration literals
-- **Conditions and branches**: only `<` and `<=` as comparison operators, avoid negated conditions, no `else` in a `when` over a sealed type or enum
+- **Conditions and branches**: only `<` and `<=` as comparison operators, avoid negated conditions, no `else` in a `when` over a sealed type or enum, do not nest `if` 3 or more levels deep
 - **Exceptions and errors**: do not use the standard `check` / `require` / `error`, avoid APIs that can crash such as `first()`
 - **Functions and API shape**: named arguments by default, function references for lambdas that only pass a value on, no default values for callbacks
 - **Comments and KDoc**: comments say why, put a half-width space between Japanese and ASCII letters or digits
