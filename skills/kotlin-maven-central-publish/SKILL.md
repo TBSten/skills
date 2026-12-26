@@ -52,6 +52,7 @@ bash "${CLAUDE_SKILL_DIR}/scripts/setup-publish.sh" \
   # build-logic 等に置く場合: --convention-dir build-logic
 ```
 
+- `--group-id` は結果 JSON と `next_steps` に出すだけで、ファイルには書かない。`gradle.properties` の `GROUP` を使うなら省略してよい (script が読む)
 - 必須は `--description` とバージョンの SSoT (`--version-ref` か `gradle.properties` の `VERSION_NAME`)。その他は自動推定され、推定できない場合は「何が・なぜ・どう直すか」がエラー表示されるので従って再実行する。オプション一覧は `--help`
 - script がやること (詳細は script が SSoT):
   1. catalog に vanniktech プラグイン (Gradle / Kotlin の版から互換バージョンを自動選択) と自ライブラリのバージョンを冪等追記
@@ -67,21 +68,19 @@ bash "${CLAUDE_SKILL_DIR}/scripts/setup-publish.sh" \
 
 ## Step 3: 各モジュールに convention plugin を適用
 
-**AI の責務**: 公開対象モジュールを判断し、各モジュールの `build.gradle.kts` に以下を追加する:
+**AI の責務**: 公開対象モジュールを判断し、各モジュールの `build.gradle.kts` に次を足す。何を書くかは script の `next_steps` の 1 つ目のとおり。
 
-```kotlin
-plugins {
-    id("publish-convention")
-}
+| group / version の置き場所 | モジュールに足すもの |
+|---|---|
+| `gradle.properties` の `GROUP` / `VERSION_NAME` | `plugins { }` に `id("publish-convention")` だけ |
+| catalog `[versions]` (`--version-ref`) | `id("publish-convention")` と、`group = "<GROUP_ID>"` / `version = libs.versions.<versionRef>.get()` (例: `--version-ref kvstore` なら `libs.versions.kvstore.get()`) |
 
-group = "<GROUP_ID>"
-version = libs.versions.<versionRef>.get()   // gradle.properties の GROUP / VERSION_NAME を使う場合は 2 行とも書かない
-```
-
+- buildSrc のときは、同じファイルにあるバージョン付きの `alias(libs.plugins.X)` も action_required のとおり `id(libs.plugins.X.get().pluginId)` にする
 - 公開しないモジュール (サンプルアプリなど) には何も足さない
-
-- モジュール固有の説明は `mavenPublishing { pom { description.set("...") } }` で上書きする。**`coordinates(...)` は呼ばない** (artifactId は convention が `project.path` から導出する)
+- モジュール固有の説明は `mavenPublishing { pom { description.set("...") } }` で上書きする。**`coordinates(...)` は呼ばない** (artifactId は convention が `project.path` から導出する。`:core` → `core`、`:lib:core` → `lib-core`)
 - Dokka による javadoc・古い Kotlin 向けの `languageVersion` 床・Gradle plugin モジュールの公開・署名方式の変更などの任意設定は `references/convention-options.md`
+
+- 最後の返事に、script が推定して POM に入れた値 (結果 JSON の `developer_name` / `developer_id` / `license_name` / `inception_year`) と各モジュールの artifactId を並べ、公開前に確かめるよう頼む (POM は公開後に直せない)
 
 ## Step 4: ローカル動作確認
 
