@@ -87,7 +87,12 @@ def make_project(skill, case, config, project):
         source = REPO / wrapper
         for name in ("gradlew", "gradlew.bat"):
             shutil.copy2(source / name, project / name)
+        # 題材が Gradle の版を決めている (gradle-wrapper.properties がある) ときは、その版を残して jar だけ写す
+        keep = project / "gradle" / "wrapper" / "gradle-wrapper.properties"
+        kept = keep.read_bytes() if keep.is_file() else None
         shutil.copytree(source / "gradle" / "wrapper", project / "gradle" / "wrapper", dirs_exist_ok=True)
+        if kept is not None:
+            keep.write_bytes(kept)
     git(project, "init", "-q")
     git(project, "add", "-A")
     git(project, "commit", "-qm", "fixture", "--allow-empty")  # place-files.sh が自分で commit していることがある

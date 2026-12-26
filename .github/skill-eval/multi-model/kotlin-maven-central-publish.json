@@ -1,0 +1,13 @@
+{
+ "measured": "2026-12-27",
+ "skill": "コミット 8eb1196。claude haiku の行だけ c1f838e (その後の変更は SKILL.md の Step 3 の表・最後の返事での確認・convention ビルドの jvmToolchain をやめたこと)",
+ "tolerance": {"score": 0.1, "readKb": 1.3},
+ "rows": [
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "setup-jvm-build-logic", "score": 1.0, "readKb": 8.2, "pages": 1, "calls": 11, "seconds": 53},
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "setup-kmp-ios-buildsrc", "score": 1.0, "readKb": 8.2, "pages": 1, "calls": 8, "seconds": 34},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "setup-jvm-build-logic", "score": 1.0, "readKb": 9.1, "pages": 1, "calls": 6, "seconds": 46, "inputTokens": 180740},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "setup-kmp-ios-buildsrc", "score": 1.0, "readKb": 9.1, "pages": 1, "calls": 9, "seconds": 54, "inputTokens": 259399},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "setup-jvm-build-logic", "score": 1.0, "readKb": 9.1, "pages": 1, "calls": 15, "seconds": 23, "inputTokens": 79606},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "setup-kmp-ios-buildsrc", "score": 1.0, "readKb": 9.1, "pages": 1, "calls": 15, "seconds": 28, "inputTokens": 101668}
+ ]
+}
