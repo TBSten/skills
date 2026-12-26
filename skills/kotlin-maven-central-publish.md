@@ -47,7 +47,7 @@ After installation, invoke with:
 - "Set up Maven Central publishing"
 - "Make publishToMavenLocal work"
 
-The skill collects project information, runs [`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) to generate the configuration files, applies the convention plugin to the modules to publish, and runs [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) to set up GPG keys and GitHub Secrets. [`references/gpg-setup.md`](./kotlin-maven-central-publish/references/gpg-setup.md) and [`references/github-secrets.md`](./kotlin-maven-central-publish/references/github-secrets.md) serve as fallback manual instructions for environments where the scripts cannot run.
+The skill collects project information, runs [`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) to generate the configuration files, applies the convention plugin to the modules to publish, and runs [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) to set up GPG keys and GitHub Secrets. Keys and Secrets are hard to undo, so the skill handles them only when asked. [`references/gpg-setup.md`](./kotlin-maven-central-publish/references/gpg-setup.md) and [`references/github-secrets.md`](./kotlin-maven-central-publish/references/github-secrets.md) serve as fallback manual instructions for environments where the scripts cannot run.
 
 Further references:
 

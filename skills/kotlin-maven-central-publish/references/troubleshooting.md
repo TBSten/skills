@@ -3,7 +3,7 @@
 | 症状 | 原因 | 対処 |
 |---|---|---|
 | `Make sure the Kotlin version 2.2.0 or newer is applied. ... was not able to access Kotlin plugin classes` | vanniktech と KGP が別 classloader にある | convention ビルド (buildSrc / build-logic) の dependencies に KGP の plugin marker を載せる (`references/convention-options.md` §1) |
-| `The request for this plugin could not be satisfied because the plugin is already on the classpath with an unknown version` | buildSrc の classpath に載っているプラグインをバージョン付き (`alias(...)` / `version "x"`) で要求した | `id(libs.plugins.<alias>.get().pluginId)` に置き換える。ルートの `alias(...) apply false` は削除してよい |
+| `The request for this plugin could not be satisfied because the plugin is already on the classpath with an unknown version` | buildSrc の classpath に載っているプラグインをバージョン付き (`alias(...)` / `version "x"`) で要求した | `id(libs.plugins.<alias>.get().pluginId)` に置き換える。ルートの `alias(...) apply false` も同じく置き換える |
 | `Plugin [id: 'org.jetbrains.kotlin...'] was not found ... (plugin dependency must include a version number for this source)` | included build (build-logic) 構成で KGP を id のみで要求した | build-logic 構成では `alias(...)` (バージョン付き) のままにする |
 | `Unresolved reference: SonatypeHost` | vanniktech 0.34.0 で `SonatypeHost` が削除された | `publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)` → `publishToMavenCentral()` |
 | `The value for extension 'mavenPublishing' property '...' is final and cannot be changed` | `publishToMavenCentral()` / `signAllPublications()` を二重に呼んだ (例: `gradle.properties` の `mavenCentralPublishing=true` と DSL の両方)、またはモジュール側で `coordinates(...)` を再設定した | どちらか一方にする。モジュール側では `coordinates` を呼ばず pom だけ上書きする |

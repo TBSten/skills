@@ -60,8 +60,9 @@ bash "${CLAUDE_SKILL_DIR}/scripts/setup-publish.sh" \
   4. `.github/workflows/publish.yml` (Release 駆動の publish) と `publish-check.yml` (PR で `publishToMavenLocal`) の生成。runner は Apple ターゲットの有無で自動選択
 - 冪等。既存ファイルは `--force` なしでは上書きしない
 - stdout 末尾 1 行の JSON に結果が出る。`action_required` の各項目は **AI が対応する**:
-  - 既存ファイルへのマージ → `example/` の該当ファイルを参照して手動マージ
-  - 「バージョン付きのプラグイン要求を置き換える」(buildSrc の時のみ) → 指摘行の `alias(libs.plugins.X)` を `id(libs.plugins.X.get().pluginId)` に置き換える (ルートの `apply false` 行は削除でもよい)
+  - 既存の convention ビルドへの plugin marker 追加は script が自分で行う (`dependencies {` が見つからない時だけ、足す行が action_required に出るのでそのとおりに足す)
+  - 「バージョン付きのプラグイン要求を置き換える」(buildSrc の時のみ) → 指摘された行を、ルートの `apply false` 行も含めて全部 `alias(libs.plugins.X)` から `id(libs.plugins.X.get().pluginId)` に置き換える
+- `next_steps` の 1 つ目が、モジュールに何を書くか (group / version を書くかどうか) をこのプロジェクト向けに言う。Step 3 はそれに従う
   - `includeBuild` の追加 → ルート `settings.gradle.kts` の `pluginManagement { }` に追加
 
 ## Step 3: 各モジュールに convention plugin を適用
@@ -74,8 +75,10 @@ plugins {
 }
 
 group = "<GROUP_ID>"
-version = libs.versions.<versionRef>.get()   // gradle.properties の GROUP / VERSION_NAME を使う場合は 2 行とも不要
+version = libs.versions.<versionRef>.get()   // gradle.properties の GROUP / VERSION_NAME を使う場合は 2 行とも書かない
 ```
+
+- 公開しないモジュール (サンプルアプリなど) には何も足さない
 
 - モジュール固有の説明は `mavenPublishing { pom { description.set("...") } }` で上書きする。**`coordinates(...)` は呼ばない** (artifactId は convention が `project.path` から導出する)
 - Dokka による javadoc・古い Kotlin 向けの `languageVersion` 床・Gradle plugin モジュールの公開・署名方式の変更などの任意設定は `references/convention-options.md`
@@ -86,10 +89,14 @@ version = libs.versions.<versionRef>.get()   // gradle.properties の GROUP / VE
 ./gradlew publishToMavenLocal
 ```
 
+ビルドを頼まれていない (「Gradle の実行は不要」など) ときは実行せず、最後の返事でこのコマンドを勧める。
+
 署名はスキップされるので GPG 鍵が無くても通る。`~/.m2/repository/<group-path>/` に各モジュールの成果物 (pom / jar / sources / javadoc) が生成されていることを確認。
 失敗した場合は `references/troubleshooting.md` を参照。
 
 ## Step 5: GPG 鍵と GitHub Secrets のセットアップ (setup-secrets.sh)
+
+**頼まれたときだけ行う。** 鍵の生成・キーサーバーへの送信・Secrets の登録は取り消しにくいので、頼まれていなければ実行せず、最後の返事でこの Step を案内する。
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/setup-secrets.sh"

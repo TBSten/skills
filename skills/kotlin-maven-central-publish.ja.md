@@ -47,7 +47,7 @@ gh skill install tbsten/skills kotlin-maven-central-publish
 - 「ライブラリを publish できるようにして」
 - 「publishToMavenLocal できるようにして」
 
-スキルはプロジェクト情報を収集し、[`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) で設定ファイルを生成、公開対象モジュールに convention plugin を適用し、[`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) で GPG 鍵と GitHub Secrets をセットアップする。[`references/gpg-setup.md`](./kotlin-maven-central-publish/references/gpg-setup.md) / [`references/github-secrets.md`](./kotlin-maven-central-publish/references/github-secrets.md) は script が使えない環境向けのフォールバック手動手順。
+スキルはプロジェクト情報を収集し、[`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) で設定ファイルを生成、公開対象モジュールに convention plugin を適用し、[`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) で GPG 鍵と GitHub Secrets をセットアップする。鍵と Secrets は取り消しにくいので、頼まれたときだけ扱う。[`references/gpg-setup.md`](./kotlin-maven-central-publish/references/gpg-setup.md) / [`references/github-secrets.md`](./kotlin-maven-central-publish/references/github-secrets.md) は script が使えない環境向けのフォールバック手動手順。
 
 その他の参照ドキュメント:
 
