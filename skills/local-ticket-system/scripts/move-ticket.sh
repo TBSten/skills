@@ -101,3 +101,6 @@ esac
 
 printf '{"ok":true,"from":"%s","to":"%s","deferred_block_added":%s}\n' \
   "$FILE" "$display_dest" "$deferred_block_added"
+if grep -q 'TODO:DeferredReason\|TODO:ReopenTrigger' "$DEST"; then
+  printf 'NEXT: in %s, replace TODO:DeferredReason and TODO:ReopenTrigger with the reason and the reopen condition the user gave. Do not append the block again.\n' "$display_dest" >&2
+fi
