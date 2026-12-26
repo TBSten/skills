@@ -76,7 +76,13 @@ if [ -z "$entry" ] || [ ! -f "$entry" ]; then
   ng "エントリーポイントのファイルが見つかる" "--entry で指定する"
 else
   flow=$(sed -n '/flow:begin/,/flow:end/p' "$entry")
-  if [ -n "$flow" ]; then ok "エントリーポイントに flow:begin〜flow:end のフロー図がある"; else ng "エントリーポイントに flow:begin〜flow:end のフロー図がある" "$entry の冒頭のコメントに書く (仕様 §3)"; fi
+  if [ -n "$flow" ]; then ok "エントリーポイントに flow:begin〜flow:end のフローがある"; else ng "エントリーポイントに flow:begin〜flow:end のフローがある" "$entry で、工程を呼ぶ行を flow:begin の行と flow:end の行で挟む (仕様 §3)"; fi
+  # フローの中の、コメントでも空行でもない行 (= 実際に工程を呼ぶ行)
+  flow_code=$(sed '1d;$d' <<<"$flow" | grep -vE '^[[:space:]]*(#|//|$)' || true)
+  if [ -n "$flow" ] && [ -n "$flow_code" ]; then ok "フローが本体そのもの (工程を呼ぶ行) で書かれている"
+  elif [ -n "$flow" ]; then ng "フローが本体そのもの (工程を呼ぶ行) で書かれている" "flow:begin〜flow:end がコメントの図だけになっている。図と本体で流れを 2 回書かず、工程を呼ぶ行そのものを挟む (仕様 §3)"; fi
+  flow_detail=$(grep -nE -- '--desc|--param|--pattern|desc[=:]|params[=:]' <<<"$flow_code" || true)
+  if [ -n "$flow_detail" ]; then warn "フローの行に工程の説明や params がある。1 行 1 工程にし、説明と params は steps/ の工程のファイルに置く (仕様 §3): $(head -n1 <<<"$flow_detail")"; fi
   body_lines=$(sed '/flow:begin/,/flow:end/d' "$entry" | grep -cv '^[[:space:]]*$' || true)
   if [ "$body_lines" -gt 80 ]; then warn "エントリーポイントがフロー図を除いて $body_lines 行ある。工程の中身や util は steps/ に移す (仕様 §3)"; fi
 fi
@@ -119,8 +125,8 @@ if [ -n "$steps" ] && [ -z "$bad_status" ]; then ok "工程ごとに steps/<run>
 else ng "工程ごとに steps/<run>/<連番>-<ID>/status が残る" "工程が記録されていないか status が done でない:${bad_status:- (工程なし)}"; fi
 missing_flow=""
 for id in $step_ids; do grep -qF -- "$id" <<<"$flow" || missing_flow="$missing_flow $id"; done
-if [ -n "$flow" ] && [ -n "$step_ids" ] && [ -z "$missing_flow" ]; then ok "動いた工程がすべてフロー図に載っている"
-elif [ -n "$flow" ]; then ng "動いた工程がすべてフロー図に載っている" "載っていない工程:$missing_flow"; fi
+if [ -n "$flow" ] && [ -n "$step_ids" ] && [ -z "$missing_flow" ]; then ok "動いた工程がすべてフローに載っている"
+elif [ -n "$flow" ]; then ng "動いた工程がすべてフローに載っている" "載っていない工程:$missing_flow"; fi
 
 # ---- 独自コマンド (プレースホルダの置き換え) ----
 custom="if [ {ASK_ID} = _preflight ]; then echo '{\"ok\": true}'; else cat '$fixtures'/{ASK_ID}.json; fi > {OUTPUT_FILE} && test -f {PROMPT_FILE} && test -f {SCHEMA_FILE} && test -d {ASK_DIR}"

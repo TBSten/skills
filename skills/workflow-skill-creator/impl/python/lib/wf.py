@@ -3,7 +3,10 @@
 生成した skill の scripts/lib/ にコピーして import する。標準ライブラリだけで動く (Python 3.9 以上)。
 このファイルは手で編集しない。更新は workflow-skill-creator の scaffold.sh --update-lib で行う。
 
-エントリーポイントから使う関数:
+エントリーポイントは lib/flow.py の setup / step / ask / finish で書く (使い方は flow.py の冒頭)。
+このファイルはその下の層で、工程 (steps/) からは ask / run / work_dir を使う。
+
+下の層の関数 (flow.py が使う。直接呼んでもよい):
     args = setup(description="...", add_arguments=lambda p: p.add_argument("--dry-run", action="store_true"))
         標準の引数を処理し、聞き方を決めて疎通確認する。固有の引数は add_arguments で足す
     step("collect", fn, desc="...", params={"LIMIT": ("20", r"^[0-9]+$")}, skippable=False)
@@ -56,6 +59,7 @@ class _State:
     state_dir = Path(".wf")
     step_seq = 0
     ask_failed = False
+    kind = ""  # 実行中の工程の種別 ("script" の間は ask を呼べない)
 
 
 S = _State()
@@ -331,6 +335,9 @@ def ask(ask_id: str, schema_file: str | Path, question: str, no_context: bool = 
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", ask_id):
         _err(f"ask: ID は英数字と _ . - だけにする: '{ask_id}'")
         sys.exit(2)
+    if S.kind == "script":
+        _err(f"step の工程が ask ({ask_id}) を呼んだ。エントリーポイントで、その工程を ask(...) と書く")
+        sys.exit(2)
     try:
         schema = json.loads(Path(schema_file).read_text())
     except (OSError, json.JSONDecodeError):
@@ -444,7 +451,7 @@ def _recover_schema(actions: list[str], params: dict[str, tuple[str, str]]) -> d
 
 
 def step(step_id: str, fn: Callable[[dict[str, str]], Any], desc: str = "",
-         params: dict[str, tuple[str, str]] | None = None, skippable: bool = False) -> Any:
+         params: dict[str, tuple[str, str]] | None = None, skippable: bool = False, kind: str = "") -> Any:
     """工程を実行する。失敗したら agent に相談し、その答えに従う。fn の戻り値を返す (skip なら None)。"""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", step_id):
         _err(f"step: 工程 ID は英数字と _ . - だけにする: '{step_id}'")
@@ -469,7 +476,11 @@ def step(step_id: str, fn: Callable[[dict[str, str]], Any], desc: str = "",
         try:
             if os.environ.get("WF_FAIL_STEP") == step_id and attempt == 1:
                 raise RuntimeError(f"injected failure (WF_FAIL_STEP={step_id})")
-            result = fn(dict(values))
+            S.kind = kind
+            try:
+                result = fn(dict(values))
+            finally:
+                S.kind = ""
         except AskFailed:
             (sdir / "status").write_text("failed\n")
             _err(f"工程 {step_id} で agent から有効な答えを得られなかった")
