@@ -105,6 +105,12 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 - skill を各社の小さいモデル (claude haiku・codex・agy) で測る手動の評価は `scripts/skill-eval/multi-model.py`。採点は `evals/<case>/multi-model.json` の決定的な項目、基準は `.github/skill-eval/multi-model/<name>.json`。手順は `.github/skill-eval/multi-model.md`
 - eval は `skills/<name>/evals/` (`<case>/` と `trigger-eval.json`)。無い skill は初回に AI が作る。評価結果の推移の SSoT は `.github/skill-eval/history/<name>.jsonl`。仕組み・必要な設定は `.github/skill-eval/README.md`
 
+## pr-conflict (PR のコンフリクト検知)
+
+- `.github/workflows/pr-conflict.yml` が main への push と PR の作成・push のたびに open な PR を全部調べ、base とコンフリクトした PR の head に commit status `pr-conflict` (failure) を付ける。コンフリクトした PR では `pull_request` の CI が走らないので、この印が唯一の合図になる
+- 自分の PR に `pr-conflict` の failure が付いたら、ユーザーに聞かずに直す。base を merge する (rebase・force push はしない) → コンフリクトを解消する → push → CI が通るまで見届ける。生成物 (`marketplace.json`・`catalog.json`) は手で混ぜず、base 側の版に戻してから `scripts/marketplace/generate.sh` で作り直す
+- 判定は `scripts/pr-conflict/detect.sh` (GitHub の `mergeable` を使わず `git merge-tree` で試す)、印は `scripts/pr-conflict/set-status.sh`。変えたら `scripts/pr-conflict/check/run.sh` を通す (CI は `.github/workflows/pr-conflict-check.yml`)。仕組み・直し方・手動実行は `.github/pr-conflict/README.md`
+
 ## kotlin-style の PreviewRoot 一式
 
 - `skills/kotlin-style/assets/preview-root/` (Kotlin の一式と `manifest.json`) は、`skills/kotlin-style/scripts/preview_root.py` がプロジェクトに置く。一式を手でコピーした写しを repo の他の場所に持たない (eval の fixture も `place-files.sh` から install script で置く)
