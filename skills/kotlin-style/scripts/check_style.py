@@ -460,6 +460,43 @@ PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|Dyn
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
 PREVIEW_ROOT_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*(?:PreviewRoot\s*\{|\w+PreviewTemplate\s*\()")
+# `text = "Click me"` / `enabled = true` / `size = ButtonSize.Medium` passed to a composable in a preview
+PREVIEW_FIXED_ARG = re.compile(
+    r"(?<![\w.])(\w+)\s*=\s*(\"[^\"\n]*\"|true|false|-?\d[\w.]*|[A-Z]\w*\.[A-Z]\w*)\s*(?=[,)\n])"
+)
+PREVIEW_CALL_NAME = re.compile(r"(\w+)\s*(?:\.\s*\w+\s*)*$")
+
+
+def _innermost_call(text: str, start: int, pos: int) -> str | None:
+    """The name of the call whose argument list holds `pos` (`stringParameter.nullable(` gives stringParameter)."""
+    depth = 0
+    for i in range(pos - 1, start - 1, -1):
+        c = text[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            if depth == 0:
+                m = re.search(r"([\w.]+)\s*$", text[max(start, i - 80) : i])
+                return m.group(1).split(".")[0] if m else None
+            depth -= 1
+        elif c in "{}" and depth == 0:
+            return None
+    return None
+
+
+def _preview_fixed_args(text: str, raw: str, start: int, end: int) -> list[str]:
+    """Fixed values passed to composables inside a preview body (not to xxxParameter / event)."""
+    found = []
+    for m in PREVIEW_FIXED_ARG.finditer(text, start, end):
+        call = _innermost_call(text, start, m.start())
+        if call is None or call.endswith("Parameter") or call.endswith("Event") or call in ("event", "listOf", "hints"):
+            continue
+        if not call[:1].isupper():
+            continue  # composables are PascalCase; dp(), Color(...) and the like are values
+        found.append(f"{m.group(1)} = {raw[m.start(2) : m.end(2)]}")
+    return found
+
+
 THEME_CALL = re.compile(r"(?<![\w.])\w*Theme\s*(?:\([^()]*\)\s*)?\{")
 EMPTY_BLOCK = re.compile(r"\{\s*\}")
 NOT_A_LAMBDA_BLOCK = re.compile(
@@ -888,6 +925,22 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
             continue
         body = PREVIEW_ROOT_BODY.match(text, close + 1)
         lineno = line_of(fn.start())
+        open_brace = text.find("{", close + 1)
+        body_end = _match_brace(text, open_brace) if open_brace > 0 else -1
+        fixed = _preview_fixed_args(text, "\n".join(raw_lines), open_brace, body_end) if body_end > 0 else []
+        if fixed:
+            findings.append(
+                Finding(
+                    "preview-root",
+                    display,
+                    lineno,
+                    "Fixed values are passed in a preview: " + ", ".join(fixed[:6]) + ". Pass each through the "
+                    "xxxParameter of its type (stringParameter / booleanParameter / enumParameter ...) so it can be "
+                    "changed from the interactive preview; keep it fixed only when nobody needs to change it.",
+                    snippet(lineno),
+                    "check",
+                )
+            )
         if body is None:
             findings.append(
                 Finding(

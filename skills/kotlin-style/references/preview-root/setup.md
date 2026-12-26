@@ -58,10 +58,12 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/preview_root.py install --project <プロジ
 
 ## Step 6: 報告する
 
+kit を置くだけで、既存の Composable や Preview は書き換えない・足さない。Preview を書くのは、ユーザーに頼まれたときだけ。
+
 次を書く。
 
 - 入れた場所・package・テーマ・Material の版・tier (`OK preview-root-install` の行のとおり)
-- 入れなかった tier と、その理由 (使われている型が無い)
+- 入れなかった tier と、その理由 (`OK preview-root-install` の `skipped_tiers=` の tier。使われている型が無い) と、足す方法 (`--tier` を上げて再実行)
 - コンパイルの結果
 - `KEEP` になったファイルと、種別を足す候補の型
 - 使い方の入口: Preview を `= PreviewRoot { }` で包み、引数を `stringParameter(default = ...)` などで渡すと、interactive preview の下のパネルから変えられる

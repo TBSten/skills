@@ -362,6 +362,29 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "preview-root"), [8, 14])
 
+    def test_preview_fixed_values_are_candidates(self):
+        src = (
+            "@Preview\n@Composable\nprivate fun A() = PreviewRoot {\n"
+            "    MyButton(\n"
+            "        text = \"Click me\",\n"
+            "        enabled = true,\n"
+            "        size = ButtonSize.Medium,\n"
+            "        padding = 8.dp,\n"
+            "        onClick = event(name = \"onClick\"),\n"
+            "        label = stringParameter(default = \"a\", name = \"label\"),\n"
+            "    )\n}\n"
+            "@Preview\n@Composable\nprivate fun B() = PreviewRoot {\n"
+            "    MyButton(\n        text = stringParameter(default = \"x\"),\n    )\n}\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".kt", delete=False) as f:
+            f.write(src)
+        try:
+            found = [x for x in check_style.check_file(f.name, f.name) if x.rule == "preview-root"]
+        finally:
+            os.unlink(f.name)
+        self.assertEqual([(f.line, f.severity) for f in found], [(3, "check")])
+        self.assertIn('text = "Click me", enabled = true, size = ButtonSize.Medium, padding = 8.dp.', found[0].message)
+
     def test_ja_ascii_space(self):
         src = (
             "// Kotlinのコード\n"        # 1

@@ -572,7 +572,8 @@ def install(args: argparse.Namespace) -> int:
     print(
         f"OK preview-root-install: dest={dest} package={package} theme={theme} material={material} "
         f"platform={platform} tier={tier} added={counts['add']} same={counts['same']} kept={counts['keep']} "
-        f"overwritten={counts['overwrite']}" + (" dry-run" if args.dry_run else "")
+        f"overwritten={counts['overwrite']} skipped_tiers={','.join(str(n) for n in range(tier + 1, MAX_TIER + 1)) or 'none'}"
+        + (" dry-run" if args.dry_run else "")
     )
     return 0
 
