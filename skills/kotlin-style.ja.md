@@ -80,7 +80,7 @@ ui/home/ 以下の Kotlin の書き方をチェックして
 | `positive-condition` | 否定形の条件 (`!x`) を避け、肯定形で書く | script |
 | `no-else-on-sealed-when` | sealed / enum の `when` に `else` を書かない | script (候補) |
 | `when-for-closed-types` | enum / sealed の分岐は `if` ではなく `when` で書く | script (候補) |
-| `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | レビュー |
+| `prefer-function-over-sealed-dispatch` | sealed + `when` の網羅性を活かさないなら関数にする | script (候補) |
 | `early-return` | `?: return` / `?: throw` で早く抜ける | レビュー |
 | `no-deep-if-nesting` | 1 つの関数の中で `if` を 3 段以上ネストさせない | script |
 | `prefer-in-set-of` | 同じ値を `==` で複数の候補と比べて `\|\|` でつながず、`in setOf(...)` で書く | script |

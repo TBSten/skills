@@ -80,7 +80,7 @@ The rules live in [`kotlin-style/references/rules/`](./kotlin-style/references/r
 | `positive-condition` | Avoid negated conditions (`!x`); write them in positive form | script |
 | `no-else-on-sealed-when` | No `else` in a `when` over a sealed type or enum | script (candidate) |
 | `when-for-closed-types` | Branch on an enum / sealed type with `when`, not `if` | script (candidate) |
-| `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | review |
+| `prefer-function-over-sealed-dispatch` | Use a function instead of a sealed type when the `when` exhaustiveness is not used | script (candidate) |
 | `early-return` | Leave early with `?: return` / `?: throw` | review |
 | `no-deep-if-nesting` | Do not nest `if` 3 or more levels deep in one function | script |
 | `prefer-in-set-of` | Write `x in setOf(a, b)` instead of comparing the same value with `==` and `\|\|` | script |

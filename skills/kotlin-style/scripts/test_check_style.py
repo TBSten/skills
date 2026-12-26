@@ -371,6 +371,15 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "state-as-sealed-interface"), [1, 8])
 
+    def test_dispatch_function_is_a_candidate(self):
+        src = (
+            "fun dispatch(action: UiAction) {\n    when (action) {\n        is UiAction.A -> a()\n    }\n}\n"  # 1
+            "fun label(kind: Kind): String = when (kind) {\n    Kind.A -> \"a\"\n}\n"                           # maps to a value: ok
+            "fun f(a: Kind, b: Int) = when (a) {\n    else -> 1\n}\n"                                           # two parameters: ok
+            "fun g(a: Kind) {\n    when (other) {\n        else -> 1\n    }\n}\n"                               # another subject: ok
+        )
+        self.assertEqual(self.only(src, "prefer-function-over-sealed-dispatch"), [1])
+
     def test_preview_fixed_values_are_candidates(self):
         src = (
             "@Preview\n@Composable\nprivate fun A() = PreviewRoot {\n"

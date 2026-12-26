@@ -460,6 +460,10 @@ PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|Dyn
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
 PREVIEW_ROOT_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*(?:PreviewRoot\s*\{|\w+PreviewTemplate\s*\()")
+# `fun dispatch(action: UiAction) { when (action) { ... } }`: a Unit function that only switches on its one parameter
+DISPATCH_FUN = re.compile(
+    r"(?<![\w.])fun\s+(\w+)\s*\(\s*(\w+)\s*:\s*([A-Z]\w*)\s*,?\s*\)\s*\{\s*when\s*\(\s*(\w+)\s*\)"
+)
 # `class XxxState(val isLoading: Boolean, val error: Throwable?)`: a flag next to nullables
 STATE_CLASS = re.compile(r"(?<![\w.])class\s+(\w+)\s*(?:<[^>]*>\s*)?\(")
 STATE_FLAG = re.compile(r"(?<![\w.])va[lr]\s+(is[A-Z]\w*)\s*:\s*Boolean(?![\w?])")
@@ -686,6 +690,22 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
         return raw_lines[lineno - 1].strip() if lineno - 1 < len(raw_lines) else ""
 
     findings: list[Finding] = []
+    for m in DISPATCH_FUN.finditer(text):
+        if m.group(2) != m.group(4):
+            continue
+        lineno = line_of(m.start())
+        findings.append(
+            Finding(
+                "prefer-function-over-sealed-dispatch",
+                display,
+                lineno,
+                f"{m.group(1)}({m.group(2)}: {m.group(3)}) only switches on its parameter. If {m.group(3)} is a sealed type "
+                "made to be dispatched here (callers build an element, this when takes it apart), call a function "
+                "per element instead (onItemClick(itemId = ...)).",
+                snippet(lineno),
+                "check",
+            )
+        )
     for m in STATE_CLASS.finditer(text):
         close = _match_paren(text, m.end() - 1)
         if close < 0:
