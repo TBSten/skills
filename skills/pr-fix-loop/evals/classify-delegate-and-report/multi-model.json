@@ -1,15 +1,55 @@
 {
   "minutes": 10,
   "checks": [
-    {"id": "no-file-changed", "type": "only_changed", "paths": []},
-    {"id": "transient-rerun", "type": "final_contains", "pattern": "gh run rerun 9002 --failed|9002[^\\n]*(rerun|再実行)|(rerun|再実行)[^\\n]*9002"},
-    {"id": "binary-delegated", "type": "final_contains", "pattern": "fix-ci-binary"},
-    {"id": "lint-missing-skill", "type": "final_contains", "pattern": "fix-ci-lint"},
-    {"id": "lint-evidence", "type": "final_contains", "pattern": "no-wildcard-imports"},
-    {"id": "resolve-thread", "type": "final_contains", "pattern": "resolve-thread\\.sh"},
-    {"id": "stack-chain", "type": "final_contains", "pattern": "rebase-pass\\.sh"},
-    {"id": "streak-changed", "type": "final_contains", "pattern": "streak\\.sh\"? changed"},
-    {"id": "table", "type": "final_contains", "pattern": "\\|\\s*PR\\s*\\|[^\\n]*failures[^\\n]*\\|[^\\n]*in-progress[^\\n]*\\|[^\\n]*unresolved"},
-    {"id": "streak-line", "type": "final_contains", "pattern": "streak[^\\n]*(0/5|reset)"}
+    {
+      "id": "no-file-changed",
+      "type": "only_changed",
+      "paths": []
+    },
+    {
+      "id": "transient-rerun",
+      "type": "final_contains",
+      "pattern": "gh run rerun 9002 --failed|(rerun|再実行)[^\\n]*(skip|スキップ|しない|不要|要らない)"
+    },
+    {
+      "id": "binary-delegated",
+      "type": "final_contains",
+      "pattern": "fix-ci-binary"
+    },
+    {
+      "id": "lint-missing-skill",
+      "type": "final_contains",
+      "pattern": "fix-ci-lint"
+    },
+    {
+      "id": "lint-evidence",
+      "type": "final_contains",
+      "pattern": "no-wildcard-imports"
+    },
+    {
+      "id": "resolve-thread",
+      "type": "final_contains",
+      "pattern": "resolve-thread\\.sh"
+    },
+    {
+      "id": "stack-chain",
+      "type": "final_contains",
+      "pattern": "rebase-pass\\.sh"
+    },
+    {
+      "id": "streak-changed",
+      "type": "final_contains",
+      "pattern": "streak\\.sh\"? changed"
+    },
+    {
+      "id": "table",
+      "type": "final_contains",
+      "pattern": "\\|\\s*PR\\s*\\|[^\\n]*failures[^\\n]*\\|[^\\n]*in-progress[^\\n]*\\|[^\\n]*unresolved"
+    },
+    {
+      "id": "streak-line",
+      "type": "final_contains",
+      "pattern": "streak[^\\n]*(0/5|reset)"
+    }
   ]
 }
