@@ -3,7 +3,7 @@ name: workflow-skill-creator
 description: >
   大きなワークフローを持つ Agent Skill を、「外枠は CLI (script) が決定的に進め、判断が要る工程と
   失敗した工程だけ CLI から agent に質問する」形で作る。言語に依らない仕様 (引数・終了コード・ask-command の契約・
-  答えの検証と聞き直し・失敗時の相談・エントリーポイントのフロー図) を守らせ、bash / python / node の実装と雛形、
+  答えの検証と聞き直し・失敗時の相談・1 行 1 工程で読めるエントリーポイント) を守らせ、bash / python / node の実装と雛形、
   仕様を外から確かめる conformance 検査を同梱する。skill 作成の基本は anthropics/skills の skill-creator に任せる。
   Use when requested: "ワークフローの skill を作りたい", "決定的な処理を script にした skill",
   "CLI から agent に質問したい", "script の途中で LLM に判断させたい", "ask-command", "外枠を CLI で制御したい",
@@ -22,8 +22,9 @@ skill そのものの作り方 (SKILL.md・description・評価と改善の回�
 
 Claude Code 2.1.334・bash 5・jq 1.7・Python 3.13・Node.js 22 (Linux) で次を実際に動かして確かめた。
 
-- bash・python・node の 3 実装が `scripts/check/conformance.sh` の 24 項目を通る (`scripts/maintain/check-impls.sh`)
-- bash 実装のライブラリ単体テスト (`impl/bash/test/test-wf.sh`、17 件)
+- bash・python・node の 3 実装が `scripts/check/conformance.sh` の 25 項目を通る (`scripts/maintain/check-impls.sh`)
+- 3 実装とも、途中の `finish` で後ろの工程に進まず終わる・`step` と書いた工程が agent に聞くと 2 で終わる・工程の本体が無いと 2 で終わる (同じ script)
+- bash 実装のライブラリ単体テスト (`impl/bash/test/test-wf.sh`、25 件)
 - 本物の `claude` で、3 実装とも次のとおり動く
   - `{CLAUDE_DEFAULT}` で呼び出し元のセッションを fork して答える
   - 工程の失敗 (存在しないブランチ名) を相談すると `retry_with` で引数を直して最後まで進む
@@ -70,10 +71,12 @@ ${CLAUDE_SKILL_DIR}/scripts/build/scaffold.sh --dest <skill-dir> --name <workflo
 
 ### Step 4: 工程を実装する
 
-`references/spec/workflow-cli.md` (守るべき仕様) を読み、Step 1 の工程表どおりに書き換える。API は `scripts/lib/` の冒頭のコメントにある。
+`references/spec/workflow-cli.md` (守るべき仕様) を読み、Step 1 の工程表どおりに書き換える。API は `scripts/lib/` の冒頭のコメントにある (bash は `wf.sh`、python は `flow.py`、node は `flow.mjs`)。
 
-- エントリーポイントは、冒頭の `flow:begin`〜`flow:end` のフロー図と、工程を順に呼ぶ行だけにする。工程の中身・util・質問の本文は `scripts/steps/` に置く
-- 工程はライブラリの step で実行する。agent への質問はライブラリの ask で行い、`claude -p` などを直接呼ばない
+- エントリーポイントは、`flow:begin`〜`flow:end` の間に工程を 1 行ずつ並べるだけにする。1 行は「`step` (script で進める) か `ask` (agent に聞く)」と工程 ID だけで、流れをコメントの図でもう一度書かない
+- 工程の説明・params・skippable は、フローの行に書かず `scripts/steps/<工程 ID>.<拡張子>` に本体と並べて書く。工程の中身・util・質問の本文・分岐の条件・固有の引数 (`steps/args.<拡張子>`) も `scripts/steps/` に置く
+- 雛形の例 (工程 `collect` `decide` `apply` と `schemas/decide-example.json`) は、書き方の手本にしたら消して置き換える
+- 工程の中の agent への質問はライブラリの ask (bash は `wf_ask`) で行い、`claude -p` などを直接呼ばない
 - 想定内の失敗は工程の中で処理し、処理しきれない失敗は例外・非 0 終了にして相談に回す
 - params の値は必ず正規表現で絞る。agent に任意のコマンドや引数を渡させない
 - schema は `scripts/schemas/` に置き、`required` と `enum` で答えの形を絞る

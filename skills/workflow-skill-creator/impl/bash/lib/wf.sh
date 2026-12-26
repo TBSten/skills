@@ -3,16 +3,32 @@
 # 生成した skill の scripts/lib/ にコピーして source する。
 # このファイルは手で編集しない。更新は workflow-skill-creator の scaffold.sh --update-lib で行う。
 #
-# エントリーポイントから使う関数:
-#   wf_setup "$@"            標準の引数を処理し、聞き方を決めて疎通確認する。
-#                            固有の引数は、関数 wf_on_arg ARG (受け取ったら 0 を返す) を定義すると渡される。
-#                            wf_usage_extra を定義すると --help に足される
-#   wf_step ID [--desc 説明] [--skippable] [--param NAME=値 --pattern NAME=正規表現]... -- 関数 [引数...]
-#                            工程を実行する。失敗したら agent に相談する。param は工程の中で $WF_PARAM_NAME で読める
-#   wf_done JSON             結果の JSON を stdout の最後の行に出して 0 で終わる
-# 工程 (steps/) から使う関数:
+# エントリーポイントから使う関数 (flow:begin〜flow:end の間に、1 行 1 工程で書く):
+#   wf_setup "$@"            標準の引数を処理し、steps/*.sh を source し、聞き方を決めて疎通確認する
+#   step ID                  script で進める工程を実行する。本体は steps/ の関数 step_<ID> (ID の - と . は _ に読み替える)
+#   ask ID                   agent に聞く工程を実行する。本体の置き方は step と同じで、中で wf_ask を呼ぶ
+#                            (step の工程が wf_ask を呼ぶと 2 で終わる。聞く工程は必ず ask と書く)
+#   finish [JSON]            結果の JSON を stdout の最後の行に出して 0 で終わる。
+#                            JSON を省くと $WF_WORK_DIR/result.json、それも無ければ {"status":"done"} を出す
+#                            (result.json は wf_setup が消すので、前回の実行の結果は出ない)
+#   分岐は「if 条件の関数; then step ID; fi」と書く。条件の関数は、その値を作る工程のファイルに置く
+# 工程のファイル (steps/<ID>.sh) に書くもの:
+#   step_<ID>()              工程の本体。失敗は非 0 終了で表す (失敗したら lib が agent に相談する)
+#   step_<ID>_meta()         工程の説明と、agent が変えてよい値。中で次を呼ぶ (どれも省ける)
+#                              desc "何をする工程か"            失敗時の相談に使う
+#                              param NAME 値 '正規表現'         工程の中で $WF_PARAM_NAME で読める
+#                              skippable                        飛ばしても後の工程が成り立つときだけ
 #   wf_ask [--no-context] ID SCHEMA_FILE < 質問本文
 #                            答えの JSON を stdout に出す。答えを得られなければ、CLI はその工程の後で 4 で終わる
+#   固有の引数は steps/args.sh に置く: 関数 wf_on_arg ARG (受け取ったら 0 を返す) と wf_usage_extra (--help に足す文)。
+#                            wf_on_arg には引数が 1 個ずつ渡るので、値は --base=main のように = でつなぐ形で受ける。
+#                            値の形は wf_on_arg の中で検査し、合わなければ exit 2 する (工程が進んでから弾かれない)
+#   工程の stdout は CLI の stdout にそのまま出る。最後の行を結果の JSON にするため、コマンドの出力は >&2 に回す
+#   retry_with で直った param は、その工程の中でしか読めない。後の工程でも使う値は $WF_WORK_DIR に書き残す
+#   $SCRIPT_DIR              エントリーポイントのディレクトリ (schemas/ を指すのに使う)
+# 低い層 (step / ask が使う。直接呼んでもよい):
+#   wf_step ID [--desc 説明] [--skippable] [--param NAME=値 --pattern NAME=正規表現]... -- 関数 [引数...]
+#   wf_done JSON
 #
 # 環境変数: WF_STATE_DIR (.wf)  WF_ASK_TIMEOUT (600)  WF_ASK_RETRIES (2)  WF_RECOVER_MAX (2)  WF_FAIL_STEP
 #           WF_ASK_COMMAND  WF_CONTEXT_FILE  WF_RUN_ID  WF_ASK_POLL_INTERVAL (2)
@@ -26,6 +42,11 @@ ASK_MIN_CLAUDE_VERSION="2.1.132"
 : "${WF_ASK_POLL_INTERVAL:=2}"
 : "${WF_RECOVER_MAX:=2}"
 : "${WF_RUN_ID:=$(date +%Y%m%d-%H%M%S)-$$}"
+
+# エントリーポイント (この lib を source したファイル) のディレクトリ
+if [ -z "${SCRIPT_DIR:-}" ] && [ -n "${BASH_SOURCE[1]:-}" ]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)"
+fi
 
 ASK_MODE=""
 ASK_SPEC=""
@@ -356,7 +377,13 @@ USAGE
 }
 
 wf_setup() {
-  local spec=""
+  local spec="" _wf_f
+  if [ -n "${SCRIPT_DIR:-}" ] && [ -d "$SCRIPT_DIR/steps" ]; then
+    for _wf_f in "$SCRIPT_DIR"/steps/*.sh; do
+      # shellcheck disable=SC1090
+      if [ -f "$_wf_f" ]; then source "$_wf_f"; fi
+    done
+  fi
   while [ $# -gt 0 ]; do
     case "$1" in
       --ask-command=*)  spec="${1#*=}" ;;
@@ -381,11 +408,15 @@ wf_setup() {
   ask_preflight || exit 4
   WF_WORK_DIR="$WF_STATE_DIR/work"
   mkdir -p "$WF_WORK_DIR" "$WF_STATE_DIR/steps/$WF_RUN_ID"
-  rm -f "$WF_STATE_DIR/.ask-failed"
+  rm -f "$WF_STATE_DIR/.ask-failed" "$WF_STATE_DIR/.ask-in-script-step" "$WF_WORK_DIR/result.json"
   export WF_WORK_DIR
 }
 
 wf_ask() {
+  if [ "${_WF_KIND:-}" = script ]; then
+    : > "$WF_STATE_DIR/.ask-in-script-step"
+    return 2
+  fi
   local rc=0
   ask_agent "$@" || rc=$?
   if [ "$rc" != 0 ]; then : > "$WF_STATE_DIR/.ask-failed"; fi
@@ -396,6 +427,36 @@ wf_done() {
   jq -c . <<<"$1"
   exit 0
 }
+
+finish() {
+  if [ $# -gt 0 ]; then wf_done "$1"; fi
+  if [ -s "$WF_WORK_DIR/result.json" ]; then wf_done "$(cat "$WF_WORK_DIR/result.json")"; fi
+  wf_done '{"status":"done"}'
+}
+
+# step_<ID>_meta の中で呼ぶ宣言
+desc()      { _WF_M_DESC="${1:-}"; }
+skippable() { _WF_M_SKIP=1; }
+param() {
+  if [ $# -ne 3 ]; then _ask_err "param は「param NAME 値 '正規表現'」の 3 つで書く (渡されたのは $# 個: $*)"; exit 2; fi
+  _WF_M_PARAMS+=(--param "$1=$2" --pattern "$1=$3")
+}
+
+_wf_flow_step() {
+  local kind="$1" id="${2:-}"
+  if [ $# -ne 2 ]; then _ask_err "工程は「step ID」「ask ID」の形で書く (説明や params は steps/ の step_<ID>_meta に置く): $*"; exit 2; fi
+  local fn="step_${id//[-.]/_}"
+  if ! declare -F "$fn" >/dev/null; then
+    _ask_err "工程 $id: 関数 $fn が無い。${SCRIPT_DIR:-scripts}/steps/$id.sh に定義する"; exit 2
+  fi
+  _WF_M_DESC="" _WF_M_SKIP=0 _WF_M_PARAMS=()
+  if declare -F "${fn}_meta" >/dev/null; then "${fn}_meta"; fi
+  local -a opts=(--desc "$_WF_M_DESC")
+  if [ "$_WF_M_SKIP" = 1 ]; then opts+=(--skippable); fi
+  _WF_KIND="$kind" wf_step "$id" "${opts[@]}" ${_WF_M_PARAMS[@]+"${_WF_M_PARAMS[@]}"} -- "$fn"
+}
+step() { _wf_flow_step script "$@"; }
+ask()  { _wf_flow_step ask "$@"; }
 
 _wf_recover_schema() {
   # $1: actions (空白区切り) $2: params の名前 (空白区切り) $3: params の正規表現 (改行区切り、名前と同順)
@@ -460,12 +521,17 @@ wf_step() {
       (
         set -e
         for i in "${!pnames[@]}"; do export "WF_PARAM_${pnames[$i]}=${pvals[$i]}"; done
+        export _WF_KIND="${_WF_KIND:-}"
         "$fn" "$@"
       ) 2>"$log"
       rc=$?
       set -e
     fi
     cat "$log" >&2
+    if [ -e "$WF_STATE_DIR/.ask-in-script-step" ]; then
+      echo failed > "$sdir/status"
+      _ask_err "工程 $id は step なのに wf_ask を呼んだ。エントリーポイントで「ask $id」と書く"; exit 2
+    fi
     if [ -e "$WF_STATE_DIR/.ask-failed" ]; then
       echo failed > "$sdir/status"
       _ask_err "工程 $id で agent から有効な答えを得られなかった"; exit 4

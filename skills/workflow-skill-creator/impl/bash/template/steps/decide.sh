@@ -1,4 +1,8 @@
 # decide: agent に判断を聞く (TODO: 質問と schema を置き換える)
+step_decide_meta() {
+  desc "最初に整理するファイルを agent に選ばせる"
+}
+
 step_decide() {
   local answer
   answer=$(wf_ask decide-example "$SCRIPT_DIR/schemas/decide-example.json" <<EOF

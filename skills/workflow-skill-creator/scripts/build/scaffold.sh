@@ -45,7 +45,7 @@ lang_conf() {
 
 copy_lib() {
   mkdir -p "$dest/scripts/lib" "$dest/scripts/hooks"
-  cp "$IMPL/$lang/lib/$LIB" "$dest/scripts/lib/$LIB"
+  cp "$IMPL/$lang/lib/"* "$dest/scripts/lib/"
   cp "$IMPL/shared/stop-pending-check.sh" "$dest/scripts/hooks/stop-pending-check.sh"
   chmod +x "$dest/scripts/hooks/stop-pending-check.sh"
 }
