@@ -460,6 +460,51 @@ PREVIEW_ANNOTATION = re.compile(r"@Preview(?:LightDark|ScreenSizes|FontScale|Dyn
 PREVIEW_FUN = re.compile(r"(?<![\w.])fun\s+\w+\s*\(")
 PREVIEW_PROVIDER_SUPER = re.compile(r"[:,]\s*(?:Collection)?PreviewParameterProvider\s*<")
 PREVIEW_ROOT_BODY = re.compile(r"\s*(?::\s*Unit\s*)?=\s*(?:PreviewRoot\s*\{|\w+PreviewTemplate\s*\()")
+# `fun dispatch(action: UiAction) { when (action) { ... } }`: a Unit function that only switches on its one parameter
+DISPATCH_FUN = re.compile(
+    r"(?<![\w.])fun\s+(\w+)\s*\(\s*(\w+)\s*:\s*([A-Z]\w*)\s*,?\s*\)\s*\{\s*when\s*\(\s*(\w+)\s*\)"
+)
+# `class XxxState(val isLoading: Boolean, val error: Throwable?)`: a flag next to nullables
+STATE_CLASS = re.compile(r"(?<![\w.])class\s+(\w+)\s*(?:<[^>]*>\s*)?\(")
+STATE_FLAG = re.compile(r"(?<![\w.])va[lr]\s+(is[A-Z]\w*)\s*:\s*Boolean(?![\w?])")
+STATE_NULLABLE = re.compile(r"(?<![\w.])va[lr]\s+(\w+)\s*:\s*[^,=\n]*\?(?=\s*(?:=|,|$|\n))")
+# `text = "Click me"` / `enabled = true` / `size = ButtonSize.Medium` passed to a composable in a preview
+PREVIEW_FIXED_ARG = re.compile(
+    r"(?<![\w.])(\w+)\s*=\s*(\"[^\"\n]*\"|true|false|-?\d[\w.]*|[A-Z]\w*\.[A-Z]\w*)\s*(?=[,)\n])"
+)
+PREVIEW_CALL_NAME = re.compile(r"(\w+)\s*(?:\.\s*\w+\s*)*$")
+
+
+def _innermost_call(text: str, start: int, pos: int) -> str | None:
+    """The name of the call whose argument list holds `pos` (`stringParameter.nullable(` gives stringParameter)."""
+    depth = 0
+    for i in range(pos - 1, start - 1, -1):
+        c = text[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            if depth == 0:
+                m = re.search(r"([\w.]+)\s*$", text[max(start, i - 80) : i])
+                return m.group(1).split(".")[0] if m else None
+            depth -= 1
+        elif c in "{}" and depth == 0:
+            return None
+    return None
+
+
+def _preview_fixed_args(text: str, raw: str, start: int, end: int) -> list[str]:
+    """Fixed values passed to composables inside a preview body (not to xxxParameter / event)."""
+    found = []
+    for m in PREVIEW_FIXED_ARG.finditer(text, start, end):
+        call = _innermost_call(text, start, m.start())
+        if call is None or call.endswith("Parameter") or call.endswith("Event") or call in ("event", "listOf", "hints"):
+            continue
+        if not call[:1].isupper():
+            continue  # composables are PascalCase; dp(), Color(...) and the like are values
+        found.append(f"{m.group(1)} = {raw[m.start(2) : m.end(2)]}")
+    return found
+
+
 THEME_CALL = re.compile(r"(?<![\w.])\w*Theme\s*(?:\([^()]*\)\s*)?\{")
 EMPTY_BLOCK = re.compile(r"\{\s*\}")
 NOT_A_LAMBDA_BLOCK = re.compile(
@@ -645,6 +690,43 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
         return raw_lines[lineno - 1].strip() if lineno - 1 < len(raw_lines) else ""
 
     findings: list[Finding] = []
+    for m in DISPATCH_FUN.finditer(text):
+        if m.group(2) != m.group(4):
+            continue
+        lineno = line_of(m.start())
+        findings.append(
+            Finding(
+                "prefer-function-over-sealed-dispatch",
+                display,
+                lineno,
+                f"{m.group(1)}({m.group(2)}: {m.group(3)}) only switches on its parameter. If {m.group(3)} is a sealed type "
+                "made to be dispatched here (callers build an element, this when takes it apart), call a function "
+                "per element instead (onItemClick(itemId = ...)).",
+                snippet(lineno),
+                "check",
+            )
+        )
+    for m in STATE_CLASS.finditer(text):
+        close = _match_paren(text, m.end() - 1)
+        if close < 0:
+            continue
+        header = text[m.end() : close]
+        flags = STATE_FLAG.findall(header)
+        nullables = STATE_NULLABLE.findall(header)
+        if flags and nullables:
+            lineno = line_of(m.start())
+            findings.append(
+                Finding(
+                    "state-as-sealed-interface",
+                    display,
+                    lineno,
+                    f"{m.group(1)} has the Boolean flag {', '.join(flags)} next to the nullable {', '.join(nullables)}. "
+                    "If the flag changes what a nullable means (loading / loaded / failed), make it a sealed interface "
+                    "with one element per state; independent flags are fine.",
+                    snippet(lineno),
+                    "check",
+                )
+            )
     # `||` inside an `x == a || x == b` chain is reported as prefer-in-set-of, not and-only-condition.
     chain_starts = set(set_of_chains(text))
     chain_text = list(text)
@@ -888,6 +970,22 @@ def block_checks(code_lines: list[str], raw_lines: list[str], display: str) -> l
             continue
         body = PREVIEW_ROOT_BODY.match(text, close + 1)
         lineno = line_of(fn.start())
+        open_brace = text.find("{", close + 1)
+        body_end = _match_brace(text, open_brace) if open_brace > 0 else -1
+        fixed = _preview_fixed_args(text, "\n".join(raw_lines), open_brace, body_end) if body_end > 0 else []
+        if fixed:
+            findings.append(
+                Finding(
+                    "preview-root",
+                    display,
+                    lineno,
+                    "Fixed values are passed in a preview: " + ", ".join(fixed[:6]) + ". Pass each through the "
+                    "xxxParameter of its type (stringParameter / booleanParameter / enumParameter ...) so it can be "
+                    "changed from the interactive preview; keep it fixed only when nobody needs to change it.",
+                    snippet(lineno),
+                    "check",
+                )
+            )
         if body is None:
             findings.append(
                 Finding(
@@ -1109,6 +1207,7 @@ def warnings_as_errors_findings(paths: list[str]) -> list[Finding]:
 def setup_notices(paths: list[str]) -> list[str]:
     """`SETUP ...` lines for the projects of `paths` whose setup report is due (see setup_report.py notice)."""
     # Imported here: setup_report imports this module
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # also under python3 -I
     import setup_report
 
     lines = []

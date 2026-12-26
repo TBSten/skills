@@ -26,7 +26,7 @@ summary: Preview は = PreviewRoot { } で包み、中でテーマを包まな�
   - `PreviewRoot` が無い・種別の tier が足りない: この skill の `references/preview-root/setup.md`
   - 何度も出てくる型に種別が無い・プロジェクトの CompositionLocal を Environment に出したい: `references/preview-root/add-parameter.md`
   - 同じ形の Preview がいくつも並んでいる: `references/preview-root/generate-proposal.md`
-- Preview の包み方は script が error で出す。`event` やテーマの二重包みなど、それ以外は読んで確かめる。script は Preview の本体が `= PreviewRoot {` か `= XxxPreviewTemplate(` で始まるかを見る。見る注釈は `@Preview` と androidx の multipreview (`@PreviewLightDark` / `@PreviewScreenSizes` / `@PreviewFontScale` / `@PreviewDynamicColors`)。プロジェクト独自の multipreview 注釈を付けた関数はレビューで見る
+- Preview の包み方は script が error で出す。Preview の中で Composable に固定値 (文字列・`true`・数値・`Enum.Entry`) を渡している所は、script が候補 (check) で出す。触って変えたくなる値なら違反として、型に合う `xxxParameter` を直し方に書く。`event` やテーマの二重包みなど、それ以外は読んで確かめる。script は Preview の本体が `= PreviewRoot {` か `= XxxPreviewTemplate(` で始まるかを見る。見る注釈は `@Preview` と androidx の multipreview (`@PreviewLightDark` / `@PreviewScreenSizes` / `@PreviewFontScale` / `@PreviewDynamicColors`)。プロジェクト独自の multipreview 注釈を付けた関数はレビューで見る
 
 ```kotlin
 // NG
