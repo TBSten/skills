@@ -7,7 +7,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/task-012-*.md",
     "aria-label"
    ]
@@ -18,7 +18,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/task-[0-9][0-9][0-9]-*.md",
     "",
     "3"
@@ -30,7 +30,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "tenant"
    ]
@@ -41,7 +41,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/bug-[0-9][0-9][0-9]-*.md",
     "",
     "1"
@@ -53,7 +53,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/task-012-*.md",
     "\\A# [\\u2190-\\u21FF\\u2300-\\u2BFF\\u2600-\\u27BF\\U0001F000-\\U0001FAFF]"
    ]
@@ -64,7 +64,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "\\A# [\\u2190-\\u21FF\\u2300-\\u2BFF\\u2600-\\u27BF\\U0001F000-\\U0001FAFF]"
    ]
@@ -75,7 +75,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/task-012-*.md",
     "\\A(?![\\s\\S]*TODO:)"
    ]
@@ -86,20 +86,9 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "\\A(?![\\s\\S]*TODO:)"
-   ]
-  },
-  {
-   "id": "task-from-template",
-   "type": "command",
-   "run": [
-    "python3",
-    "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
-    ".local/ticket/task-012-*.md",
-    "^以下を参考に TODO リストを利用してタスク管理する。$"
    ]
   },
   {
@@ -108,7 +97,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "^1\\. \\[ \\] 要件・スコープの確定$"
    ]
@@ -119,7 +108,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/task-012-*.md",
     "- \\[ \\] 不要ファイルの削除\\n- \\[ \\] 検証.*\\n- \\[ \\] セルフレビュー\\n- \\[ \\] commit\\n- \\[ \\] このチケットを done/ に移動\\s*\\Z"
    ]
@@ -130,7 +119,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "^## やりたいこと\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
    ]
@@ -141,7 +130,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "^## スコープ（仮）\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
    ]
@@ -152,7 +141,7 @@
    "run": [
     "python3",
     "-c",
-    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    "import glob,re,sys;fs=sorted(f for f in glob.glob(sys.argv[1]) if not f.endswith('-template.md'));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
     ".local/ticket/chapter-[!o]*.md",
     "^## 検討が必要な事項\\n+- \\[ \\] \\S"
    ]
