@@ -14,6 +14,13 @@
       "synonyms": ["verification", "validate", "validation"],
       "skill_name": "prefix",
       "hint": "まず dev-<対象>/verify/ に置けないか考える。独立した skill にするなら verify-<対象> にする"
+    },
+    {
+      "canonical": "dev",
+      "meaning": "作る・開発する (対象ごとの skill の入口)",
+      "synonyms": ["develop", "development", "devel"],
+      "skill_name": "prefix",
+      "hint": "skill 名は dev-<対象> にする (例: intellij-plugin-dev -> dev-intellij-plugin)。<対象>-dev のように後ろに付けない"
     }
   ]
 }

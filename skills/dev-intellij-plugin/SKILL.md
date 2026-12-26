@@ -1,5 +1,5 @@
 ---
-name: intellij-plugin-dev
+name: dev-intellij-plugin
 description: >
   IntelliJ Platform / Android Studio 向けプラグインを、人手を最小化してエージェント主導で
   開発するためのツーリング・進め方リファレンス。「実装↔動作確認の自走フィードバックループ」を

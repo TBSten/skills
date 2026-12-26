@@ -32,6 +32,8 @@ skill / rule / prompt の名前と、skill の中のディレクトリ名・フ�
 
 - 🆖 `setup-react` (始める作業だけの skill)
 - 🆗 `dev-react` にして、始める手順は `skills/dev-react/setup/` に置く
+- 🆖 `intellij-plugin-dev` (`dev` を後ろに付ける)
+- 🆗 `dev-intellij-plugin`。`dev` は辞書で「先頭だけ」にしてあり、`<対象>-dev` は検査で弾かれる
 - 🆖 `react-verify`
 - 🆗 まず `skills/dev-react/verify/` に置けないかを考える。対象をまたいで使う検証なら、独立した `verify-<対象>` の skill にする
 
