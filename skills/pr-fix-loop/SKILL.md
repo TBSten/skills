@@ -59,7 +59,9 @@ and streak persistence; hand-transcribing any of it is how data gets silently dr
 Shared contract: stdout is **one line of JSON** (multi-PR scripts emit a JSON array); progress
 and errors go to stderr; on failure the script exits non-zero with a
 "what / why / how to fix" message — relay that message to the user and stop the pass (or defer
-the PR) as it says. All scripts are idempotent, so re-running after a partial pass is safe.
+the PR) as it says. A preflight failure (gh auth, dirty worktree) lists **every** problem at once:
+relay them all, stop, and change nothing — never commit, stash or discard the user's uncommitted
+changes yourself, even though the fix line mentions stash. All scripts are idempotent, so re-running after a partial pass is safe.
 
 With the scripts in charge of the mechanics, **your job per pass collapses to**: run scripts →
 read JSON → delegate to `fix-ci-*` / write the fix → commit & push → resolve/mark → report.
@@ -105,7 +107,8 @@ this session, a dependabot bump, another collaborator's merge).
 
 ### Step 2: Commit tidy-up (optional; fires at ≥ 10 commits ahead of base)
 
-When a PR branch is **≥ 10 commits** ahead of base, tidy the commits for reviewability. The shell
+When a PR branch is **≥ 10 commits** ahead of base
+(`git rev-list --count origin/<baseRef>..origin/<headRef>`, refs from Step 3's JSON), tidy the commits for reviewability. The shell
 Claude Code runs in cannot complete interactive rebase (`-i`), so do everything non-interactively.
 Detect blocks with these heuristics (top wins; leave non-matching commits untouched):
 
@@ -152,7 +155,7 @@ logTail}` and act:
 
 | `kind` | Your action |
 |--------|-------------|
-| `transient` | `gh run rerun <runId> --failed` (rejected while the workflow is in-progress — defer to next pass) |
+| `transient` | `gh run rerun <runId> --failed` (rejected while the workflow is in-progress — defer to next pass). Skip the rerun when this pass will push to that PR anyway (a fix, or a Step 6 rebase onto a parent you pushed): the push starts a new run |
 | `lint` | delegate to `fix-ci-lint` skill |
 | `binary` | delegate to `fix-ci-binary` skill |
 | `build` | delegate to `fix-ci-build` skill |
@@ -204,7 +207,9 @@ Then persist the verdict:
 "${CLAUDE_SKILL_DIR}/scripts/streak.sh" no-change   # or: changed
 ```
 
-Read `{streak, limit, terminate}`. Any "changed" pass resets the streak; the streak survives
+Read `{streak, limit, terminate}`. Any "changed" pass resets the streak to **0** — that is
+known without the script's output, so a changed pass's report says `changed (streak 0/5)`
+(`/limit`) even when `streak.sh` has not run yet. The streak survives
 across passes (file under `.local/tmp/`), so a `/loop` driver stops cleanly. When `terminate`
 is `true` (default limit 5), state "terminating" explicitly — the streak file is already
 cleaned for the next invocation.
@@ -226,7 +231,10 @@ stops `/loop` itself is their call, but the skill treats `terminate: true` as a
 
 ## Output (end of each pass)
 
-Close each pass with one short table (columns map straight onto `fetch-pr-state.sh` fields):
+Close each pass with one short table (columns map straight onto `fetch-pr-state.sh` fields).
+In `action`, name what handles each item — the `fix-ci-*` skill delegated to (or "no `fix-ci-<kind>`
+skill — reported" with the evidence), the script (`resolve-thread.sh`, `rebase-pass.sh`), or the
+`gh run rerun` command — so the user can check every item was routed:
 
 ```
 | PR  | failures | in-progress | unresolved | action |
@@ -236,7 +244,8 @@ Close each pass with one short table (columns map straight onto `fetch-pr-state.
 | 181 | 0        | 5           | 0          | rebased #180 fix in, pushed |
 ```
 
-The final line carries the current streak, e.g.:
+The final line carries the current streak, e.g. (a **changed** pass always resets the streak, so
+write `streak reset` / `0/5` even if you have not run or cannot run `streak.sh` yet):
 
 - `no-change (streak 1/5) — recheck in 10 min`
 - `changed (CI in progress, streak reset) — recheck next pass`
