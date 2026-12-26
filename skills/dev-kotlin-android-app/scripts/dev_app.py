@@ -269,20 +269,40 @@ def gh_updates(project: Path, names: list[str]) -> list[str]:
     return found
 
 
+FETCH_ERRORS: dict[str, str] = {}  # url -> 最後の失敗の理由 (fail の why に出す)
+
+
 def fetch_text(url: str, tries: int = 3) -> str | None:
-    """一時的な失敗 (sandbox の中や混んだミラー) で止まらないよう、少し待って取り直す。404 は取り直さない。"""
+    """一時的な失敗で止まらないよう、少し待って取り直す。404 は取り直さない。
+
+    Python の HTTPS が証明書の確認で落ちる環境 (sandbox の中で OS の証明書が読めないなど) があるので、
+    urllib で取れなければ curl にも頼む。
+    """
     for attempt in range(tries):
         try:
             with urllib.request.urlopen(url, timeout=30) as res:  # noqa: S310 (raw.githubusercontent.com と Maven のみ)
                 return res.read().decode("utf-8")
         except urllib.error.HTTPError as e:
+            FETCH_ERRORS[url] = f"HTTP {e.code}"
             if e.code == 404:
                 return None
-        except (urllib.error.URLError, TimeoutError):
-            pass
+        except (urllib.error.URLError, TimeoutError) as e:
+            FETCH_ERRORS[url] = f"{type(e).__name__}: {getattr(e, 'reason', e)}"
+        curl = shutil.which("curl")
+        if curl:
+            r = subprocess.run([curl, "-fsSL", "--max-time", "30", url], capture_output=True, text=True)
+            if r.returncode == 0:
+                return r.stdout
+            if r.returncode == 22 and "404" in r.stderr:
+                return None
+            FETCH_ERRORS[url] += f" / curl: {r.stderr.strip()[-200:]}"
         if attempt < tries - 1:
             time.sleep(2 * (attempt + 1))
     return None
+
+
+def fetch_why(*urls: str) -> str:
+    return " と ".join(f"{u} を取得できない ({FETCH_ERRORS.get(u, '理由不明')})" for u in urls)
 
 
 def rule_drift(catalog: dict, project: Path, rule_id: str) -> bool | None:
@@ -393,7 +413,7 @@ def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
     urls = [u.format(path=path) for u in MAVEN_METADATA[repo]]
     xml = next((x for x in map(fetch_text, urls) if x is not None), None)
     if xml is None:
-        fail(f"{coordinate} の最新版を調べられない", f"{' と '.join(urls)} を取得できない", "ネットワークを確かめて再実行する")
+        fail(f"{coordinate} の最新版を調べられない", fetch_why(*urls), "ネットワークを確かめて再実行する")
     if prerelease:
         m = re.search(r"<release>([^<]+)</release>", xml or "")
         if m:
@@ -834,7 +854,7 @@ def install_rule(catalog: dict, project: Path, rule_id: str) -> None:
     url = RAW_BASE.format(repo=catalog["repo"], ref="main") + "/rules/install.sh"
     script = fetch_text(url)
     if script is None:
-        fail(f"rule {rule_id} を入れられない", f"{url} を取得できない", "ネットワークを確かめて再実行する")
+        fail(f"rule {rule_id} を入れられない", fetch_why(url), "ネットワークを確かめて再実行する")
     r = subprocess.run(["bash", "-s", "--", rule_id], input=script, cwd=project, capture_output=True, text=True)
     if r.returncode != 0:
         fail(f"rule {rule_id} の install が失敗した", (r.stderr or r.stdout).strip()[-800:], "出力を見て直し、再実行する")
