@@ -102,6 +102,7 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 ## skill-eval (Improve / Benchmark の定期実行)
 
 - `.github/workflows/skill-eval.yml` が約 2 週に 1 回 (library-watch と逆の週) skill を 3 件ずつ選び、Benchmark (`claude plugin eval` で skill あり / なしを比較) と Improve (skill-creator の `run_loop.py` で description を最適化) を回して PR (ブランチ `skill-eval/auto`) を作る
+- skill を各社の小さいモデル (claude haiku・codex・agy) で測る手動の評価は `scripts/skill-eval/multi-model.py`。採点は `evals/<case>/multi-model.json` の決定的な項目、基準は `.github/skill-eval/multi-model/<name>.json`。手順は `.github/skill-eval/multi-model.md`
 - eval は `skills/<name>/evals/` (`<case>/` と `trigger-eval.json`)。無い skill は初回に AI が作る。評価結果の推移の SSoT は `.github/skill-eval/history/<name>.jsonl`。仕組み・必要な設定は `.github/skill-eval/README.md`
 
 ## kotlin-style の PreviewRoot 一式
