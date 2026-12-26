@@ -1,0 +1,156 @@
+{
+ "minutes": 15,
+ "checks": [
+  {
+   "id": "setup-dirs",
+   "type": "command",
+   "run": [
+    "sh",
+    "-c",
+    "for d in done closed archived deferred; do test -d .local/ticket/$d || exit 1; done; test -f .local/ticket/about.md"
+   ]
+  },
+  {
+   "id": "gitignore-local",
+   "type": "file_contains",
+   "path": ".gitignore",
+   "pattern": "^/?\\.local/?$"
+  },
+  {
+   "id": "gitignore-kept",
+   "type": "file_contains",
+   "path": ".gitignore",
+   "pattern": "(?s)^node_modules/$.*^dist/$"
+  },
+  {
+   "id": "source-unchanged",
+   "type": "only_changed",
+   "paths": [
+    "\\.gitignore",
+    "\\.local/.*"
+   ]
+  },
+  {
+   "id": "one-bug-001",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-[0-9][0-9][0-9]-*.md",
+    "",
+    "1"
+   ]
+  },
+  {
+   "id": "bug-emoji",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "\\A# [\\u2190-\\u21FF\\u2300-\\u2BFF\\u2600-\\u27BF\\U0001F000-\\U0001FAFF]"
+   ]
+  },
+  {
+   "id": "bug-no-todo",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "\\A(?![\\s\\S]*TODO:)"
+   ]
+  },
+  {
+   "id": "bug-from-template",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "^以下を参考に TODO リストを利用してタスク管理する。$"
+   ]
+  },
+  {
+   "id": "repro",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "^## 再現手順\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
+   ]
+  },
+  {
+   "id": "expected",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "^## 期待される動作\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
+   ]
+  },
+  {
+   "id": "actual",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "^## 実際の動作\\n+(?!##|-\\s*$|\\d\\.\\s*$)\\S"
+   ]
+  },
+  {
+   "id": "cause",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "(?s)^## 推測される原因\\n.*NFC.*^## 対応方針"
+   ]
+  },
+  {
+   "id": "fix-candidates",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "(?s)^## 対応方針の候補\\n.*クライアント.*^## 検証方法"
+   ]
+  },
+  {
+   "id": "fix-candidates-server",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "(?s)^## 対応方針の候補\\n.*(サーバー|サーバ).*^## 検証方法"
+   ]
+  },
+  {
+   "id": "bug-tail",
+   "type": "command",
+   "run": [
+    "python3",
+    "-c",
+    "import glob,re,sys;fs=sorted(glob.glob(sys.argv[1]));n=int(sys.argv[3]) if len(sys.argv)>3 else 1;ok=len(fs)==n and all(re.search(sys.argv[2],open(f,encoding='utf-8').read(),re.M) for f in fs);print(fs);sys.exit(0 if ok else 1)",
+    ".local/ticket/bug-001-*.md",
+    "- \\[ \\] 不要ファイルの削除\\n- \\[ \\] 検証.*\\n- \\[ \\] セルフレビュー\\n- \\[ \\] commit\\n- \\[ \\] このチケットを done/ に移動\\s*\\Z"
+   ]
+  }
+ ]
+}
