@@ -43,7 +43,7 @@ PART_FILES = {
     "result": ["TupleResult.kt"],
 }
 DEPENDENCIES = {
-    "serializer": ["kotlinx-serialization plugin", "kotlinx-serialization-json (or -core)"],
+    "serializer": ["kotlinx-serialization plugin", "kotlinx-serialization-json"],
     "awaitall": ["kotlinx-coroutines-core"],
     "awaitcatching": ["kotlinx-coroutines-core"],
 }
@@ -196,6 +196,10 @@ def main():
     if blocking and not a.ignore_existing:
         print(json.dumps({"status": "ACTION_REQUIRED", "reason": "existing-tuple-definitions",
                           "existing": existing}, ensure_ascii=False))
+        print("NEXT: nothing was changed. Ask the user whether to (a) keep both (rerun with --ignore-existing), "
+              "(b) use a different --package, or (c) cancel, and name the files in `existing`. Do not add --ignore-existing, "
+              "delete or edit those files before the user answers. If the user cannot answer now, stop here: change no file "
+              "and put this question in your final message.", file=sys.stderr)
         sys.exit(3)
 
     target_files = [f for part in parts for f in PART_FILES[part]]
@@ -203,7 +207,9 @@ def main():
                   for f in target_files if os.path.isfile(os.path.join(target_dir, f))]
     if overwrites and not a.auto_generate and not already_set_up and not a.force:
         fail("the target files already exist: %s" % ", ".join(overwrites),
-             "confirm with the user that generateTuple may overwrite them, then rerun with --force", code=2)
+             "confirm with the user that generateTuple may overwrite them, then rerun with --force. Do not add --force "
+             "before the user answers; if the user cannot answer now, stop here and put the question in your final message",
+             code=2)
     stale = [os.path.relpath(os.path.join(target_dir, f), module_dir)
              for part in ALL_PARTS if part not in parts for f in PART_FILES[part]
              if os.path.isfile(os.path.join(target_dir, f))]
