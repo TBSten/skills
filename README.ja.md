@@ -5,20 +5,24 @@
 
 [English](./README.md) | [DeepWiki](https://deepwiki.com/TBSten/skills)
 
-TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) スキル・ルールコレクション。
+TBSten の [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 向けのスキル・ルール・プロンプト集。
+
+## 🚀 使い方
+
+使いたいものを下の一覧から選び、種類に合った方法で入れる。名前のリンク先に、頼み方の例と何が起きるかを書いている。
+
+| 種類 | 何か | 入れ方 |
+|---|---|---|
+| skill | 頼んだときに AI が使う手順と script | 一覧の `gh skill install` を実行する。グループごとの plugin でまとめて入れてもよい |
+| rule | `.claude/rules/` に入り、頼まなくても自動で効く規約 | 一覧の `curl` を実行する |
+| prompt | 何も入れずに 1 回だけ実行する指示書 | 一覧の「実行」列の文を Claude Code に貼り付ける |
 
 > **ステータス:** 🌱 WIP ・ 🧪 Experimental ・ ✅ Active ・ 💎 Active-Prime ・ ❌ Archived
 
 ## 🧩 Plugin としてインストール
 
-このリポジトリは Claude Code の plugin marketplace (`tbsten-skills`) としても使える。グループごとに 1 つの plugin にまとめており、plugin を入れるとそのグループの skill (Archived 以外) がまとめて入る。skill は `<plugin>:<skill>` の名前 (例: `/tbsten-kotlin-android-app:kotlin-style`) で呼べる。`tbsten-` の付かない旧名で入れた plugin は、`/plugin marketplace update tbsten-skills` を実行すると新しい名前に引き継がれる。
-
-```sh
-/plugin marketplace add TBSten/skills
-/plugin install tbsten-kotlin-library-dev@tbsten-skills
-```
-
-Claude Code 2.1.275 以降は下表の 1 行だけで marketplace の追加とインストールを同時にできる。ルール・プロンプトは plugin に含まれないので、各セクションの方法で使う。
+plugin はグループごとに 1 つあり、入れるとそのグループの skill (Archived 以外) がすべて入る。
+skill は `<plugin>:<skill>` の名前 (例: `/tbsten-kotlin-android-app:kotlin-style`) で呼べる。ルール・プロンプトは plugin に含まれない。
 
 <table>
 <tr>
@@ -116,12 +120,21 @@ Claude Code 2.1.275 以降は下表の 1 行だけで marketplace の追加と�
 </tr>
 </table>
 
+表の 1 行で marketplace の追加とインストールを同時に行うには、Claude Code 2.1.275 以降が要る。それより前の版では次の 2 行で行う。
+
+```sh
+/plugin marketplace add TBSten/skills
+/plugin install tbsten-kotlin-library-dev@tbsten-skills
+```
+
+`tbsten-` の付かない旧名で入れた plugin は、`/plugin marketplace update tbsten-skills` を実行すると新しい名前に引き継がれる。
+
 <details><summary>Claude Code 以外のエージェントで使う</summary>
 <p>
 
 同じ plugin を [Agent Plugins 1.0](https://agent-plugins.org/specification) 形式でも配っている。Agent Plugins は、Codex や GitHub Copilot などのエージェントが共通で読める plugin の形式である。
 
-`agent-plugins` ブランチの `plugins/<plugin>/` が 1 つの plugin で、中身は上の表と同じである。main の skill が変わるたびに CI (`scripts/agent-plugins/build.sh`) が作り直すので、このブランチは手で直さない。marketplace 名は `tbsten-agent-plugins` である。
+`agent-plugins` ブランチの `plugins/<plugin>/` が 1 つの plugin で、中身は上の表と同じである。marketplace 名は `tbsten-agent-plugins` である。
 
 ```sh
 # Codex
@@ -133,7 +146,7 @@ copilot plugin marketplace add 'TBSten/skills#agent-plugins'
 copilot plugin install tbsten-kotlin-library-dev@tbsten-agent-plugins
 ```
 
-ほかのエージェント (VS Code、Cursor、Kiro など) では、`plugins/<plugin>/` をそのエージェントの plugin の入れ方で指定する。こちらは動作を確かめていない。
+ほかのエージェント (VS Code、Cursor、Kiro など) では、そのエージェントの plugin のインストール方法で `plugins/<plugin>/` を指定する。これらのエージェントでの動作は確かめていない。
 
 </p>
 </details>
@@ -533,7 +546,7 @@ curl -fsSL https://rules.tbsten.me/i | \
 
 <summary> ルールのインストール方法 </summary>
 
-ルールは `rules/install.sh` 経由でインストールする。`RULE.md` を `.claude/rules/` に、参照ファイルをカレントディレクトリにダウンロードする。
+ルールは `rules/install.sh` 経由でインストールする。`RULE.md` を `.claude/rules/` に、ルールが参照するファイル (ドキュメントなど) をカレントディレクトリにダウンロードする。
 
 ```sh
 curl -fsSL https://rules.tbsten.me/i | \
@@ -564,7 +577,7 @@ curl -fsSL https://rules.tbsten.me/i | bash -s -- kmp-snapshot-testing -r=abc123
 
 ## 💬 利用可能なプロンプト
 
-スキルをインストールせずに使える一回限りのプロンプト集。「実行」列のプロンプトをコピーして Claude Code に貼り付けると実行できる。
+スキルをインストールせずに、その場で 1 回実行して使うプロンプト集。「実行」列のプロンプトをコピーして Claude Code に貼り付けると実行できる。
 
 <table>
 <tr>
@@ -643,7 +656,7 @@ https://raw.githubusercontent.com/TBSten/skills/refs/heads/main/prompts/react-vi
 
 ## 🤝 スキル / ルールのコントリビュート
 
-以下の skills を使用してこのリポジトリへの Pull Request を作成してください。
+次の skill を使うと、このリポジトリへの Pull Request を作成できる。
 
 <table>
 <tr>
