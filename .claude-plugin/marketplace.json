@@ -71,9 +71,9 @@
       },
       "homepage": "https://github.com/TBSten/skills",
       "skills": [
+        "./skills/dev-intellij-plugin",
         "./skills/dev-kotlin-library",
         "./skills/dev-ksp-plugin",
-        "./skills/intellij-plugin-dev",
         "./skills/kotlin-compiler-plugin",
         "./skills/kotlin-maven-central-publish"
       ]

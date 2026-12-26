@@ -98,4 +98,4 @@ Native consumers need the Kotlin version the library was built with.
 - [`kotlin-compiler-plugin`](./kotlin-compiler-plugin.md) — for a Kotlin compiler plugin
 - [`dev-kmp-snapshot-testing`](./dev-kmp-snapshot-testing.md) — snapshot and property-based testing
 - [`kotlin-maven-central-publish`](./kotlin-maven-central-publish.md) — GPG keys and GitHub Secrets for publishing
-- [`intellij-plugin-dev`](./intellij-plugin-dev.md) — for an IntelliJ plugin
+- [`dev-intellij-plugin`](./dev-intellij-plugin.md) — for an IntelliJ plugin

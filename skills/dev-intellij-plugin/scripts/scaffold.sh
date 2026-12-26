@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# scaffold.sh — intellij-plugin-dev skill の example/ (IntelliJ Platform plugin の独立 Gradle
+# scaffold.sh — dev-intellij-plugin skill の example/ (IntelliJ Platform plugin の独立 Gradle
 # ビルド一式) を対象ディレクトリへ決定的に展開する。コピー / パッケージ・plugin ID・表示名などの
 # 置換 / ファイル rename / .gitignore 生成の SSoT はこの script。読解・書き換え・再実装せず、そのまま実行する。
 #
@@ -265,7 +265,7 @@ echo "## 置換値"
 echo "  rootProject.name = $PROJECT_NAME / class prefix = $PASCAL / tool window id = $TOOL_WINDOW_ID / vendor = $VENDOR"
 [ -n "$GITIGNORE_NOTE" ] && echo "$GITIGNORE_NOTE"
 $VENDOR_DEFAULTED && echo "NOTE: --vendor 省略のため <vendor> に --plugin-name を入れた — plugin.xml で直す"
-echo "## 次の手順 (解説は intellij-plugin-dev skill の references/ にある。生成物からは参照しない)"
+echo "## 次の手順 (解説は dev-intellij-plugin skill の references/ にある。生成物からは参照しない)"
 echo "  1. // CUSTOMIZE / TODO(CUSTOMIZE) を埋める (UI・preview の scenarios・plugin.xml の説明)"
 echo "  2. Gradle wrapper を置く (同梱していない。既存 repo の gradlew + gradle/wrapper をコピーでよい) — references/setup/basics.md"
 echo "  3. bash $SCRIPT_DIR/verify.sh --project-dir $DEST_ABS --fresh (buildPlugin / test / golden 初回生成 / verifyPreview。初回は SDK DL 込みで ~4〜5 分)"

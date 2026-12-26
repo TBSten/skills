@@ -13,6 +13,7 @@ import naming_check  # noqa: E402
 WORDS = [
     {"canonical": "setup", "meaning": "始める", "synonyms": ["bootstrap", "starter"], "skill_name": "avoid", "hint": "dev-<対象> にする"},
     {"canonical": "verify", "meaning": "検証", "synonyms": ["verification"], "skill_name": "prefix", "hint": "verify-<対象> にする"},
+    {"canonical": "dev", "meaning": "開発", "synonyms": ["development"], "skill_name": "prefix", "hint": "dev-<対象> にする"},
 ]
 
 
@@ -34,6 +35,12 @@ class CheckNameTest(unittest.TestCase):
         self.assertFalse(self.ng("verify-react"))
         self.assertTrue(self.ng("react-verify"))
         self.assertFalse(self.ng("verify", skill=False))
+
+    def test_dev_is_allowed_only_as_prefix_in_skill_names(self):
+        self.assertFalse(self.ng("dev-intellij-plugin"))
+        self.assertTrue(self.ng("intellij-plugin-dev"))
+        self.assertTrue(self.ng("react-development"))
+        self.assertFalse(self.ng("dev", skill=False))
 
     def test_tokens_are_whole_words(self):
         # setups / verifying などは別の単語として扱う (部分一致で誤検出しない)

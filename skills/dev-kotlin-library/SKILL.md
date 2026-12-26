@@ -34,7 +34,7 @@ Kotlin / KMP ライブラリのプロジェクトを一式生成し、ビルド�
 | compiler plugin / 複数 Kotlin 版対応 / モジュール横断の収集 (cross-module collection) | `kotlin-compiler-plugin` (+ kitakkun/kotlin-compiler-plugin-skills) |
 | snapshot テスト / property-based テストの基盤 | `dev-kmp-snapshot-testing` |
 | GPG 鍵の作成・GitHub Secrets の登録 | `kotlin-maven-central-publish` の `setup-secrets.sh` |
-| IntelliJ plugin | `intellij-plugin-dev` |
+| IntelliJ plugin | `dev-intellij-plugin` |
 
 ## Usage
 
