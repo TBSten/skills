@@ -2,10 +2,6 @@ plugins {
     `kotlin-dsl`
 }
 
-kotlin {
-    jvmToolchain(21)
-}
-
 dependencies {
     // Put Gradle plugins on the convention build's classpath as plugin markers
     // (<id>:<id>.gradle.plugin:<version>). Versions stay in the version catalog (SSoT).

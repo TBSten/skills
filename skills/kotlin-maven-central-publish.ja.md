@@ -24,7 +24,7 @@ publishToMavenLocal できるようにして
 エージェントはプロジェクトの情報を集め、次の 2 つの script を実行する。
 
 1. [`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) が設定ファイルとワークフローを生成し、公開対象のモジュールに convention plugin を適用する
-2. [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) が対話式で GPG 鍵を作り、GitHub Secrets を登録する
+2. [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) が対話式で GPG 鍵を作り、GitHub Secrets を登録する。取り消しにくい操作なので、頼まれたときだけ行う
 
 手作業で残るのは、Sonatype Central Portal での User Token の発行だけである。
 既存のファイルは `--force` なしでは上書きしない。

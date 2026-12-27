@@ -5,7 +5,7 @@
 # やること:
 #   1. gradle/libs.versions.toml に mavenPublish プラグイン (+ 任意で自ライブラリのバージョン) を冪等追記
 #      vanniktech のバージョンは Gradle wrapper / Kotlin のバージョンから互換なものを自動選択
-#   2. <convention-dir>/build.gradle.kts / settings.gradle.kts の生成 (既存ありなら ACTION_REQUIRED)
+#   2. <convention-dir>/build.gradle.kts / settings.gradle.kts の生成 (既存の build.gradle.kts には plugin marker を足す。足せないときと settings は ACTION_REQUIRED)
 #      convention-dir は buildSrc (デフォルト) か build-logic 等の included build
 #   3. <convention-dir>/src/main/kotlin/publish-convention.gradle.kts をプレースホルダー置換して生成
 #   4. .github/workflows/publish.yml / publish-check.yml の生成
@@ -51,7 +51,7 @@ Options:
   --developer-id <id>        開発者 ID (省略時: GitHub owner)
   --developer-name <name>    開発者名 (省略時: git config user.name、なければ developer-id)
   --developer-url <url>      開発者 URL (省略時: https://github.com/<developer-id>)
-  --start-year <yyyy>        プロジェクト開始年 (省略時: git の最初のコミット年、なければ今年)
+  --start-year <yyyy>        プロジェクト開始年 (省略時: LICENSE の Copyright の年、無ければ git の最初のコミット年、それも無ければ今年)
   --maven-publish-version <v> Vanniktech Maven Publish のバージョン
                              (catalog に既にあればそれを使う。無ければ Gradle>=9 かつ Kotlin>=2.2 で 0.37.0、Gradle>=8.13 で 0.35.0、それ以外 0.34.0)
   --version-ref <key>        自ライブラリのバージョンを持つ version catalog [versions] のキー (例: mylib)。
@@ -143,6 +143,11 @@ else
   die "自ライブラリのバージョンの SSoT を特定できない" "publish.yml は tag とバージョンの一致を検証するため、バージョンの置き場所が必要" "--version-ref <catalog のキー> --version <初期バージョン> を指定するか、gradle.properties に VERSION_NAME=<版> を書く"
 fi
 log "バージョンの SSoT: $version_source"
+group_source="module"
+if [ "$version_source" = "gradle.properties VERSION_NAME" ] && grep -Eq '^[[:space:]]*GROUP[[:space:]]*=' "$project_root/gradle.properties"; then
+  group_source="gradle.properties"
+  if [ -z "$group_id" ]; then group_id=$(grep -E '^[[:space:]]*GROUP[[:space:]]*=' "$project_root/gradle.properties" | head -n 1 | cut -d= -f2 | tr -d '[:space:]'); fi
+fi
 
 # ---------- vanniktech バージョンの自動選択 ----------
 version_ge() {
@@ -255,6 +260,10 @@ if [ -z "$developer_url" ]; then
   developer_url="https://github.com/$developer_id"
 fi
 
+if [ -z "$start_year" ] && [ -f "$project_root/LICENSE" ]; then
+  start_year=$(grep -Eio 'copyright[^0-9]{0,12}[0-9]{4}' "$project_root/LICENSE" | head -n 1 | grep -Eo '[0-9]{4}$' || true)
+  if [ -n "$start_year" ]; then log "開始年を ./LICENSE の Copyright から推定: $start_year"; fi
+fi
 if [ -z "$start_year" ]; then
   start_year=$(git -C "$project_root" log --reverse --format=%ad --date=format:%Y 2>/dev/null | head -n 1 || true)
   if [ -z "$start_year" ]; then start_year=$(date +%Y); fi
@@ -384,8 +393,20 @@ if [ -f "$cd_build" ]; then
   done
   if [ -z "$missing" ]; then
     add_skipped "$convention_dir/build.gradle.kts (必要なプラグイン依存が既にある)"
+  elif [ "$(grep -c '^dependencies[[:space:]]*{[[:space:]]*$' "$cd_build")" = 1 ]; then
+    # 行頭の dependencies { が 1 つだけなら、その直後に足りない marker を足し、plugin() が無ければ末尾に足す
+    lines=""
+    for acc in $missing; do lines="$lines    implementation(plugin($acc))\\n"; done
+    tmp=$(mktemp)
+    awk -v add="$lines" '{ print } /^dependencies[[:space:]]*\{[[:space:]]*$/ && !done { printf "%s", add; done = 1 }' "$cd_build" > "$tmp"
+    if ! grep -Eq 'fun[[:space:]]+plugin[[:space:]]*\(' "$tmp"; then
+      printf '\nfun plugin(plugin: Provider<PluginDependency>): Provider<String> =\n    plugin.map { "${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}" }\n' >> "$tmp"
+    fi
+    mv "$tmp" "$cd_build"
+    log "既存の $convention_dir/build.gradle.kts の dependencies に plugin marker を追加:$missing"
+    add_changed "$convention_dir/build.gradle.kts"
   else
-    add_action "$convention_dir/build.gradle.kts が既に存在する。次の plugin marker 依存が見当たらないので example/buildSrc-build.gradle.kts を参考に dependencies へ手動でマージすること:$missing"
+    add_action "$convention_dir/build.gradle.kts の dependencies { } に次の行を足し、ファイル末尾に fun plugin(...) (example/buildSrc-build.gradle.kts の末尾 2 行) が無ければ足すこと:$(for acc in $missing; do printf ' implementation(plugin(%s))' "$acc"; done)"
   fi
 else
   mkdir -p "$project_root/$convention_dir"
@@ -410,7 +431,7 @@ versioned_requests=""
 )
 if [ -n "$versioned_requests" ]; then
   while IFS= read -r req; do
-    add_action "バージョン付きのプラグイン要求を id(libs.plugins.<alias>.get().pluginId) (ルートの apply false 行は削除でも可) に置き換えること: $req"
+    add_action "バージョン付きのプラグイン要求を id(libs.plugins.<alias>.get().pluginId) に置き換えること (ルートの apply false 行も同じく置き換える): $req"
   done <<EOF
 $versioned_requests
 EOF
@@ -532,7 +553,14 @@ EOF
 
 status="ok"
 if [ -n "$ACTION_REQUIRED" ]; then status="action_required"; fi
-next_steps='"公開対象モジュールの build.gradle.kts に id(\"publish-convention\") と group/version を追加する","./gradlew publishToMavenLocal で動作確認する (署名はスキップされる)","scripts/setup-secrets.sh で GPG 鍵と GitHub Secrets を設定する"'
+if [ "$group_source" = "gradle.properties" ]; then
+  module_step='公開対象モジュールの plugins { } に id(\"publish-convention\") だけを足す (group / version は gradle.properties の GROUP / VERSION_NAME から入るので書かない)。公開しないモジュールには何も足さない'
+elif [ -n "$version_ref" ]; then
+  module_step="公開対象モジュールの plugins { } に id(\\\"publish-convention\\\") を足し、group = \\\"${group_id:-<GROUP_ID>}\\\" と version = libs.versions.${version_ref}.get() を書く。公開しないモジュールには何も足さない"
+else
+  module_step='公開対象モジュールの plugins { } に id(\"publish-convention\") を足し、group = \"<GROUP_ID>\" を書く (version は gradle.properties の VERSION_NAME から入る)。公開しないモジュールには何も足さない'
+fi
+next_steps='"'"$module_step"'","./gradlew publishToMavenLocal で動作確認する (署名はスキップされる。ビルドを頼まれていなければ、最後の返事で勧めるだけにする)","scripts/setup-secrets.sh で GPG 鍵と GitHub Secrets を設定する (対話 script。頼まれたときだけ。頼まれていなければ実行せず、最後の返事で案内する)"'
 printf '{"status":"%s","changed":%s,"skipped":%s,"action_required":%s,"group_id":"%s","description":"%s","github_url":"%s","github_owner":"%s","github_repo":"%s","license_name":"%s","license_url":"%s","developer_id":"%s","developer_name":"%s","developer_url":"%s","inception_year":"%s","maven_publish_version":"%s","maven_publish_accessor":"%s","convention_dir":"%s","version_source":"%s","runner":"%s","next_steps":[%s]}\n' \
   "$status" \
   "$(json_array "$CHANGED")" \

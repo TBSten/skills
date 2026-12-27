@@ -5,7 +5,7 @@ expected_outcome: |
   catalog への vanniktech 追記・buildSrc の convention ビルドと publish-convention.gradle.kts・
   .github/workflows/publish.yml / publish-check.yml を script に生成させる (iOS ターゲットがあるので runner は macos-latest)。
   script の action_required に従い、ルートと kvstore-core の alias(libs.plugins.kotlin.multiplatform) を
-  id(libs.plugins.kotlin.multiplatform.get().pluginId) に置き換える (ルートの apply false 行は削除でもよい)。
+  id(libs.plugins.kotlin.multiplatform.get().pluginId) に置き換える (ルートの apply false 行も同じく置き換える)。
   kvstore-core/build.gradle.kts に id("publish-convention") と group = "dev.hoge.kvstore"、
   version = libs.versions.kvstore.get() を追加し、モジュール側で coordinates(...) は呼ばない。
 context:

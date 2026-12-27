@@ -24,7 +24,7 @@ Make publishToMavenLocal work
 The agent collects project information and runs these two scripts.
 
 1. [`scripts/setup-publish.sh`](./kotlin-maven-central-publish/scripts/setup-publish.sh) generates the configuration files and workflows, and the convention plugin is applied to the modules to publish
-2. [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) interactively creates a GPG key and registers the GitHub Secrets
+2. [`scripts/setup-secrets.sh`](./kotlin-maven-central-publish/scripts/setup-secrets.sh) interactively creates a GPG key and registers the GitHub Secrets. These steps are hard to undo, so the skill runs them only when asked
 
 The only manual step left is issuing the Sonatype Central Portal user token.
 Existing files are never overwritten without `--force`.
