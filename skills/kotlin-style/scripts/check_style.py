@@ -4,7 +4,7 @@
 Finds the style violations that a regex can decide on its own (`!!`, `as`, standard
 preconditions, `"\\n" +` concatenation, star imports, SCREAMING_SNAKE_CASE `const val`, a CoroutineScope named `scope`, branching on the cause in `invokeOnCompletion { }`, missing final newline, `.invoke(` calls, `if` nested 3 levels deep, `x == a || x == b` instead of `x in setOf(a, b)`, 2+ arguments on one line, file length), plus candidates
 marked severity "check" that the reviewer confirms (`else` in a `when` with a subject,
-a LaunchedEffect with no known suspend call). Everything that needs
+a LaunchedEffect with no known suspend call, a cache class whose name does not say where it stores). Everything that needs
 judgement is left to the reviewer.
 
 It also tells the reviewer which rule files to read, so only the rules that apply are loaded:
@@ -250,6 +250,16 @@ RULES_ON_CODE = [
         "or by its role (`applicationScope`, `screenScope`).",
     ),
     (
+        "cache-class-name",
+        re.compile(
+            r"(?<![\w.])(?<!abstract )(?<!sealed )(?<!data )(?<!enum )(?<!annotation )(?:class|object)\s+"
+            r"(?!\w*(?:Memory|Storage|Disk|Database|DataStore|SharedPreferences|Redis))(?!Fake|Mock|Stub|No[Oo]p)"
+            r"\w*Cache(?:Impl|Manager|Store|DataSource)?\b"
+        ),
+        "The name of a cache implementation does not say where it stores. Put the place in the name: "
+        "`InMemoryUserCache`, `StorageUserCache`. An interface may stay `UserCache`.",
+    ),
+    (
         "no-println",
         re.compile(r"(?<![\w.])(println|print)\s*\(|\bSystem\.(out|err)\.|\.printStackTrace\s*\(\s*\)"),
         "Do not leave println / print / printStackTrace. Log through the app's own logger interface "
@@ -274,7 +284,13 @@ RULES_ON_CODE = [
 ]
 
 # Line rules whose matches need a look at the call target before they count.
-CANDIDATE_LINE_RULES = {"no-explicit-invoke", "let-null-check", "minimal-visibility", "no-redundant-suffix"}
+CANDIDATE_LINE_RULES = {
+    "no-explicit-invoke",
+    "let-null-check",
+    "minimal-visibility",
+    "no-redundant-suffix",
+    "cache-class-name",
+}
 
 PRECONDITION = re.compile(r"(?<![\w.])(?<!fun )(check|require|checkNotNull|requireNotNull|error)\s*[({]")
 NEWLINE_CONCAT = re.compile(r'\\n"\s*\+|\+\s*"[^"\n]*\\n[^"\n]*"\s*\+')

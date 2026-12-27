@@ -446,6 +446,39 @@ class CheckStyleTest(unittest.TestCase):
         )
         self.assertEqual(self.only(src, "coroutine-scope-name"), [1, 2, 3, 4, 5])
 
+    def test_cache_class_name(self):
+        flagged = (
+            "class UserCache : Cache<User>\n"
+            "internal class UserCacheImpl @Inject constructor() : UserCache\n"
+            "object UserCache\n"
+            "class BitmapLruCache : LruCache<String, Bitmap>(100)\n"
+            "class ProfileCacheManager\n"
+            "class ChatRoomCache\n"
+        )
+        self.assertEqual(self.only(flagged, "cache-class-name"), [1, 2, 3, 4, 5, 6])
+        allowed = (
+            "interface UserCache\n"
+            "abstract class UserCache\n"
+            "data class UserCache(val user: User)\n"
+            "class InMemoryUserCache : UserCache\n"
+            "class UserInMemoryCache : UserCache\n"
+            "class StorageUserCache(private val file: File) : UserCache\n"
+            "class DiskUserCache : UserCache\n"
+            "class FakeUserCache : UserCache\n"
+            "class CachedUserRepository(private val userCache: UserCache)\n"
+            "class CacheKey\n"
+            "val userCache: UserCache = object : UserCache {}\n"
+        )
+        self.assertEqual(self.only(allowed, "cache-class-name"), [])
+
+    def test_cache_class_name_is_a_candidate(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "UserCacheImpl.kt")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("class UserCacheImpl : UserCache\n")
+            found = [x for x in check_style.check_file(path, path) if x.rule == "cache-class-name"]
+        self.assertEqual([x.severity for x in found], ["check"])
+
     def test_invoke_on_completion_callbacks(self):
         src = (
             "val a = launch { work() }.invokeOnCompletion { e ->\n"   # 1

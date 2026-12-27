@@ -47,7 +47,7 @@ AI はルールを全部は読まない。script が対象のコードに効く�
 ルールは [`kotlin-style/references/rules/`](./kotlin-style/references/rules/) に 1 ファイル 1 ルールで置いてある。
 分類ごとの一覧は `python3 scripts/check_style.py --list-rules` で出せる。主なものは次のとおり。
 
-- **命名**: `const val` は PascalCase、`CoroutineScope` を `scope` と名付けない、拡張関数のファイル名は `XxxExt.kt`
+- **命名**: `const val` は PascalCase、`CoroutineScope` を `scope` と名付けない、cache の実装クラスは `InMemoryUserCache` のように保存先を名前に入れる、拡張関数のファイル名は `XxxExt.kt`
 - **null と型**: `as` と `!!` を使わない、`Pair` / `Triple` で値を渡さない、状態は `sealed interface` で表す、時間は Duration リテラル
 - **条件と分岐**: 比較演算子は `<` と `<=` だけ、否定形の条件を避ける、sealed / enum の `when` に `else` を書かない、`if` を 3 段以上ネストさせない
 - **例外とエラー**: 標準の `check` / `require` / `error` を使わない、`first()` などクラッシュしうる API を避ける
