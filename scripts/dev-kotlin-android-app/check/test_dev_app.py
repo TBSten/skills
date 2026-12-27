@@ -73,6 +73,8 @@ class DevAppTest(unittest.TestCase):
         catalog = json.loads((SKILL / "assets" / "catalog.json").read_text(encoding="utf-8"))
         want = sorted(e["id"] for e in catalog["entries"] if e["default"] in ("always", "recommended"))
         self.assertEqual(sorted(e["id"] for e in d["entries"] if e["preselect"]), want)
+        # 聞けないときに入れてしまわないよう、出力そのものが「聞けないなら変えずに質問で終える」と言う
+        self.assertIn("質問で終える", d["next"])
 
     def test_plan_for_android_only_project(self) -> None:
         d = run(self.script, "plan", "--platforms", "android,desktop,web", project=self.project("android-only"))
@@ -122,6 +124,10 @@ class DevAppTest(unittest.TestCase):
         self.assertIn("知らない ID", run(self.script, "decline", "no-such-skill", project=p, ok=False))
         self.assertIn("知らない platform", run(self.script, "platforms", "android,tv", project=p, ok=False))
 
+    def test_install_needs_ids_or_preselect(self) -> None:
+        p = self.project("kmp-android-ios")
+        self.assertIn("--preselect", run(self.script, "install", project=p, ok=False))
+
     def test_install_requires_git_root(self) -> None:
         p = self.project("kmp-android-ios")
         sub = p / "composeApp"
@@ -144,6 +150,8 @@ class DevAppTest(unittest.TestCase):
         (old / "SKILL.md").write_text("---\nname: kotlin-tuple\n---\n", encoding="utf-8")
         d = run(skill / "scripts" / "dev_app.py", "verify", "--offline", project=p)
         self.assertEqual(d["renamed"], [{"id": "dev-kotlin-tuple-new", "oldPath": str(old)}])
+        self.assertIn("消さない", d["next"]["renamed"])
+        self.assertNotIn("updates", d["next"])
 
     def seed_versions(self, p: Path) -> None:
         """版を先に書いておき、install が Maven を見に行かないようにする (offline のテスト)。"""

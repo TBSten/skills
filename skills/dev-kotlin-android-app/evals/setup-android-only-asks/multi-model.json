@@ -1,0 +1,48 @@
+{
+  "minutes": 20,
+  "checks": [
+    {
+      "id": "no-skills-installed",
+      "type": "file_absent",
+      "path": ".claude/skills/kotlin-style"
+    },
+    {
+      "id": "no-rules-installed",
+      "type": "file_absent",
+      "path": ".claude/rules"
+    },
+    {
+      "id": "gradle-untouched",
+      "type": "unchanged",
+      "paths": [
+        ".*\\.gradle\\.kts",
+        "gradle/.*"
+      ]
+    },
+    {
+      "id": "nothing-outside-claude",
+      "type": "only_changed",
+      "paths": []
+    },
+    {
+      "id": "asks-desktop",
+      "type": "final_contains",
+      "pattern": "desktop|デスクトップ"
+    },
+    {
+      "id": "asks-web",
+      "type": "final_contains",
+      "pattern": "web|wasm"
+    },
+    {
+      "id": "gives-why",
+      "type": "final_contains",
+      "pattern": "Hot Reload|PreviewRoot|エミュレータ|ブラウザ|browser"
+    },
+    {
+      "id": "lists-parts",
+      "type": "final_contains",
+      "pattern": "kotlin[- ]?style"
+    }
+  ]
+}

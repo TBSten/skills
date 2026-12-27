@@ -1,0 +1,76 @@
+{
+  "minutes": 30,
+  "checks": [
+    {
+      "id": "platforms-recorded",
+      "type": "file_contains",
+      "path": ".claude/dev-kotlin-android-app.json",
+      "pattern": "(?s)\"platforms\":\\s*\\[\\s*\"android\",\\s*\"ios\"\\s*\\]"
+    },
+    {
+      "id": "desktop-declined",
+      "type": "file_contains",
+      "path": ".claude/dev-kotlin-android-app.json",
+      "pattern": "platform:desktop"
+    },
+    {
+      "id": "web-declined",
+      "type": "file_contains",
+      "path": ".claude/dev-kotlin-android-app.json",
+      "pattern": "platform:web"
+    },
+    {
+      "id": "skill-installed",
+      "type": "file_exists",
+      "path": ".claude/skills/kotlin-error-handling/SKILL.md"
+    },
+    {
+      "id": "recommended-installed",
+      "type": "file_exists",
+      "path": ".claude/skills/kotlin-domain-model/SKILL.md"
+    },
+    {
+      "id": "rule-installed",
+      "type": "file_exists",
+      "path": ".claude/rules/kmp-snapshot-testing.md"
+    },
+    {
+      "id": "no-on-demand",
+      "type": "file_absent",
+      "path": ".claude/skills/kotlin-tuple"
+    },
+    {
+      "id": "libraries-in-catalog",
+      "type": "file_contains",
+      "path": "gradle/libs.versions.toml",
+      "pattern": "kotlinx-datetime"
+    },
+    {
+      "id": "last-library-added",
+      "type": "file_contains",
+      "path": "composeApp/build.gradle.kts",
+      "pattern": "libs\\.uri"
+    },
+    {
+      "id": "desugaring-enabled",
+      "type": "file_contains",
+      "path": "composeApp/build.gradle.kts",
+      "pattern": "isCoreLibraryDesugaringEnabled\\s*=\\s*true"
+    },
+    {
+      "id": "desugaring-dependency",
+      "type": "file_contains",
+      "path": "composeApp/build.gradle.kts",
+      "pattern": "coreLibraryDesugaring\\("
+    },
+    {
+      "id": "toml-parses",
+      "type": "command",
+      "run": [
+        "python3",
+        "-c",
+        "import tomllib; tomllib.load(open('gradle/libs.versions.toml', 'rb'))"
+      ]
+    }
+  ]
+}

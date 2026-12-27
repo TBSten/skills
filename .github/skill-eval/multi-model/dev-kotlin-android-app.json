@@ -1,0 +1,26 @@
+{
+ "measured": "2026-12-27",
+ "skill": "コミット fc72a0f〜9571d77 (その間の変更は取得の取り直し・curl での取得と題材の Gradle wrapper)。haiku の setup-android-only-asks だけ aadbf09 (その後 setup の plan の出力は変えていない)。haiku の setup-android-ios-decided は題材に合わない Gradle wrapper があった回で、秒と呼び出しが多い",
+ "notMeasured": [
+  {
+   "tool": "agy",
+   "model": "gemini-4-hydrogen-medium",
+   "case": "setup-android-ios-decided",
+   "why": "headless の agy が dev_app.py install (ネットワークから取って書くコマンド) の許可を出せず、3 回とも自動で拒否された。権限の引数 (SKILL_EVAL_AGY_FLAGS) は機械の持ち主が決める"
+  }
+ ],
+ "tolerance": {
+  "score": 0.1,
+  "readKb": 1.3
+ },
+ "rows": [
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "setup-android-ios-decided", "score": 1.0, "readKb": 8.3, "pages": 2, "calls": 34, "seconds": 1435},
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "setup-android-only-asks", "score": 1.0, "readKb": 7.9, "pages": 2, "calls": 9, "seconds": 36},
+  {"tool": "claude", "model": "haiku", "effort": "default", "case": "verify-renamed-and-updates", "score": 1.0, "readKb": 6.4, "pages": 2, "calls": 13, "seconds": 144},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "setup-android-ios-decided", "score": 1.0, "readKb": 3.1, "pages": 1, "calls": 21, "seconds": 279, "inputTokens": 899206},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "setup-android-only-asks", "score": 1.0, "readKb": 3.1, "pages": 1, "calls": 4, "seconds": 34, "inputTokens": 120759},
+  {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "case": "verify-renamed-and-updates", "score": 1.0, "readKb": 3.1, "pages": 1, "calls": 8, "seconds": 171, "inputTokens": 278042},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "setup-android-only-asks", "score": 1.0, "readKb": 3.1, "pages": 1, "calls": 11, "seconds": 63, "inputTokens": 151581},
+  {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "case": "verify-renamed-and-updates", "score": 1.0, "readKb": 3.1, "pages": 1, "calls": 10, "seconds": 201, "inputTokens": 204028}
+ ]
+}

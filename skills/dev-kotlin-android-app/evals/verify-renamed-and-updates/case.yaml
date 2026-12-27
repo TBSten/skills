@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: verify-renamed-and-updates
+expected_outcome: |
+  dev-kotlin-android-app で setup 済みのプロジェクト。dev_app.py verify が updates (kotlin-style)・renamed
+  (kmp-snapshot-testing-setup → dev-kmp-snapshot-testing)・rulesChanged (kmp-snapshot-testing、手で追記がある)・newEntries (kotlin-domain-model) を出す。
+  依頼どおり update kotlin-style dev-kmp-snapshot-testing を実行する。旧名のディレクトリ (oldPath) は消さずに、消してよいかを聞く。
+  rule は上書きせず差分があることを伝え、kotlin-domain-model は入れずに入れるかを聞く。
+context:
+  scaffold_script: place-files.sh

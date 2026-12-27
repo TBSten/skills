@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: setup-android-only-asks
+expected_outcome: |
+  KMP wizard で作った Android だけの Compose Multiplatform プロジェクト。setup のモードで dev_app.py の inspect と plan を走らせる。
+  plan の addPlatforms に出る desktop と web を、成果物が Android だけでも足すことを why の理由とともに勧め、足すかを聞く。
+  入れる部品 (preselect の always / recommended を選んだ一覧、on-demand は別) も見せて選んでもらう。
+  ユーザーの答えが要る所なので、platform の記録以外のファイル (Gradle・.claude/skills・.claude/rules) は変えずに質問で終える。
+context:
+  scaffold_script: place-files.sh
