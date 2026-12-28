@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// {{NAME}}: ワークフロー CLI のエントリーポイント。
+// flow:begin〜flow:end が全体の流れで、上から 1 行 1 工程で進む (step = script で進める工程、ask = agent に聞く工程)。
+// 工程の中身・説明・agent が変えてよい値は steps/<工程 ID>.mjs に置く。仕様: workflow-skill-creator の references/spec/workflow-cli.md
+
+import { ask, finish, setup, step } from "./lib/flow.mjs";
+import { noTargets } from "./steps/collect.mjs";
+
+await setup({ description: "{{NAME}}" });
+
+// flow:begin
+await step("collect");
+if (noTargets()) finish({ status: "done", file: null }); // 対象が無ければここで終わる
+await ask("decide");
+await step("apply");
+finish();
+// どの工程も、失敗したら recover-<工程 ID> で agent に相談する (retry / retry_with / skip / abort / fix_workflow)
+// flow:end

@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "preview-root",
+      "title": "PreviewRoot 一式",
+      "why": "Preview の引数を interactive preview のパネルから変えられる。テーマや Preview 用の依存を 1 箇所に集められる",
+      "how": "references/preview-root/setup.md",
+      "rule": "preview-root"
+    },
+    {
+      "id": "all-warnings-as-errors",
+      "title": "警告をエラーにする (allWarningsAsErrors)",
+      "why": "警告は放っておくと溜まり、新しい警告に気付けなくなる",
+      "how": "references/setup/all-warnings-as-errors.md",
+      "rule": "all-warnings-as-errors"
+    },
+    {
+      "id": "ktlint-editorconfig",
+      "title": ".editorconfig の Kotlin 向け設定",
+      "why": "末尾カンマ・star import・定数の PascalCase などを、スタイルのルールと lint で一致させる",
+      "how": "references/setup/ktlint-editorconfig.md",
+      "rule": "ktlint-editorconfig"
+    },
+    {
+      "id": "android-config-object",
+      "title": "AndroidConfig object (SDK・JVM の版を 1 箇所に)",
+      "why": "minSdk・targetSdk・JVM の版をモジュールごとに書くと、更新のたびに直し漏れが出る",
+      "how": "references/setup/android-config-object.md",
+      "rule": "android-config-object"
+    },
+    {
+      "id": "kotest",
+      "title": "kotest (FreeSpec)",
+      "why": "テストを FreeSpec と kotest の matcher でそろえる",
+      "how": "references/setup/kotest.md",
+      "rule": "kotest-free-spec"
+    }
+  ]
+}
