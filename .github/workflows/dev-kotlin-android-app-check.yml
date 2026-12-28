@@ -3,7 +3,8 @@ name: dev-kotlin-android-app-check
 # dev-kotlin-android-app skill の script を確かめる。
 # 部品一覧 (assets/catalog.json) が各 skill / rule の frontmatter と一致するか、追加漏れ・改名漏れを generate.py が弾くか、
 # dev_app.py の判定 (platform の検出・勧め・記録) と、gh skill で実際に TBSten/skills から入れて verify / update できるか、
-# libraries.json の library を全部入れた Compose Multiplatform (jvm) のプロジェクトがビルドとテストを通るかを見る。
+# libraries.json の library と code.json の code (AppJson など) を全部入れた Compose Multiplatform (jvm) のプロジェクトがビルドとテストを通るか、
+# 最新の katachi コマンドが作る module に Konsist のテストを置いて通るかを見る。
 on:
   pull_request:
     paths:
@@ -41,3 +42,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/dev-kotlin-android-app/check/run.sh --online --build
+
+      # katachi コマンドは kotlin コマンドを使う (ubuntu-latest に入っている)
+      - name: 最新の katachi コマンドを入れる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/katachi"
+          gh release download --repo TBSten/katachi --pattern 'katachi-cli-*.tar.gz' --output "$RUNNER_TEMP/katachi.tar.gz"
+          tar -xzf "$RUNNER_TEMP/katachi.tar.gz" -C "$RUNNER_TEMP/katachi"
+          dirname "$(find "$RUNNER_TEMP/katachi" -type f -path '*/bin/katachi')" >>"$GITHUB_PATH"
+
+      - name: katachi が作る module に Konsist のテストを置く
+        run: scripts/dev-kotlin-android-app/check/run.sh --katachi

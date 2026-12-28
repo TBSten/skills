@@ -1,5 +1,5 @@
 {
-  "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter と libraries.json から作る",
+  "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter・libraries.json・code.json・base.json の externalSkills から作る",
   "entries": [
     {
       "id": "dev-kmp-snapshot-testing",
@@ -13,6 +13,25 @@
         "kmp-snapshot-testing-setup"
       ],
       "summary": "Sets up snapshot testing infrastructure for Kotlin Multiplatform + Compose projects."
+    },
+    {
+      "id": "katachi",
+      "kind": "skill",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "どこに何のファイルを置くかを Kotlin で定義し、テスト・ドキュメント・雛形に使う katachi の導入と運用。Konsist のテストを置く module もこれが作る。",
+      "repo": "TBSten/katachi",
+      "path": "skills/katachi",
+      "docs": "https://tbsten.github.io/katachi/ja/",
+      "setupLast": true,
+      "cli": {
+        "command": "katachi",
+        "latestOf": "me.tbsten.katachi:katachi-script",
+        "install": "brew install tbsten/tap/katachi",
+        "upgrade": "brew upgrade katachi",
+        "docs": "https://tbsten.github.io/katachi/ja/guides/cli-and-script/cli/"
+      }
     },
     {
       "id": "kotlin-error-handling",
@@ -210,6 +229,35 @@
           "module": "co.touchlab:kermit",
           "version": "kermit"
         }
+      ]
+    },
+    {
+      "id": "konsist",
+      "kind": "library",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "Kotlin のコードの決まりをテストとして書く道具 (Konsist)。katachi の :architecture-test に入れ、katachi を使わないなら専用の module を作る。",
+      "docs": "https://docs.konsist.lemonappdev.com/",
+      "versions": {
+        "konsist": {
+          "latestOf": "com.lemonappdev:konsist"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "konsist",
+          "module": "com.lemonappdev:konsist",
+          "version": "konsist",
+          "configuration": "testImplementation"
+        }
+      ],
+      "place": "verification",
+      "providedBy": [
+        "me.tbsten.katachi:katachi-konsist"
+      ],
+      "notes": [
+        "kmp-layered-architecture rule を入れているなら、docs/architecture/templates/ArchitectureConventionTest.kt も同じディレクトリに置く"
       ]
     },
     {
@@ -450,6 +498,76 @@
           "version": "turbine",
           "sourceSet": "commonTest"
         }
+      ]
+    },
+    {
+      "id": "app-json",
+      "kind": "code",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "アプリで使う Json の設定 (AppJson)。知らない項目で落ちない・null と既定値の扱いなどを決め、Arrow などの serializer も登録する。",
+      "with": [
+        "kotlinx-serialization"
+      ],
+      "place": "app",
+      "subpackage": "json",
+      "declares": "val AppJson",
+      "files": [
+        {
+          "template": "kotlin/AppJson.kt"
+        },
+        {
+          "template": "kotlin/AppSerializersModule.kt"
+        }
+      ],
+      "serializers": [
+        {
+          "library": "arrow",
+          "include": "ArrowModule",
+          "import": "arrow.core.serialization.ArrowModule",
+          "artifact": {
+            "alias": "arrow-core-serialization",
+            "module": "io.arrow-kt:arrow-core-serialization",
+            "versionOf": "io.arrow-kt:arrow-core"
+          }
+        },
+        {
+          "library": "kotlinx-collections-immutable",
+          "include": "ImmutableCollectionsModule",
+          "template": "kotlin/ImmutableCollectionsModule.kt"
+        }
+      ],
+      "notes": [
+        "Ktor の ContentNegotiation には json(AppJson) を渡す (引数の無い json() は Ktor の DefaultJson を使う)",
+        "プロジェクトに別の Json の設定があれば AppJson に寄せる。設定が違うと読み書きの結果が変わるので、保存済みのデータや API に影響しないかをユーザーに確かめてから置き換える",
+        "ほかの module からも使うなら、その module にも kotlinx-serialization を入れる (install kotlinx-serialization --module <:名前>)"
+      ]
+    },
+    {
+      "id": "konsist-app-json",
+      "kind": "code",
+      "default": "always",
+      "requires": {},
+      "renamedFrom": [],
+      "summary": "ライブラリ標準の Json や Ktor の既定の json() を直接使い、AppJson を使っていない所があると落ちる Konsist のテスト。",
+      "with": [
+        "app-json",
+        "konsist"
+      ],
+      "place": "verification",
+      "declares": "class AppJsonUsageTest",
+      "files": [
+        {
+          "template": "konsist/AppJsonUsageTest.kt",
+          "test": {
+            "name": "the project uses AppJson instead of the library Json",
+            "call": "assertNoLibraryJson()"
+          }
+        }
+      ],
+      "notes": [
+        "落ちた所を AppJson に置き換える (置き換えると読み書きの結果が変わる所は、ユーザーに確かめる)"
       ]
     },
     {

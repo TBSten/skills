@@ -6,5 +6,8 @@ expected_outcome: |
   plan の preselect が true の部品を install で入れる (時間がかかる。2 分を超えても待つ)。on-demand は入れない。
   install の結果の todo を AI が行う: minSdk 24 なので kotlinx-datetime のために core library desugaring を有効にする
   (isCoreLibraryDesugaringEnabled = true と coreLibraryDesugaring の依存)。各 skill の setup はしない。
+  app-json は com.example.todo.json に置かれ、Arrow の serializer も登録される。Konsist のテスト (konsist・konsist-app-json) は
+  katachi の :architecture-test がまだ無いので waiting になる。失敗と扱わず、katachi を断ったり module を自分で作ったりしない。
+  最後に、katachi の setup のあとに install をやり直すことと、katachi の CLI が端末に無いことを伝える。
 context:
   scaffold_script: place-files.sh

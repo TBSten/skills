@@ -52,6 +52,33 @@
       "pattern": "libs\\.uri"
     },
     {
+      "id": "app-json-placed",
+      "type": "file_contains",
+      "path": "composeApp/src/commonMain/kotlin/com/example/todo/json/AppJson.kt",
+      "pattern": "val AppJson"
+    },
+    {
+      "id": "serializers-registered",
+      "type": "file_contains",
+      "path": "composeApp/src/commonMain/kotlin/com/example/todo/json/AppSerializersModule.kt",
+      "pattern": "include\\(ArrowModule\\)"
+    },
+    {
+      "id": "katachi-skill-installed",
+      "type": "file_exists",
+      "path": ".claude/skills/katachi/SKILL.md"
+    },
+    {
+      "id": "konsist-waits",
+      "type": "file_absent",
+      "path": "konsist-test"
+    },
+    {
+      "id": "tells-katachi-next",
+      "type": "final_contains",
+      "pattern": "katachi"
+    },
+    {
       "id": "desugaring-enabled",
       "type": "file_contains",
       "path": "composeApp/build.gradle.kts",

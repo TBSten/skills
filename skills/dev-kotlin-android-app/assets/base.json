@@ -1,5 +1,5 @@
 {
-  "$comment": "dev-kotlin-android-app の手書きの設定。部品 (skill / rule / library) の一覧は catalog.json で、各 skill / rule の frontmatter と libraries.json から scripts/dev-kotlin-android-app/generate.py が作る (手で編集しない)。",
+  "$comment": "dev-kotlin-android-app の手書きの設定。部品 (skill / rule / library / code) の一覧は catalog.json で、各 skill / rule の frontmatter・libraries.json・code.json・ここの externalSkills から scripts/dev-kotlin-android-app/generate.py が作る (手で編集しない)。externalSkills は TBSten/skills 以外の repo の skill。cli があれば、端末にそのコマンドの最新版が入っているかも見る。setupLast は、ほかの skill が置くファイルも調べるので setup を最後にするもの",
   "repo": "TBSten/skills",
   "platforms": {
     "android": {
@@ -60,6 +60,24 @@
       },
       "purpose": "PR ごとに wasmJs をビルドして Artifact / Pages に上げ、ブラウザで画面をレビューする",
       "instead": "まだ skill が無い"
+    }
+  ],
+  "externalSkills": [
+    {
+      "id": "katachi",
+      "repo": "TBSten/katachi",
+      "path": "skills/katachi",
+      "default": "always",
+      "summary": "どこに何のファイルを置くかを Kotlin で定義し、テスト・ドキュメント・雛形に使う katachi の導入と運用。Konsist のテストを置く module もこれが作る。",
+      "docs": "https://tbsten.github.io/katachi/ja/",
+      "setupLast": true,
+      "cli": {
+        "command": "katachi",
+        "latestOf": "me.tbsten.katachi:katachi-script",
+        "install": "brew install tbsten/tap/katachi",
+        "upgrade": "brew upgrade katachi",
+        "docs": "https://tbsten.github.io/katachi/ja/guides/cli-and-script/cli/"
+      }
     }
   ],
   "renames": {
