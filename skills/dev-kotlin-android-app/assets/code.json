@@ -1,0 +1,69 @@
+{
+  "$comment": "dev-kotlin-android-app がプロジェクトに置く Kotlin のコードの手書きの一覧 (SSoT)。scripts/dev-kotlin-android-app/generate.py が catalog.json に kind: code として載せる。template は assets/ からの相対パスで、{{package}} を置き先の package に置き換える。declares はそのコードが宣言する名前で、プロジェクトのどこかにあれば入っているとみなす。place: app は commonMain (KMP でなければ main) の <アプリの package>.<subpackage> に、place: verification は Konsist のテストの module (katachi の :architecture-test など) に置く。serializers は AppSerializersModule に登録するもの (library が AppJson と同じ module に入っているときだけ、install が足す)。verification の files の test は、その module のテストの仕組み (JUnit 5 / kotest) に合わせたクラスを作る材料",
+  "codes": [
+    {
+      "id": "app-json",
+      "default": "always",
+      "with": [
+        "kotlinx-serialization"
+      ],
+      "summary": "アプリで使う Json の設定 (AppJson)。知らない項目で落ちない・null と既定値の扱いなどを決め、Arrow などの serializer も登録する。",
+      "place": "app",
+      "subpackage": "json",
+      "declares": "val AppJson",
+      "files": [
+        {
+          "template": "kotlin/AppJson.kt"
+        },
+        {
+          "template": "kotlin/AppSerializersModule.kt"
+        }
+      ],
+      "serializers": [
+        {
+          "library": "arrow",
+          "include": "ArrowModule",
+          "import": "arrow.core.serialization.ArrowModule",
+          "artifact": {
+            "alias": "arrow-core-serialization",
+            "module": "io.arrow-kt:arrow-core-serialization",
+            "versionOf": "io.arrow-kt:arrow-core"
+          }
+        },
+        {
+          "library": "kotlinx-collections-immutable",
+          "include": "ImmutableCollectionsModule",
+          "template": "kotlin/ImmutableCollectionsModule.kt"
+        }
+      ],
+      "notes": [
+        "Ktor の ContentNegotiation には json(AppJson) を渡す (引数の無い json() は Ktor の DefaultJson を使う)",
+        "プロジェクトに別の Json の設定があれば AppJson に寄せる。設定が違うと読み書きの結果が変わるので、保存済みのデータや API に影響しないかをユーザーに確かめてから置き換える",
+        "ほかの module からも使うなら、その module にも kotlinx-serialization を入れる (install kotlinx-serialization --module <:名前>)"
+      ]
+    },
+    {
+      "id": "konsist-app-json",
+      "default": "always",
+      "with": [
+        "app-json",
+        "konsist"
+      ],
+      "summary": "ライブラリ標準の Json や Ktor の既定の json() を直接使い、AppJson を使っていない所があると落ちる Konsist のテスト。",
+      "place": "verification",
+      "declares": "class AppJsonUsageTest",
+      "files": [
+        {
+          "template": "konsist/AppJsonUsageTest.kt",
+          "test": {
+            "name": "the project uses AppJson instead of the library Json",
+            "call": "assertNoLibraryJson()"
+          }
+        }
+      ],
+      "notes": [
+        "落ちた所を AppJson に置き換える (置き換えると読み書きの結果が変わる所は、ユーザーに確かめる)"
+      ]
+    }
+  ]
+}

@@ -8,10 +8,13 @@ usage:
       プロジェクトの状態 (KMP か・Compose か・platform・入っている skill / rule・記録) を JSON で出す
   dev_app.py plan      [--project DIR] [--platforms android,desktop,web]
       platform の勧めと、入れる部品の案 (default: always / recommended / on-demand) を JSON で出す
-  dev_app.py install   [--project DIR] [--module :composeApp] ID...
+  dev_app.py install   [--project DIR] [--module :composeApp] [--package com.example.app] ID...
       skill を gh skill install で、rule を rules/install.sh で入れ、記録に selected として残す (入っていれば飛ばす)
       library は最新の安定版を gradle/libs.versions.toml に書き、module の plugins と source set ごとの dependencies
       (KMP でなければ dependencies) に足す。with に書いた library も先に入れる。候補の module が 2 つ以上なら --module で選ぶ
+      code は assets/ の Kotlin のファイルを、アプリの package (--package で変えられる) に合わせて置く
+      Konsist のテストは katachi の :architecture-test に置く。まだ無ければ result: waiting を返すので、katachi の setup のあとにやり直す
+      (katachi を断っていれば :konsist-test を作って置く)
   dev_app.py update    [--project DIR] ID...
       入っている skill を gh skill update で、rule を入れ直して最新にする。self はこの skill 自身 (catalog を含む)
       library の版は上げない (Renovate / Dependabot など依存の更新の仕組みに任せる)
@@ -20,7 +23,7 @@ usage:
   dev_app.py platforms [--project DIR] android,desktop,web
       選んだ platform を記録する
   dev_app.py verify    [--project DIR] [--offline] [--fail-on-actions]
-      記録・catalog・入っているものを突き合わせ、やることを JSON で出す
+      記録・catalog・入っているもの (端末の CLI も) を突き合わせ、やることを JSON で出す
 
 記録は <project>/.claude/dev-kotlin-android-app.json に置く (git に入れる)。
 """
@@ -40,8 +43,9 @@ import urllib.request
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-BASE_PATH = SKILL_DIR / "assets" / "base.json"
-CATALOG_PATH = SKILL_DIR / "assets" / "catalog.json"
+ASSETS = SKILL_DIR / "assets"
+BASE_PATH = ASSETS / "base.json"
+CATALOG_PATH = ASSETS / "catalog.json"
 SELF_NAME = "dev-kotlin-android-app"
 STATE_REL = Path(".claude") / f"{SELF_NAME}.json"
 RAW_BASE = "https://raw.githubusercontent.com/{repo}/{ref}"
@@ -105,7 +109,21 @@ def next_step(entry: dict) -> dict:
         return {"id": entry["id"], "do": "なし (rule は .claude/rules に置いた時点で効く)"}
     if entry["kind"] == "library":
         return {"id": entry["id"], "do": "results の todo を行い、Gradle の sync / build が通るかを確かめる", "docs": entry.get("docs", "")}
+    if entry["kind"] == "code":
+        return {"id": entry["id"], "do": "results の todo を行い、build とテストが通るかを確かめる"}
+    if entry.get("setupLast"):
+        return {"id": entry["id"], "do": f"ほかの skill の setup が全部終わってから、{entry['id']} skill を読んで setup を行う (ほかの skill が置くファイルも調べるため)"}
     return {"id": entry["id"], "do": f"{entry['id']} skill を読み、setup の手順があれば実行する (無ければ使う場面が来るまで何もしない)"}
+
+
+def next_steps(entries: list[dict], waiting: list[dict]) -> list[dict]:
+    """引き継ぐ順。setupLast の skill はほかの後、それを待っている部品は最後。"""
+    waiting_ids = [e["id"] for e in waiting]
+    ready = [e for e in entries if e["id"] not in waiting_ids]
+    steps = [next_step(e) for e in sorted(ready, key=lambda e: bool(e.get("setupLast")))]
+    if waiting:
+        steps.append({"id": " ".join(waiting_ids), "do": WAITING_DO.format(ids=" ".join(waiting_ids))})
+    return steps
 
 
 def entry_names(entry: dict) -> list[str]:
@@ -210,6 +228,8 @@ def installed_rule(project: Path, name: str) -> Path | None:
 def entry_status(project: Path, entry: dict) -> dict:
     if entry["kind"] == "library":
         return library_status(project, entry)
+    if entry["kind"] == "code":
+        return code_status(project, entry)
     if entry["kind"] == "skill":
         inst = installed_skill(project, entry_names(entry))
         if inst is None:
@@ -387,17 +407,27 @@ def primary(entry: dict) -> tuple[str, dict]:
     return "plugin", entry["plugins"][0]
 
 
+def module_patterns(toml: str, module: str) -> list[str]:
+    """build ファイルで依存 module を使っている書き方 (座標の直書きか、version catalog の alias)。"""
+    alias = toml_library_alias(toml, module)
+    return [re.escape(module) + ":"] + ([re.escape(accessor(alias)) + r"(?![\w.])"] if alias else [])
+
+
+def plugin_patterns(toml: str, plugin_id: str) -> list[str]:
+    """build ファイルで plugin を適用している書き方 (apply false は除く)。"""
+    alias = toml_plugin_alias(toml, plugin_id)
+    pats = [rf'id\(\s*"{re.escape(plugin_id)}"\s*\)(?!.*apply\s+false)']
+    return pats + ([re.escape(accessor(alias, plugin=True)) + r"\s*\)(?!\s*apply\s+false)"] if alias else [])
+
+
 def library_users(project: Path, entry: dict) -> list[str]:
     """ライブラリを使っている build ファイル (version catalog 経由か、座標・plugin ID の直書き)。"""
     toml = read_toml(project) or ""
     kind, item = primary(entry)
     if kind == "artifact":
-        alias = toml_library_alias(toml, item["module"])
-        pats = [re.escape(item["module"]) + ":"] + ([re.escape(accessor(alias)) + r"(?![\w.])"] if alias else [])
+        pats = [p for m in (item["module"], *entry.get("providedBy", [])) for p in module_patterns(toml, m)]
     else:
-        alias = toml_plugin_alias(toml, item["id"])
-        pats = [rf'id\(\s*"{re.escape(item["id"])}"\s*\)(?!.*apply\s+false)']
-        pats += [re.escape(accessor(alias, plugin=True)) + r"\s*\)(?!\s*apply\s+false)"] if alias else []
+        pats = plugin_patterns(toml, item["id"])
     return [str(f.relative_to(project)) for f in gradle_files(project) if any(re.search(x, code_of(f)) for x in pats)]
 
 
@@ -421,16 +451,20 @@ def latest_stable(coordinate: str, repo: str, prerelease: bool = False) -> str:
     versions = [v for v in re.findall(r"<version>([^<]+)</version>", xml or "") if re.fullmatch(r"\d+(\.\d+)*", v)]
     if not versions:
         fail(f"{coordinate} の安定版が見つからない", f"{urls[0]} に数字だけの版が無い", "libraries.json の latestOf を確かめる")
-    return max(versions, key=lambda v: tuple(int(x) for x in v.split(".")))
+    return max(versions, key=version_key)
 
 
-def latest_or_placeholder(coordinate: str, repo: str) -> str:
-    """todo の文に入れる最新の安定版。調べられなければ <最新> のまま返す (todo は止めずに出す)。"""
+def version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in re.findall(r"\d+", version))
+
+
+def latest_or_none(coordinate: str, repo: str) -> str | None:
+    """最新の安定版。調べられなければ None (止めない)。"""
     group, name = coordinate.split(":")
     path = f"{group.replace('.', '/')}/{name}"
     xml = next((x for x in (fetch_text(u.format(path=path)) for u in MAVEN_METADATA[repo]) if x is not None), "")
     versions = [v for v in re.findall(r"<version>([^<]+)</version>", xml) if re.fullmatch(r"\d+(\.\d+)*", v)]
-    return max(versions, key=lambda v: tuple(int(x) for x in v.split("."))) if versions else "<最新>"
+    return max(versions, key=version_key) if versions else None
 
 
 def insert_toml_line(text: str, section: str, line: str) -> str:
@@ -572,7 +606,8 @@ def pick_module(project: Path, kmp: bool, module: str | None, entry_id: str) -> 
     return mods[0]
 
 
-def install_library(project: Path, entry: dict, module: str | None) -> dict:
+def install_library(project: Path, entry: dict, module: str | None, target: tuple[str, Path] | None = None) -> dict:
+    """target は足す先の (module 名, build ファイル) が決まっているとき (Konsist のテストの module) に渡す。"""
     proj = detect_project(project)
     toml_path = project / TOML_REL
     toml = read_toml(project)
@@ -634,7 +669,7 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
     toml_path.write_text(toml, encoding="utf-8")  # type: ignore[arg-type]
 
     # 3. build ファイル
-    name, f = pick_module(project, proj["kmp"], module, entry["id"])
+    name, f = target or pick_module(project, proj["kmp"], module, entry["id"])
     text = f.read_text(encoding="utf-8")
     for pl in entry.get("plugins", []):
         acc = accessor(plugin_alias[pl["id"]], plugin=True)
@@ -696,15 +731,362 @@ def install_library(project: Path, entry: dict, module: str | None) -> dict:
         if min_sdk is None or min_sdk < below:
             todo.append(
                 f"Android の minSdk が {min_sdk if min_sdk is not None else '(見つからない)'} で {below} 未満なので、core library desugaring を有効にする "
-                f"(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:{latest_or_placeholder('com.android.tools:desugar_jdk_libs', 'google')}\")。"
+                f"(android の compileOptions に isCoreLibraryDesugaringEnabled = true、dependencies に coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:{latest_or_none('com.android.tools:desugar_jdk_libs', 'google') or '<最新>'}\")。"
                 "https://developer.android.com/studio/write/java8-support#library-desugaring)"
             )
     todo += entry.get("notes", [])
     return {"id": entry["id"], "result": "installed", "module": name, "done": done, "todo": todo}
 
 
+# ---------------------------------------------------------------- code (assets の Kotlin のファイルを置く)
+
+WAITING_DO = (
+    "katachi skill の setup (:architecture-test を作る) が終わってから、もう一度 install {ids} を実行する (katachi が入っていなければ、先に install katachi)。"
+    "katachi を使わないなら decline katachi をしてから実行する (Konsist だけの module を作る)"
+)
+KONSIST_TEST_MODULE = "konsist-test"
+
+
+def kotlin_files(root: Path) -> list[Path]:
+    found = []
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS or (d == "build" and "src" in Path(base).parts)]
+        found += [Path(base) / f for f in files if f.endswith(".kt")]
+    return sorted(found, key=lambda p: (len(p.parts), str(p)))
+
+
+def find_declaration(project: Path, declares: str) -> Path | None:
+    """declares (`val AppJson` など) を行の頭 (修飾子は可) で宣言しているファイル。"""
+    keyword, name = declares.split(" ")
+    pat = re.compile(rf"^(?:(?:public|internal|private)\s+)?{keyword}\s+{re.escape(name)}\b", re.M)
+    return next((f for f in kotlin_files(project) if name in (t := f.read_text(encoding="utf-8", errors="replace")) and pat.search(t)), None)
+
+
+def code_status(project: Path, entry: dict) -> dict:
+    f = find_declaration(project, entry["declares"])
+    return {"installed": f is not None, **({"path": str(f)} if f else {})}
+
+
+def package_of(kt: Path) -> str:
+    m = re.search(r"^package\s+([\w.`]+)", kt.read_text(encoding="utf-8", errors="replace"), re.M)
+    return m.group(1) if m else ""
+
+
+def common_package(files: list[Path]) -> str:
+    """ファイルの package に共通する頭の部分。1 段 (com だけなど) しか共通しなければ空。"""
+    names = [p.split(".") for p in map(package_of, files) if p]
+    if not names:
+        return ""
+    common = names[0]
+    for n in names[1:]:
+        common = common[: next((i for i, (a, b) in enumerate(zip(common, n)) if a != b), min(len(common), len(n)))]
+    return ".".join(common) if len(common) >= 2 else ""
+
+
+def app_package(project: Path, build: Path | None, override: str | None) -> str:
+    """生成するコードの元になる package。--package、module のコードに共通する package、Android の namespace の順。"""
+    if override:
+        return override
+    namespaces = r'^\s*namespace\s*=\s*"([\w.]+)"'
+    in_module = [build] if build else []
+    for f in in_module:
+        if pkg := common_package(kotlin_files(f.parent / "src")):
+            return pkg
+    for f in [*in_module, *gradle_files(project)]:
+        if m := re.search(namespaces, code_of(f), re.M):
+            return m.group(1)
+    if pkg := common_package(kotlin_files(project)):
+        return pkg
+    fail("アプリの package が分からない", "Kotlin のコードも Android の namespace も見つからない", "--package com.example.app のように渡して再実行する")
+    raise AssertionError
+
+
+def app_source_dir(build: Path, kmp: bool) -> Path:
+    src = build.parent / "src"
+    if kmp:
+        return src / "commonMain" / "kotlin"
+    return next((d for d in (src / "main" / "kotlin", src / "main" / "java") if d.is_dir()), src / "main" / "kotlin")
+
+
+def write_kotlin(template: str, directory: Path, values: dict[str, str]) -> Path:
+    path = directory / Path(template).name
+    if path.exists():
+        fail(f"{path} が既にある", "同じ名前の別のファイルは上書きしない", "中身を確かめ、名前を変えるか消してから再実行する")
+    text = (ASSETS / template).read_text(encoding="utf-8")
+    for key, value in values.items():
+        text = text.replace("{{" + key + "}}", value)
+    directory.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def install_code(catalog: dict, project: Path, entry: dict, module: str | None, package: str | None) -> dict:
+    if entry["place"] == "verification":
+        return install_verification_code(project, entry, package)
+    by_id = {e["id"]: e for e in catalog["entries"]}
+    kmp = detect_project(project)["kmp"]
+    name, build = pick_module(project, kmp, module, entry["id"])
+    done, todo = [], []
+    for lib in (by_id[i] for i in entry.get("with", [])):
+        # code を置く module から見えないと、コンパイルできない (ほかの module に入っているだけでは足りない)
+        if str(build.relative_to(project)) not in library_users(project, lib):
+            r = install_library(project, lib, module, target=(name, build))
+            done, todo = done + r["done"], todo + r["todo"]
+    pkg = f"{app_package(project, build, package)}.{entry['subpackage']}"
+    directory = app_source_dir(build, kmp) / Path(*pkg.split("."))
+    for file in entry["files"]:
+        done.append(f"{write_kotlin(file['template'], directory, {'package': pkg}).relative_to(project)} を作った")
+    return {"id": entry["id"], "result": "installed", "module": name, "package": pkg, "done": done, "todo": todo + entry.get("notes", [])}
+
+
+# ---- AppSerializersModule に登録する serializer
+
+
+def serializers_file(project: Path) -> Path | None:
+    return find_declaration(project, "val AppSerializersModule")
+
+
+def build_file_of(project: Path, kt: Path) -> Path | None:
+    for d in kt.parents:
+        if found := next((d / n for n in ("build.gradle.kts", "build.gradle") if (d / n).exists()), None):
+            return found
+        if d == project:
+            return None
+    return None
+
+
+def missing_serializers(catalog: dict, project: Path) -> list[dict]:
+    """AppJson と同じ module に入っているのに、AppSerializersModule に登録されていないもの。"""
+    f = serializers_file(project)
+    build = build_file_of(project, f) if f else None
+    if f is None or build is None:
+        return []
+    by_id = {e["id"]: e for e in catalog["entries"]}
+    text = re.sub(r"^import .*$", "", code_of(f), flags=re.M)
+    return [
+        s
+        for e in catalog["entries"]
+        for s in e.get("serializers", [])
+        if not re.search(rf"\b{s['include']}\b", text) and str(build.relative_to(project)) in library_users(project, by_id[s["library"]])
+    ]
+
+
+def add_import(text: str, name: str) -> str:
+    lines = text.splitlines()
+    at = [i for i, l in enumerate(lines) if l.startswith("import ")]
+    imports = sorted({*(lines[i] for i in at), f"import {name}"})
+    return "\n".join([*lines[: at[0]], *imports, *lines[at[-1] + 1 :]]) + "\n"
+
+
+def sync_serializers(catalog: dict, project: Path) -> dict | None:
+    """missing_serializers を AppSerializersModule に足す。足すものが無ければ None。"""
+    missing = missing_serializers(catalog, project)
+    if not missing:
+        return None
+    f = serializers_file(project)
+    build = build_file_of(project, f)  # type: ignore[arg-type]
+    done, todo = [], []
+    for s in missing:
+        text = f.read_text(encoding="utf-8")  # type: ignore[union-attr]
+        block = re.search(r"^val AppSerializersModule[^{\n]*\{[ \t]*$", text, re.M)
+        if block is None or "\nimport " not in text:
+            todo.append(f"{f.relative_to(project)} の AppSerializersModule に include({s['include']}) を足す (形が変わっていて script では足せない)")  # type: ignore[union-attr]
+            continue
+        if s.get("artifact"):
+            done += add_artifact_like(project, build, s["artifact"])  # type: ignore[arg-type]
+        if s.get("template") and find_declaration(project, f"val {s['include']}") is None:
+            created = write_kotlin(s["template"], f.parent, {"package": package_of(f)})  # type: ignore[union-attr,arg-type]
+            done.append(f"{created.relative_to(project)} を作った")
+        text = insert_in_block(text, block, f"include({s['include']})")
+        f.write_text(add_import(text, s["import"]) if s.get("import") else text, encoding="utf-8")  # type: ignore[union-attr]
+        done.append(f"{f.relative_to(project)} に include({s['include']})")  # type: ignore[union-attr]
+    return {"id": "app-json", "result": "serializers-added", "done": done, "todo": todo}
+
+
+def add_artifact_like(project: Path, build: Path, artifact: dict) -> list[str]:
+    """artifact を、versionOf の library と同じ版の書き方で version catalog に足し、build の commonMain に入れる。"""
+    toml = read_toml(project) or ""
+    done = []
+    alias = toml_library_alias(toml, artifact["module"])
+    if alias is None:
+        base = dict(toml_entries(toml, "libraries")).get(toml_library_alias(toml, artifact["versionOf"]) or "", "")
+        version = re.search(r'version(?:\.ref)?\s*=\s*(?:"[^"]+"|\{[^}]*\})', base)
+        short = re.match(r'"[^":]+:[^":]+:([^"]+)"', base)
+        suffix = f", {version.group(0)}" if version else f', version = "{short.group(1)}"' if short else ""
+        alias = artifact["alias"]
+        toml = insert_toml_line(toml, "libraries", f'{alias} = {{ module = "{artifact["module"]}"{suffix} }}')
+        (project / TOML_REL).write_text(toml, encoding="utf-8")
+        done.append(f"[libraries] {alias}")
+    kmp = detect_project(project)["kmp"]
+    text = build.read_text(encoding="utf-8")
+    if not uses(source_set_text(text, kmp, "commonMain"), accessor(alias), artifact["module"]):
+        added = add_dependency(text, kmp, "commonMain", accessor(alias))
+        if added is None:
+            fail(f"{build.relative_to(project)} に {alias} を足せない", "commonMain の dependencies { } が見つからない", f"implementation({accessor(alias)}) を手で足してから再実行する")
+        build.write_text(added[0], encoding="utf-8")  # type: ignore[index]
+        done.append(f"{build.relative_to(project)} の {added[1]} に {accessor(alias)}")  # type: ignore[index]
+    return done
+
+
+# ---- Konsist のテストの module (katachi の :architecture-test など)
+
+
+def verification_module(project: Path) -> dict | None:
+    """katachi か Konsist を使っている module。katachi を先に選ぶ (sample など複数あれば浅いもの)。"""
+    toml = read_toml(project) or ""
+    katachi = plugin_patterns(toml, "me.tbsten.katachi")
+    konsist = [p for m in ("com.lemonappdev:konsist", "me.tbsten.katachi:katachi-konsist") for p in module_patterns(toml, m)]
+    builds = sorted((f for f in gradle_files(project) if f.parent != project), key=lambda f: len(f.parts))
+    found = [(any(re.search(p, code_of(f)) for p in katachi), any(re.search(p, code_of(f)) for p in konsist), f) for f in builds]
+    hit = next((x for x in found if x[0]), None) or next((x for x in found if x[1]), None)
+    if hit is None:
+        return None
+    build = hit[2]
+    return {"name": ":" + ":".join(build.parent.relative_to(project).parts), "build": build, "konsist": hit[1]}
+
+
+def verification_test_file(build: Path) -> Path | None:
+    """その module で katachi か Konsist を使っている、いちばん浅いテスト。隣に置けば package と katachi の Role が合う。"""
+    pat = re.compile(r"^import (me\.tbsten\.katachi\.check|com\.lemonappdev\.konsist)\b", re.M)
+    tests = [f for f in kotlin_files(build.parent / "src") if pat.search(f.read_text(encoding="utf-8", errors="replace"))]
+    return next((f for f in tests if re.search(r"(Test|Spec)\.kt$", f.name)), None)
+
+
+def waits_for_katachi(project: Path) -> bool:
+    return verification_module(project) is None and "katachi" not in load_state(project)["declined"]
+
+
+def waiting_result(entry: dict) -> dict:
+    return {
+        "id": entry["id"],
+        "result": "waiting",
+        "waitingFor": "katachi",
+        "why": "Konsist のテストは katachi が作る :architecture-test に置く。その module がまだ無い",
+    }
+
+
+def install_konsist(project: Path, entry: dict) -> dict:
+    vm = verification_module(project)
+    done = [] if vm else create_konsist_module(project)
+    vm = vm or {"name": f":{KONSIST_TEST_MODULE}", "build": project / KONSIST_TEST_MODULE / "build.gradle.kts"}
+    r = install_library(project, entry, None, target=(vm["name"], vm["build"]))
+    return {**r, "done": done + r["done"]}
+
+
+def create_konsist_module(project: Path) -> list[str]:
+    settings = next((project / n for n in ("settings.gradle.kts", "settings.gradle") if (project / n).exists()), None)
+    if settings is None:
+        fail("Konsist のテストの module を作れない", "settings.gradle(.kts) が無い", "Gradle の root で --project を渡しているかを確かめる")
+    build = project / KONSIST_TEST_MODULE / "build.gradle.kts"
+    if build.parent.exists():
+        fail(f"{KONSIST_TEST_MODULE}/ が既にある", "中身の分からないディレクトリには書かない", "中身を確かめ、名前を変えるか消してから再実行する")
+    build.parent.mkdir()
+    text = (ASSETS / "konsist" / "build.gradle.kts").read_text(encoding="utf-8")
+    build.write_text(text.replace("{{kotlinPlugin}}", kotlin_jvm_plugin(project)), encoding="utf-8")
+    line = f'include(":{KONSIST_TEST_MODULE}")'
+    settings.write_text(settings.read_text(encoding="utf-8").rstrip("\n") + f"\n{line}\n", encoding="utf-8")  # type: ignore[union-attr]
+    return [f"{build.relative_to(project)} を作った", f"{settings.name} に {line}"]  # type: ignore[union-attr]
+
+
+def catalog_version(toml: str, value: str) -> str:
+    """[libraries] / [plugins] の 1 行の値が指す版 (version.ref は [versions] を引く)。分からなければ空。"""
+    ref = re.search(r'version\.ref\s*=\s*"([^"]+)"', value)
+    text = dict(toml_entries(toml, "versions")).get(ref.group(1), "") if ref else value
+    version = re.search(r'"([^":]+)"\s*\}?\s*$', text) or re.search(r':([^":]+)"', text)
+    return version.group(1) if version else ""
+
+
+def kotlin_jvm_plugin(project: Path) -> str:
+    """root の build ファイルか build のコードが Kotlin の plugin を読み込んでいれば版を書かない (書くと二重の指定で落ちる)。"""
+    toml = read_toml(project) or ""
+    loaded = [f for f in gradle_files(project) if f.parent == project or f.relative_to(project).parts[0] in ("buildSrc", "build-logic")]
+    # AGP 9 以降は Kotlin の plugin を自分で読み込む
+    brings_kotlin = [
+        a
+        for a, v in toml_entries(toml, "plugins")
+        if re.search(r'"org\.jetbrains\.kotlin[.:]', v) or (re.search(r'"com\.android\.', v) and version_key(catalog_version(toml, v)) >= (9,))
+    ]
+    aliases = [accessor(a, plugin=True) for a in brings_kotlin]
+    pats = [r'\bkotlin\(\s*"', r"org\.jetbrains\.kotlin", r"kotlin-gradle-plugin", *(re.escape(a) + r"(?![\w.])" for a in aliases)]
+    if any(re.search(p, code_of(f)) for f in loaded for p in pats):
+        return 'kotlin("jvm")'
+    version = catalog_version(toml, 'version.ref = "kotlin"')
+    if not version:
+        fail("Kotlin の版が分からない", f"{TOML_REL} の [versions] に kotlin が無い", '[versions] に kotlin = "<版>" を書いてから再実行する')
+    return f'kotlin("jvm") version "{version}"'
+
+
+def install_verification_code(project: Path, entry: dict, package: str | None) -> dict:
+    vm = verification_module(project)
+    if vm is None:
+        fail(f"{entry['id']} を置く module が無い", "Konsist を使う module が見つからない", "先に install konsist を実行する")
+    build = vm["build"]  # type: ignore[index]
+    sibling = verification_test_file(build)
+    if sibling:
+        directory, pkg = sibling.parent, package_of(sibling)
+        near = sibling.read_text(encoding="utf-8")
+    else:
+        pkg = f"{app_package(project, None, package)}.architecture"
+        kmp = any(re.search(x, code_of(build)) for x in KMP_PATTERNS)
+        directory = build.parent / "src" / ("jvmTest" if kmp else "test") / "kotlin" / Path(*pkg.split("."))
+        near = code_of(build)
+    done = []
+    for file in entry["files"]:
+        values = {"package": pkg, **test_class(Path(file["template"]).stem, file["test"], near)}
+        done.append(f"{write_kotlin(file['template'], directory, values).relative_to(project)} を作った")
+    todo = [f"./gradlew {vm['name']}:test を回す", *entry.get("notes", [])]  # type: ignore[index]
+    return {"id": entry["id"], "result": "installed", "module": vm["name"], "package": pkg, "done": done, "todo": todo}  # type: ignore[index]
+
+
+def test_class(name: str, test: dict, near: str) -> dict[str, str]:
+    """near (隣のテスト、無ければ build ファイル) に合わせた書き方のテストのクラス。kotest は FunSpec か FreeSpec、ほかは JUnit 5。"""
+    if "kotest" in near:
+        spec, case = ("FunSpec", f'test("{test["name"]}")') if "FunSpec" in near else ("FreeSpec", f'"{test["name"]}"')
+        body = f"class {name} : {spec}({{\n    {case} {{\n        {test['call']}\n    }}\n}})"
+        return {"testImport": f"import io.kotest.core.spec.style.{spec}", "testClass": body}
+    body = f'class {name} {{\n    @Test\n    fun `{test["name"]}`() {{\n        {test["call"]}\n    }}\n}}'
+    return {"testImport": "import org.junit.jupiter.api.Test", "testClass": body}
+
+
+# ---------------------------------------------------------------- cli (端末に入れるコマンド)
+
+
+def cli_status(entry: dict, online: bool = True) -> dict:
+    """skill が使うコマンドが端末に入っていて最新か。problem が無ければ問題なし。"""
+    cli = entry["cli"]
+    latest = latest_or_none(cli["latestOf"], cli.get("repo", "central")) if online else None
+    status = {"id": entry["id"], "command": cli["command"], "version": None, "latest": latest}
+    ask = "端末に入れるコマンドなので、ユーザーに実行してもらう (頼まれたら代わりに実行してよい)"
+    path = shutil.which(cli["command"])
+    if path is None:
+        return {**status, "problem": "missing", "fix": cli["install"], "docs": cli["docs"], "ask": ask}
+    if not online:  # 最新と比べられないので、版も見ない (初回の起動は依存を取りに行くことがある)
+        return status
+    try:
+        r = subprocess.run([path, "--version"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=180)
+        out = r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        out = "180 秒で終わらなかった"
+    m = re.search(rf"^{re.escape(cli['command'])} v?(\d+(?:\.\d+)+\S*)", out, re.M)
+    if m is None:
+        return {**status, "problem": "broken", "why": out.strip()[-400:], "fix": f"{cli['command']} --version が通るように直す", "docs": cli["docs"], "ask": ask}
+    status["version"] = m.group(1)
+    if latest and version_key(m.group(1)) < version_key(latest):
+        return {**status, "problem": "outdated", "fix": cli["upgrade"], "docs": cli["docs"], "ask": ask}
+    return status
+
+
+def cli_statuses(entries: list[dict], online: bool = True) -> list[dict]:
+    """entries のうち端末のコマンドを使うものの状態。CI には入れないので見ない。"""
+    return [] if os.environ.get("CI") else [cli_status(e, online) for e in entries if e.get("cli")]
+
+
+def cli_steps(statuses: list[dict]) -> list[dict]:
+    return [{"id": f"{c['command']} (CLI)", "do": f"{c['fix']} を実行する。{c['ask']}", "docs": c["docs"]} for c in statuses if c.get("problem")]
+
+
 def with_dependencies(catalog: dict, entries: list[dict]) -> list[dict]:
-    """library の with (一緒に要る library) を、使う側より先に並べて足す。"""
+    """with (一緒に要る library / code) を、使う側より先に並べて足す。"""
     by_id = {e["id"]: e for e in catalog["entries"]}
     out: list[dict] = []
 
@@ -759,6 +1141,9 @@ def build_plan(catalog: dict, project: Path, platforms: list[str]) -> dict:
     entries = []
     for e in catalog["entries"]:
         ok, why = applicable(e, proj, plats)
+        needs_declined = [d["id"] for d in with_dependencies(catalog, [e]) if d is not e and d["id"] in state["declined"]]
+        if ok and needs_declined:
+            ok, why = False, f"一緒に要る {', '.join(needs_declined)} を断っている"
         st = entry_status(project, e)
         entries.append(
             {
@@ -860,13 +1245,23 @@ def install_rule(catalog: dict, project: Path, rule_id: str) -> None:
         fail(f"rule {rule_id} の install が失敗した", (r.stderr or r.stdout).strip()[-800:], "出力を見て直し、再実行する")
 
 
-def install_skill(gh: str, catalog: dict, project: Path, name: str, force: bool) -> None:
-    cmd = [gh, "skill", "install", catalog["repo"], f"skills/{name}", "--agent", "claude-code", "--scope", "project"]
+def install_skill(gh: str, catalog: dict, project: Path, entry: dict, force: bool) -> None:
+    name = entry["id"]
+    source = [entry.get("repo", catalog["repo"]), entry.get("path", f"skills/{name}")]
+    cmd = [gh, "skill", "install", *source, "--agent", "claude-code", "--scope", "project"]
     if force:
         cmd.append("--force")
     r = run(cmd, project)
     if r.returncode != 0:
         fail(f"skill {name} の install が失敗した", (r.stderr or r.stdout).strip()[-800:], "出力を見て直し、再実行する")
+
+
+def in_module(project: Path, entry: dict, module: str) -> bool:
+    """entry (library) を module で使っているか。Konsist は入れる module が決まっているので、--module を見ない。"""
+    if entry.get("place") == "verification":
+        return True
+    _, build = pick_module(project, detect_project(project)["kmp"], module, entry["id"])
+    return str(build.relative_to(project)) in library_users(project, entry)
 
 
 def cmd_install(args: argparse.Namespace) -> None:
@@ -882,23 +1277,36 @@ def cmd_install(args: argparse.Namespace) -> None:
     entries = with_dependencies(catalog, find_entries(catalog, ids))
     gh = require_gh() if any(e["kind"] == "skill" for e in entries) else ""
     state = load_state(project)
-    results = []
+    results: list[dict] = []
+    waiting: list[dict] = []
+    asked = [e["id"] for e in with_dependencies(catalog, find_entries(catalog, args.ids))]
     for e in entries:
         st = entry_status(project, e)
-        if st["installed"] and not st.get("renamed"):
+        # ほかの module には入っていても、--module で名指しされた module で使っていなければ足す
+        add_to_module = args.module and e["id"] in asked and e["kind"] == "library" and not in_module(project, e, args.module)
+        if st["installed"] and not st.get("renamed") and not add_to_module:
             results.append({"id": e["id"], "result": "already-installed"})
+        elif e.get("place") == "verification" and waits_for_katachi(project):
+            waiting.append(e)
+            results.append(waiting_result(e))
         elif e["kind"] == "library":
-            results.append(install_library(project, e, args.module))
+            results.append(install_konsist(project, e) if e.get("place") == "verification" else install_library(project, e, args.module))
+        elif e["kind"] == "code":
+            results.append(install_code(catalog, project, e, args.module, args.package))
         elif e["kind"] == "skill":
-            install_skill(gh, catalog, project, e["id"], force=False)
+            install_skill(gh, catalog, project, e, force=False)
             results.append({"id": e["id"], "result": "installed", **({"oldPath": st["path"]} if st.get("renamed") else {})})
         else:
             install_rule(catalog, project, e["id"])
             results.append({"id": e["id"], "result": "installed"})
         state["selected"].append(e["id"])
         state["declined"] = [d for d in state["declined"] if d != e["id"]]
+    if synced := sync_serializers(catalog, project):
+        results.append(synced)
     save_state(project, state)
-    emit({"results": results, "next": [next_step(e) for e in entries if e["kind"] != "rule"]})
+    clis = cli_statuses(entries)
+    steps = cli_steps(clis) + next_steps([e for e in entries if e["kind"] != "rule"], waiting)
+    emit({"results": results, **({"cli": clis} if clis else {}), "next": steps})
 
 
 def cmd_update(args: argparse.Namespace) -> None:
@@ -926,7 +1334,7 @@ def cmd_update(args: argparse.Namespace) -> None:
                 results.append({"id": e["id"], "result": "not-installed"})
                 continue
             if st.get("renamed") or not st.get("tracked"):
-                install_skill(gh, catalog, project, e["id"], force=True)
+                install_skill(gh, catalog, project, e, force=True)
                 if st.get("renamed"):  # 記録の旧名を新しい ID に置き換える (旧名のディレクトリはユーザーに確かめてから消す)
                     state = load_state(project)
                     state["selected"] = list(dict.fromkeys(e["id"] if x == st["name"] else x for x in state["selected"]))
@@ -958,7 +1366,10 @@ def cmd_update(args: argparse.Namespace) -> None:
             results.append({"id": e["id"], "result": "reinstalled"})
         if e["kind"] == "library":
             results.append({"id": e["id"], "result": "skipped", "why": "ライブラリの版は Renovate / Dependabot など依存の更新の仕組みに任せる"})
-    emit({"results": results, "next": [next_step(e) for e in entries if e["kind"] == "skill"]})
+        if e["kind"] == "code":
+            results.append({"id": e["id"], "result": "skipped", "why": "置いたあとはプロジェクトのコードなので、script では上書きしない"})
+    clis = cli_statuses(entries)
+    emit({"results": results, **({"cli": clis} if clis else {}), "next": cli_steps(clis) + [next_step(e) for e in entries if e["kind"] == "skill"]})
 
 
 def cmd_decline(args: argparse.Namespace) -> None:
@@ -992,12 +1403,12 @@ def cmd_verify(args: argparse.Namespace) -> None:
     state = load_state(project)
     plan = build_plan(catalog, project, [])
 
-    missing, renamed, installed_skills, rule_ids = [], [], [], []
+    missing, waiting, renamed, installed_skills, rule_ids, untracked = [], [], [], [], [], []
     old_paths: list[dict] = []
     for e in catalog["entries"]:
         st = entry_status(project, e)
         if e["id"] in state["selected"] and not st["installed"]:
-            missing.append(e["id"])
+            (waiting if e.get("place") == "verification" and waits_for_katachi(project) else missing).append(e["id"])
         if st.get("renamed"):
             renamed.append({"id": e["id"], "oldPath": st["path"]})
         elif st["installed"] and e["kind"] == "skill":
@@ -1008,6 +1419,8 @@ def cmd_verify(args: argparse.Namespace) -> None:
                     old_paths.append({"id": e["id"], "oldPath": old["path"]})
         if st["installed"] and e["kind"] == "skill" and st.get("tracked") and not st.get("renamed"):
             installed_skills.append(st["name"])
+        if st["installed"] and e["kind"] == "skill" and not st.get("tracked") and not st.get("renamed"):
+            untracked.append(e["id"])
         if st["installed"] and e["kind"] == "rule":
             rule_ids.append(e["id"])
 
@@ -1036,6 +1449,12 @@ def cmd_verify(args: argparse.Namespace) -> None:
         and not x["installed"]
         and x["default"] in ("always", "recommended")
     ]
+    uses_cli = [
+        e
+        for e in catalog["entries"]
+        if e.get("cli") and e["id"] not in state["declined"] and (e["id"] in state["selected"] or entry_status(project, e)["installed"])
+    ]
+    clis = [c for c in cli_statuses(uses_cli, online=not args.offline) if c.get("problem")]
     platform_gap = [p for p in detect_project(project)["platforms"] if p not in state["platforms"]] if state["platforms"] else []
 
     report = {
@@ -1043,9 +1462,13 @@ def cmd_verify(args: argparse.Namespace) -> None:
         "updates": [u for u in updates if u != SELF_NAME],
         "rulesChanged": drift,
         "rulesUnchecked": unchecked,
+        "skillsUnchecked": untracked,
+        "cli": clis,
         "renamed": renamed,
         "oldPaths": old_paths,
         "missing": missing,
+        "waiting": waiting,
+        "serializersMissing": [s["include"] for s in missing_serializers(catalog, project)],
         "newEntries": new_entries,
         "addPlatforms": plan["addPlatforms"],
         "platformsNotRecorded": platform_gap,
@@ -1061,13 +1484,18 @@ def cmd_verify(args: argparse.Namespace) -> None:
         "renamed": "update <ID...> で新名を入れる。oldPath はユーザーに確かめるまで消さない。聞けないときは残したまま、最後の返事で聞く",
         "rulesUnchecked": "repo の最新を取得できず、差分の有無を確かめられていない。確かめられていないと伝え、あとで verify をやり直す",
         "oldPaths": "新名の skill は入っていて、旧名のディレクトリが残っている。消してよいかをユーザーに確かめる。聞けないときは残したまま、最後の返事で聞く",
+        "skillsUnchecked": "gh skill で入れたものでなく、最新かどうかを確かめられない。そう伝え、update <ID...> で入れ直して最新にするか (手で直した所は消える) をユーザーに聞く",
+        "cli": "fix のコマンドで入れる / 最新にする。端末に入れるものなので、ユーザーに実行してもらう (頼まれたら代わりに実行してよい)",
         "missing": "install <ID...> で入れ直す",
+        "waiting": WAITING_DO.format(ids=" ".join(waiting)),
+        "serializersMissing": "install app-json を実行すると、AppSerializersModule に足りない登録が足される",
         "newEntries": "入れるか断るかをユーザーに聞く。聞けないときは install も decline もせず、最後の返事で聞く",
         "addPlatforms": "why を理由に添えて足すことを勧め、ユーザーに聞く",
     }
     report["next"] = {k: v for k, v in hints.items() if report[k]}
     actions = sum(
-        len(report[k]) for k in ("updates", "rulesChanged", "rulesUnchecked", "renamed", "oldPaths", "missing", "newEntries", "addPlatforms")
+        len(report[k])
+        for k in ("updates", "rulesChanged", "rulesUnchecked", "cli", "renamed", "oldPaths", "missing", "waiting", "serializersMissing", "newEntries", "addPlatforms")
     ) + int(report["selfUpdate"])
     report["actions"] = actions
     emit(report)
@@ -1090,7 +1518,8 @@ def main() -> None:
     i = add("install", cmd_install)
     i.add_argument("ids", nargs="*")
     i.add_argument("--preselect", action="store_true", help="plan の preselect が true の部品を全部入れる (platforms を記録したあとに使う)")
-    i.add_argument("--module", help="library を足す Gradle module (例: :composeApp)。候補が 2 つ以上のときに要る")
+    i.add_argument("--module", help="library / code を足す Gradle module (例: :composeApp)。候補が 2 つ以上のときに要る。ほかの module に入っている library も、指定した module に足す")
+    i.add_argument("--package", help="code を置く package の元 (例: com.example.app)。省くと module のコードか Android の namespace から決める")
     add("update", cmd_update).add_argument("ids", nargs="+")
     add("decline", cmd_decline).add_argument("ids", nargs="+")
     add("platforms", cmd_platforms).add_argument("value")

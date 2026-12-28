@@ -38,7 +38,7 @@ python3 "$S" decline platform:web --project <root>     # 断ったときだけ
 
 ## 4. 入れる部品を決めて入れる
 
-`plan` の `entries` を、`preselect` が true のもの (always / recommended のうち、このプロジェクトに当てはまるもの) を選んだ状態で一覧にして見せる。`kind` (skill / rule / library) ごとにまとめる。
+`plan` の `entries` を、`preselect` が true のもの (always / recommended のうち、このプロジェクトに当てはまるもの) を選んだ状態で一覧にして見せる。`kind` (skill / rule / library / code) ごとにまとめる。
 
 - `on-demand` は「使う場面が来たら入れる」部品。一覧には出すが、ユーザーが望まなければ入れない
 - `applicable` が false のものは、`notApplicableBecause` を添えて「今は入れない」側に置く
@@ -62,9 +62,20 @@ library は、最新の安定版を `gradle/libs.versions.toml` に書き、modu
 - 終了コード 4 で「module の候補が 2 つ以上ある」と出たら、候補からアプリのコードがある module をユーザーと決め、`--module <:名前>` を付けて同じ `install` をやり直す
 - 結果の `todo` (desugaring を有効にする・DataStore の置き場所を作るなど) は、ここで AI が行う。終わったら Gradle の sync / build が通るかを確かめる
 
+code は、`assets/` の Kotlin のファイルをアプリの package に合わせて置く。
+
+- 「アプリの package が分からない」と出たら、ユーザーに package を確かめ、`--package <com.example.app>` を付けて同じ `install` をやり直す
+- `app-json` は、一緒に入れたライブラリ (Arrow など) の serializer を `AppSerializersModule` に登録するところまで行う。ライブラリをあとから足したときも `install` が登録する
+- Konsist のテスト (`konsist`・`konsist-app-json`) は、katachi が作る `:architecture-test` に置く。その module がまだ無ければ `result` が `waiting` になる。これは失敗ではなく、5. の最後にやり直す
+- katachi を断ったときは待たずに、Konsist だけの module `:konsist-test` を作って置く
+
 ## 5. 入れた skill の setup に引き継ぐ
 
-`install` の出力の `next` の順に、各 skill を読んで、その skill の setup の手順があれば実行する。中身の判断はその skill の手順に従い、ここでは何も足さない。library の `next` は 4. の `todo` と build の確認で済んでいる。
+`install` の出力の `next` の順に、各 skill を読んで、その skill の setup の手順があれば実行する。中身の判断はその skill の手順に従い、ここでは何も足さない。library と code の `next` は 4. の `todo` と build の確認で済んでいる。
+
+- `next` の先頭に `katachi (CLI)` があれば、端末に katachi コマンドが無いか、古い。書いてあるコマンドをユーザーに実行してもらう (頼まれたら代わりに実行してよい)。待つあいだに、ほかの skill の setup を進める
+- katachi の setup は、ほかの skill の setup が全部終わってから行う。先に行うと、あとの skill が置くファイルが katachi の違反になる
+- `waiting` だった部品は、katachi の setup が終わったら `next` の最後のとおり `install` をやり直して置く。置いたテストを回し、落ちた所を AppJson に置き換える
 
 - 入れたばかりの skill が見えないときは、Claude Code を開き直すようユーザーに伝える
 - 最後に、入れたもの・断ったもの・残った穴 (`gaps`) を短くまとめ、`.claude/` と Gradle の変更をコミットするよう勧める

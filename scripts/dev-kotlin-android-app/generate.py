@@ -5,7 +5,9 @@
   - skills/<name>/SKILL.md の metadata.dev-kotlin-android-app (と -requires)
   - rules/<name>.md の frontmatter の dev-kotlin-android-app (と -requires)
   - skills/dev-kotlin-android-app/assets/libraries.json (とりあえず入れておくライブラリ。skill / rule と違い frontmatter が無いので手書き)
-  - skills/dev-kotlin-android-app/assets/base.json の renames / removed (改名・削除の記録)
+  - skills/dev-kotlin-android-app/assets/code.json (プロジェクトに置く Kotlin のコード。template は assets/ の中)
+  - skills/dev-kotlin-android-app/assets/base.json の externalSkills (TBSten/skills 以外の repo の skill) と
+    renames / removed (改名・削除の記録)
 
 値:
   dev-kotlin-android-app:          always | recommended | on-demand | none
@@ -31,7 +33,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "skills" / "dev-kotlin-android-app"
 BASE = SKILL / "assets" / "base.json"
 LIBRARIES = SKILL / "assets" / "libraries.json"
-LIBRARY_KEYS = ("with", "docs", "versions", "plugins", "artifacts", "moduleAppend", "files", "androidDesugaringBelowApi", "notes")
+LIBRARY_KEYS = ("with", "docs", "versions", "plugins", "artifacts", "moduleAppend", "files", "androidDesugaringBelowApi", "place", "providedBy", "notes")
+CODES = SKILL / "assets" / "code.json"
+CODE_KEYS = ("with", "place", "subpackage", "declares", "files", "serializers", "notes")
+EXTERNAL_SKILL_KEYS = ("repo", "path", "docs", "setupLast", "cli")
+PLACES = ("app", "verification")
 SOURCE_SETS = ("commonMain", "androidMain", "jvmMain", "iosMain", "wasmJsMain", "commonTest")
 OUT = SKILL / "assets" / "catalog.json"
 KEY = "dev-kotlin-android-app"
@@ -123,6 +129,55 @@ def collect() -> list[dict]:
     return items
 
 
+def check_common(item: dict, where: str, taken: set[str]) -> None:
+    """手書きの一覧 (libraries.json / code.json / externalSkills) に共通の決まり。"""
+    for k in ("id", "default", "summary"):
+        if not item.get(k):
+            die(f"{where} に {k} が無い", "部品を入れる script が使う", f"{k} を書く")
+    bad = [r for r in item.get("requires", []) if r not in REQUIRES]
+    if bad:
+        die(f"{where} の requires に知らない値: {' '.join(bad)}", f"使えるのは {' '.join(REQUIRES)}", "値を直す")
+    if item["default"] not in ORDER:
+        die(f"{where} の default '{item['default']}' が不正", " / ".join(ORDER), "値を直す (載せないなら一覧から消して removed に足す)")
+    if item["id"] in taken:
+        die(f"{where} の id がほかの部品と重なる", "install / decline は ID で部品を選ぶ", "別の id にする")
+
+
+def handwritten(item: dict, kind: str, renames: dict[str, str], keys: tuple[str, ...]) -> dict:
+    return {
+        "id": item["id"],
+        "kind": kind,
+        "default": item["default"],
+        "requires": {r: True for r in item.get("requires", [])},
+        "renamedFrom": sorted(old for old, new in renames.items() if new == item["id"]),
+        "summary": item["summary"],
+        **{k: item[k] for k in keys if k in item},
+    }
+
+
+def check_code(code: dict, where: str, libraries: set[str]) -> None:
+    if code.get("place") not in PLACES:
+        die(f"{where} の place '{code.get('place')}' が不正", " / ".join(PLACES), "値を直す")
+    if code["place"] == "app" and not code.get("subpackage"):
+        die(f"{where} に subpackage が無い", "place: app のコードは <アプリの package>.<subpackage> に置く", "subpackage を書く")
+    templates = [f["template"] for f in code.get("files", [])] + [s["template"] for s in code.get("serializers", []) if "template" in s]
+    if not code.get("files"):
+        die(f"{where} に files が無い", "置くものが無い", "files を書く")
+    lost = [t for t in templates if not (SKILL / "assets" / t).is_file()]
+    if lost:
+        die(f"{where} の template が assets/ に無い: {' '.join(lost)}", "install がこのファイルを写す", "パスを直すか、ファイルを置く")
+    sources = "\n".join((SKILL / "assets" / f["template"]).read_text(encoding="utf-8") for f in code["files"])
+    keyword, _, name = code.get("declares", "").partition(" ")
+    # class は、install がテストの仕組みに合わせて書く (template には無い)
+    if keyword == "class" and name not in {Path(f["template"]).stem for f in code["files"] if "test" in f}:
+        die(f"{where} の declares '{code.get('declares')}' が files のテストの名前と一致しない", "入っているかを declares の宣言で見分ける", "ファイル名とそろえる")
+    if keyword != "class" and not re.search(rf"^{keyword} {re.escape(name)}\b", sources, re.M):
+        die(f"{where} の declares '{code.get('declares')}' が files のどれにも無い", "入っているかを declares の宣言で見分ける", "template の宣言とそろえる")
+    unknown = [s["library"] for s in code.get("serializers", []) if s["library"] not in libraries]
+    if unknown:
+        die(f"{where} の serializers に無い library: {' '.join(unknown)}", "library は libraries.json の id を指す", "id を直す")
+
+
 def build() -> dict:
     base = json.loads(BASE.read_text(encoding="utf-8"))
     renames = {k: v for k, v in base.get("renames", {}).items() if not k.startswith("$")}
@@ -159,11 +214,19 @@ def build() -> dict:
                 "summary": it["summary"],
             }
         )
+    for ext in base.get("externalSkills", []):
+        where = f"{BASE.relative_to(ROOT)} の externalSkills の {ext.get('id')}"
+        check_common(ext, where, {e["id"] for e in entries})
+        for k in ("repo", "path"):
+            if not ext.get(k):
+                die(f"{where} に {k} が無い", "gh skill install に渡す", f"{k} を書く")
+        lost = [k for k in ("command", "latestOf", "install", "upgrade", "docs") if "cli" in ext and not ext["cli"].get(k)]
+        if lost:
+            die(f"{where} の cli に {', '.join(lost)} が無い", "端末のコマンドの版を見て、入れ方を案内する", "書く")
+        entries.append(handwritten(ext, "skill", renames, EXTERNAL_SKILL_KEYS))
     for lib in json.loads(LIBRARIES.read_text(encoding="utf-8"))["libraries"]:
         where = f"{LIBRARIES.relative_to(ROOT)} の {lib.get('id')}"
-        for k in ("id", "default", "summary"):
-            if not lib.get(k):
-                die(f"{where} に {k} が無い", "ライブラリを入れる script が使う", f"{k} を書く")
+        check_common(lib, where, {e["id"] for e in entries})
         if not lib.get("artifacts") and not lib.get("plugins"):
             die(f"{where} に artifacts も plugins も無い", "入れるものが無い", "artifacts か plugins を書く")
         keys = lib.get("versions", {})
@@ -174,30 +237,22 @@ def build() -> dict:
                 die(f"{where} の {item.get('alias')} に configuration と sourceSet の両方がある", "configuration は sourceSets の外の dependencies に入れる", "どちらかにする")
             if item.get("sourceSet", "commonMain") not in SOURCE_SETS:
                 die(f"{where} の {item.get('alias')} の sourceSet が不正", " / ".join(SOURCE_SETS), "値を直す")
-        bad = [r for r in lib.get("requires", []) if r not in REQUIRES]
-        if bad:
-            die(f"{where} の requires に知らない値: {' '.join(bad)}", f"使えるのは {' '.join(REQUIRES)}", "値を直す")
-        if lib["default"] not in ORDER:
-            die(f"{where} の default '{lib['default']}' が不正", " / ".join(ORDER), "値を直す (載せないなら一覧から消して removed に足す)")
-        if lib["id"] in {e["id"] for e in entries}:
-            die(f"{where} の id が skill / rule と重なる", "install / decline は ID で部品を選ぶ", "別の id にする")
-        entries.append(
-            {
-                "id": lib["id"],
-                "kind": "library",
-                "default": lib["default"],
-                "requires": {r: True for r in lib.get("requires", [])},
-                "renamedFrom": sorted(old for old, new in renames.items() if new == lib["id"]),
-                "summary": lib["summary"],
-                **{k: lib[k] for k in LIBRARY_KEYS if k in lib},
-            }
-        )
+        if lib.get("place") not in (None, "verification"):
+            die(f"{where} の place '{lib['place']}' が不正", "library に書けるのは verification だけ (無ければアプリの module に入れる)", "値を直す")
+        entries.append(handwritten(lib, "library", renames, LIBRARY_KEYS))
     libs = {e["id"] for e in entries if e["kind"] == "library"}
+    for code in json.loads(CODES.read_text(encoding="utf-8"))["codes"]:
+        where = f"{CODES.relative_to(ROOT)} の {code.get('id')}"
+        check_common(code, where, {e["id"] for e in entries})
+        check_code(code, where, libs)
+        entries.append(handwritten(code, "code", renames, CODE_KEYS))
+    codes = {e["id"] for e in entries if e["kind"] == "code"}
     for e in entries:
-        missing = [w for w in e.get("with", []) if w not in libs]
+        allowed = libs | codes if e["kind"] == "code" else libs
+        missing = [w for w in e.get("with", []) if w not in allowed]
         if missing:
-            die(f"{LIBRARIES.relative_to(ROOT)} の {e['id']} の with に無い library: {' '.join(missing)}", "with は libraries.json の id を指す", "id を直す")
-    kind_order = {"skill": 0, "rule": 1, "library": 2}
+            die(f"{e['id']} の with に無い部品: {' '.join(missing)}", "with は libraries.json の id (code.json からは code.json の id も) を指す", "id を直す")
+    kind_order = {"skill": 0, "rule": 1, "library": 2, "code": 3}
     entries.sort(key=lambda e: (ORDER[e["default"]], kind_order[e["kind"]], e["id"]))
 
     if OUT.exists():
@@ -212,7 +267,7 @@ def build() -> dict:
             )
 
     return {
-        "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter と libraries.json から作る",
+        "$comment": "生成物。手で編集しない。scripts/dev-kotlin-android-app/generate.py が各 skill / rule の frontmatter・libraries.json・code.json・base.json の externalSkills から作る",
         "entries": entries,
     }
 

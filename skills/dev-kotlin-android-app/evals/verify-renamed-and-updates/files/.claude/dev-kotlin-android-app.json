@@ -27,7 +27,11 @@
   "declined": [
     "platform:desktop",
     "platform:web",
+    "app-json",
     "feedback-mode",
-    "kmp-layered-architecture"
+    "katachi",
+    "kmp-layered-architecture",
+    "konsist",
+    "konsist-app-json"
   ]
 }

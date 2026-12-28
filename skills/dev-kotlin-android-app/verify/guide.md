@@ -23,8 +23,12 @@ python3 "$S" verify --project <root>
 | `renamed` | skill が改名された。旧名のまま入っている | `update <ID...>` で新名を入れ、`oldPath` を消してよいかユーザーに確かめてから消す |
 | `oldPaths` | 新名の skill は入っていて、旧名のディレクトリが残っている | 消してよいかユーザーに確かめてから消す |
 | `rulesUnchecked` | repo の最新を取得できず、rule の差分を確かめられていない | 確かめられていないと伝え、あとで verify をやり直す |
+| `skillsUnchecked` | gh skill で入れたものでなく、最新かを確かめられない skill がある | そう伝え、`update <ID...>` で入れ直すかを聞く (手で直した所は消える) |
+| `cli` | skill が使う端末のコマンド (katachi) が無い・古い・動かない | `fix` のコマンドをユーザーに実行してもらう (頼まれたら代わりに実行してよい) |
 | `missing` | 入れたはずの部品が無い | `install <ID...>` |
-| `newEntries` | 前回の後に増えた部品 (always / recommended。library も含む) | `install <ID...>`、要らなければ `decline <ID...>`。library の入れ方は setup の「4. 入れる部品を決めて入れる」と同じ |
+| `waiting` | katachi の `:architecture-test` ができるのを待っている Konsist のテスト | katachi の setup を終えてから `install <ID...>`。katachi を使わないなら `decline katachi` のあとに `install <ID...>` |
+| `serializersMissing` | あとから入れたライブラリの serializer が `AppSerializersModule` に無い | `install app-json` (足りない登録だけを足す) |
+| `newEntries` | 前回の後に増えた部品 (always / recommended。library と code も含む) | `install <ID...>`、要らなければ `decline <ID...>`。library と code の入れ方は setup の「4. 入れる部品を決めて入れる」と同じ |
 | `addPlatforms` | まだ無い開発用の platform | setup の「2. platform を決める」と同じく理由を示して聞く。断ったら `decline platform:<id>` |
 | `gaps` | skill がまだ無い要素 | 伝えるだけ |
 

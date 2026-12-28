@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """skills/dev-kotlin-android-app/scripts/dev_app.py のテスト (ネットワークを使わない分)。
 
-fixtures/ のプロジェクトを作業用ディレクトリに写し、inspect / plan / decline / platforms / verify --offline と、
-改名された skill の検出を確かめる。gh skill を使う install / update は run.sh --online が見る。
+fixtures/ のプロジェクトを作業用ディレクトリに写し、inspect / plan / decline / platforms / verify --offline、
+library と code (AppJson・Konsist のテスト) の install、改名された skill と katachi の CLI の検出を確かめる。gh skill を使う install / update は run.sh --online が見る。
 
 usage: python3 scripts/dev-kotlin-android-app/check/test_dev_app.py
 """
 from __future__ import annotations
 
+import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -22,12 +25,12 @@ SKILL = REPO / "skills" / "dev-kotlin-android-app"
 FIXTURES = HERE / "fixtures"
 
 
-def run(script: Path, *args: str, project: Path, ok: bool = True) -> dict | str:
+def run(script: Path, *args: str, project: Path, ok: bool = True, env: dict[str, str] | None = None) -> dict | str:
     r = subprocess.run(
         [sys.executable, str(script), *args, "--project", str(project)],
         capture_output=True,
         text=True,
-        env={"PATH": "/usr/bin:/bin", "HOME": str(project / "_home")},
+        env={"PATH": "/usr/bin:/bin", "HOME": str(project / "_home"), **(env or {})},
     )
     if ok:
         assert r.returncode == 0, f"exit {r.returncode}: {r.stderr}"
@@ -248,6 +251,238 @@ class DevAppTest(unittest.TestCase):
         run(self.script, "install", "detekt", project=p)
         self.assertEqual(config.read_text(encoding="utf-8"), "# mine\n")
         self.assertEqual((p / "composeApp" / "build.gradle.kts").read_text(encoding="utf-8"), build)
+
+    # ---- code (AppJson) と Konsist
+
+    APP = "composeApp/src/commonMain/kotlin/com/example/app"
+
+    def app_project(self, name: str = "kmp-full") -> Path:
+        """アプリの package が分かるよう、com.example.app の Kotlin のファイルを足したプロジェクト。"""
+        p = self.project(name)
+        self.seed_versions(p)
+        module = "composeApp/src/commonMain" if name == "kmp-full" else "app/src/main"
+        for pkg in ("com.example.app", "com.example.app.feature.home"):
+            f = p / module / "kotlin" / Path(*pkg.split(".")) / "Sample.kt"
+            f.parent.mkdir(parents=True)
+            f.write_text(f"package {pkg}\n\nclass Sample\n", encoding="utf-8")
+        return p
+
+    def results(self, d: dict) -> dict[str, dict]:
+        return {r["id"]: r for r in d["results"]}
+
+    def scaffold_katachi(self, p: Path, spec: str) -> Path:
+        """katachi scaffold が作るもののうち、dev_app.py が見る分 (build ファイルとテスト)。"""
+        toml = p / "gradle" / "libs.versions.toml"
+        text = toml.read_text(encoding="utf-8")
+        text = text.replace("[libraries]\n", '[libraries]\nkatachiKonsist = { module = "me.tbsten.katachi:katachi-konsist", version = "0.5.0" }\n', 1)
+        text = text.replace("[plugins]\n", '[plugins]\nkatachi = { id = "me.tbsten.katachi", version = "0.5.0" }\n', 1)
+        toml.write_text(text, encoding="utf-8")
+        module = p / "architecture-test"
+        tests = module / "src/test/kotlin/com/example/app/test/architecture"
+        tests.mkdir(parents=True)
+        (module / "build.gradle.kts").write_text(
+            'plugins {\n    kotlin("jvm")\n    alias(libs.plugins.katachi)\n}\n\ndependencies {\n    testImplementation(libs.katachiKonsist)\n}\n',
+            encoding="utf-8",
+        )
+        (tests / "ProjectArchitectureTest.kt").write_text(
+            f"package com.example.app.test.architecture\n\nimport {spec}\nimport me.tbsten.katachi.check.assert\n", encoding="utf-8"
+        )
+        return tests
+
+    def test_app_json_is_placed_in_app_package(self) -> None:
+        p = self.app_project()
+        r = self.results(run(self.script, "install", "app-json", project=p))
+        self.assertEqual(r["app-json"]["package"], "com.example.app.json")
+        text = (p / self.APP / "json/AppJson.kt").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("package com.example.app.json\n"))
+        self.assertNotIn("{{", text + (p / self.APP / "json/AppSerializersModule.kt").read_text(encoding="utf-8"))
+        self.assertIn("libs.kotlinx.serialization.json", (p / "composeApp/build.gradle.kts").read_text(encoding="utf-8"))
+        again = self.results(run(self.script, "install", "app-json", project=p))
+        self.assertEqual(again["app-json"]["result"], "already-installed")
+
+    def test_app_json_in_android_only_project(self) -> None:
+        p = self.app_project("android-only")
+        run(self.script, "install", "app-json", "--package", "jp.example", project=p)
+        self.assertTrue((p / "app/src/main/kotlin/jp/example/json/AppJson.kt").exists())
+
+    def test_app_json_needs_package(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        build = p / "composeApp" / "build.gradle.kts"
+        build.write_text("\n".join(x for x in build.read_text(encoding="utf-8").splitlines() if "namespace" not in x), encoding="utf-8")
+        self.assertIn("--package", run(self.script, "install", "app-json", project=p, ok=False))
+
+    def test_existing_app_json_is_kept(self) -> None:
+        p = self.app_project()
+        mine = p / self.APP / "MyJson.kt"
+        mine.write_text("package com.example.app\n\ninternal val AppJson = Json { }\n", encoding="utf-8")
+        r = self.results(run(self.script, "install", "app-json", project=p))
+        self.assertEqual(r["app-json"]["result"], "already-installed")
+        self.assertFalse((p / self.APP / "json").exists())
+
+    def test_serializers_follow_installed_libraries(self) -> None:
+        p = self.app_project()
+        run(self.script, "install", "app-json", project=p)
+        module = p / self.APP / "json/AppSerializersModule.kt"
+        self.assertNotIn("include(", module.read_text(encoding="utf-8"))
+        # あとから入れたライブラリの分も、install が登録する
+        run(self.script, "install", "arrow", "kotlinx-collections-immutable", project=p)
+        text = module.read_text(encoding="utf-8")
+        self.assertIn("import arrow.core.serialization.ArrowModule\nimport kotlinx.serialization", text)
+        self.assertRegex(text, r"\n    include\(ArrowModule\)\n    include\(ImmutableCollectionsModule\)\n\}")
+        self.assertTrue((p / self.APP / "json/ImmutableCollectionsModule.kt").exists())
+        toml = (p / "gradle/libs.versions.toml").read_text(encoding="utf-8")
+        self.assertIn('arrow-core-serialization = { module = "io.arrow-kt:arrow-core-serialization", version.ref = "arrow" }', toml)
+        self.assertIn("libs.arrow.core.serialization", (p / "composeApp/build.gradle.kts").read_text(encoding="utf-8"))
+        # 2 回目は何も変えない
+        run(self.script, "install", "app-json", "arrow", project=p)
+        self.assertEqual(module.read_text(encoding="utf-8"), text)
+        # 手で消えた登録は verify が見つける
+        module.write_text(re.sub(r"    include\(.*\)\n", "", text), encoding="utf-8")
+        d = run(self.script, "verify", "--offline", project=p)
+        self.assertEqual(d["serializersMissing"], ["ArrowModule", "ImmutableCollectionsModule"])
+        self.assertIn("install app-json", d["next"]["serializersMissing"])
+        run(self.script, "install", "app-json", project=p)
+        self.assertEqual(module.read_text(encoding="utf-8"), text)
+
+    def test_konsist_waits_for_katachi_module(self) -> None:
+        p = self.app_project()
+        d = run(self.script, "install", "konsist-app-json", project=p)
+        r = self.results(d)
+        self.assertEqual((r["konsist"]["result"], r["konsist-app-json"]["result"]), ("waiting", "waiting"))
+        self.assertIn("install konsist konsist-app-json", d["next"][-1]["do"])
+        self.assertFalse((p / "konsist-test").exists())
+        v = run(self.script, "verify", "--offline", project=p)
+        self.assertEqual((v["waiting"], v["missing"]), (["konsist", "konsist-app-json"], []))
+
+        tests = self.scaffold_katachi(p, "org.junit.jupiter.api.Test")
+        r = self.results(run(self.script, "install", "konsist", "konsist-app-json", project=p))
+        self.assertEqual(r["konsist"]["result"], "already-installed")  # katachi-konsist が Konsist を持ってくる
+        self.assertEqual(r["konsist-app-json"]["module"], ":architecture-test")
+        text = (tests / "AppJsonUsageTest.kt").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("package com.example.app.test.architecture\n"))
+        self.assertIn("    @Test\n    fun `the project uses AppJson instead of the library Json`() {\n        assertNoLibraryJson()", text)
+        self.assertNotIn("{{", text)
+        v = run(self.script, "verify", "--offline", project=p)
+        self.assertEqual((v["waiting"], v["missing"]), ([], []))
+
+    def test_konsist_test_follows_sibling_framework(self) -> None:
+        for spec, case in (("FunSpec", 'test("the project uses'), ("FreeSpec", '    "the project uses')):
+            with self.subTest(spec):
+                p = self.app_project()
+                tests = self.scaffold_katachi(p, f"io.kotest.core.spec.style.{spec}")
+                run(self.script, "install", "konsist-app-json", project=p)
+                text = (tests / "AppJsonUsageTest.kt").read_text(encoding="utf-8")
+                self.assertIn(f"class AppJsonUsageTest : {spec}({{", text)
+                self.assertIn(case, text)
+                shutil.rmtree(p)
+
+    def test_konsist_without_katachi_gets_its_own_module(self) -> None:
+        p = self.app_project()
+        run(self.script, "decline", "katachi", project=p)
+        r = self.results(run(self.script, "install", "konsist-app-json", project=p))
+        self.assertEqual(r["konsist-app-json"]["module"], ":konsist-test")
+        self.assertIn('include(":konsist-test")', (p / "settings.gradle.kts").read_text(encoding="utf-8"))
+        build = (p / "konsist-test/build.gradle.kts").read_text(encoding="utf-8")
+        self.assertIn("testImplementation(libs.konsist)", build)
+        self.assertNotIn("{{", build)
+        self.assertTrue((p / "konsist-test/src/test/kotlin/com/example/app/architecture/AppJsonUsageTest.kt").exists())
+        again = run(self.script, "install", "konsist-app-json", project=p)
+        self.assertEqual({x["result"] for x in again["results"]}, {"already-installed"})
+
+    def test_konsist_module_omits_kotlin_version_when_already_loaded(self) -> None:
+        # 読み込み済みの plugin に版を書くと Gradle が落ちる。AGP は 9 から Kotlin の plugin を自分で読み込む
+        cases = {
+            "alias(libs.plugins.agp9) apply false": 'kotlin("jvm")',
+            "alias(libs.plugins.compose) apply false": 'kotlin("jvm")',
+            'kotlin("multiplatform") version "2.5.0" apply false': 'kotlin("jvm")',
+            "alias(libs.plugins.agp8) apply false": 'kotlin("jvm") version "2.5.0"',
+        }
+        p = self.project("empty")
+        (p / "gradle").mkdir()
+        (p / "gradle" / "libs.versions.toml").write_text(
+            '[versions]\nkotlin = "2.5.0"\nagp = "9.5.3"\n\n[plugins]\n'
+            'agp9 = { id = "com.android.application", version.ref = "agp" }\n'
+            'agp8 = { id = "com.android.library", version = "8.13.0" }\n'
+            'compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }\n',
+            encoding="utf-8",
+        )
+        module = self.load_with_latest("0.5.0")
+        for line, want in cases.items():
+            with self.subTest(line):
+                (p / "build.gradle.kts").write_text(f"plugins {{\n    {line}\n}}\n", encoding="utf-8")
+                self.assertEqual(module.kotlin_jvm_plugin(p), want)
+
+    def test_declined_konsist_also_drops_its_test(self) -> None:
+        p = self.project("kmp-full")
+        run(self.script, "decline", "konsist", project=p)
+        entry = next(e for e in run(self.script, "plan", project=p)["entries"] if e["id"] == "konsist-app-json")
+        self.assertFalse(entry["preselect"])
+        self.assertIn("konsist を断っている", entry["notApplicableBecause"])
+        self.assertNotIn("konsist-app-json", [e["id"] for e in run(self.script, "verify", "--offline", project=p)["newEntries"]])
+
+    def test_module_option_adds_library_used_elsewhere(self) -> None:
+        p = self.project("kmp-full")
+        self.seed_versions(p)
+        shutil.copytree(p / "composeApp", p / "shared")
+        run(self.script, "install", "kermit", "--module", ":shared", project=p)
+        d = run(self.script, "install", "kermit", "--module", ":composeApp", project=p)
+        self.assertEqual(d["results"][0]["result"], "installed")
+        self.assertIn("libs.kermit", (p / "composeApp/build.gradle.kts").read_text(encoding="utf-8"))
+        again = run(self.script, "install", "kermit", "--module", ":composeApp", project=p)
+        self.assertEqual(again["results"][0]["result"], "already-installed")
+
+    # ---- katachi の CLI
+
+    def katachi_cli(self, body: str) -> dict:
+        """body を実行する katachi コマンドがある (空なら無い) 端末で、katachi を選んだプロジェクトを verify した結果の cli。"""
+        p = self.project("kmp-full")
+        skill = p / ".claude" / "skills" / "katachi"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text("---\nname: katachi\n---\n", encoding="utf-8")
+        bin_dir = self.tmp / "bin"
+        bin_dir.mkdir()
+        if body:
+            (bin_dir / "katachi").write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+            (bin_dir / "katachi").chmod(0o755)
+        module = self.load_with_latest("0.5.0")
+        entry = next(e for e in module.load_catalog()["entries"] if e["id"] == "katachi")
+        with unittest.mock.patch.dict("os.environ", {"PATH": f"{bin_dir}:/usr/bin:/bin"}):
+            return module.cli_status(entry)
+
+    def load_with_latest(self, latest: str):
+        """最新の版を Maven に見に行かず latest とする dev_app.py。"""
+        spec = importlib.util.spec_from_file_location("dev_app", self.script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.latest_or_none = lambda *_: latest
+        return module
+
+    def test_cli_status(self) -> None:
+        cases = {
+            "": ("missing", "brew install tbsten/tap/katachi"),
+            "echo 'katachi 0.4.10'": ("outdated", "brew upgrade katachi"),
+            "echo 'katachi 0.5.0'": (None, None),
+            "echo 'katachi 0.10.0'": (None, None),
+            "echo 'kotlin: command not found' >&2; exit 127": ("broken", "katachi --version が通るように直す"),
+        }
+        for body, (problem, fix) in cases.items():
+            with self.subTest(body):
+                c = self.katachi_cli(body)
+                self.assertEqual((c.get("problem"), c.get("fix")), (problem, fix))
+                shutil.rmtree(self.tmp / "kmp-full")
+                shutil.rmtree(self.tmp / "bin")
+
+    def test_verify_reports_missing_cli_only_when_katachi_is_used(self) -> None:
+        p = self.project("kmp-full")
+        self.assertEqual(run(self.script, "verify", "--offline", project=p)["cli"], [])
+        skill = p / ".claude" / "skills" / "katachi"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text("---\nname: katachi\n---\n", encoding="utf-8")
+        d = run(self.script, "verify", "--offline", project=p)
+        self.assertEqual([(c["id"], c["problem"]) for c in d["cli"]], [("katachi", "missing")])
+        self.assertEqual(d["skillsUnchecked"], ["katachi"])  # gh skill の記録が無く、最新か分からない
+        self.assertEqual(run(self.script, "verify", "--offline", project=p, env={"CI": "true"})["cli"], [])
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ import arrow.core.Either
 import arrow.core.right
 import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
+import com.example.app.json.AppJson
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraph
@@ -32,7 +33,7 @@ data class Greeting(val message: String)
 fun epochDate(): LocalDate = Instant.fromEpochSeconds(0).toLocalDateTime(TimeZone.UTC).date
 
 suspend fun fetchGreeting(engine: HttpClientEngine): Greeting {
-    val client = HttpClient(engine) { install(ContentNegotiation) { json() } }
+    val client = HttpClient(engine) { install(ContentNegotiation) { json(AppJson) } }
     Logger.withTag("library-build").i { "fetch greeting" }
     return client.get("https://example.com/greeting").body()
 }

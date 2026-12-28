@@ -1,5 +1,5 @@
 {
-  "$comment": "dev-kotlin-android-app が入れるライブラリの手書きの一覧 (SSoT)。scripts/dev-kotlin-android-app/generate.py が catalog.json に kind: library として載せる。versions は gradle/libs.versions.toml の [versions] の名前 (latestOf: その座標の最新の安定版を書く。prerelease: true なら alpha なども含めた最新 / existing: プロジェクトにある版に合わせる。repo は central か google)。artifacts の configuration は sourceSets の外の dependencies に入れる設定 (detektPlugins など)、requires: [compose] はその artifact だけの前提。sourceSet は commonMain (既定) / androidMain / jvmMain / iosMain / wasmJsMain / commonTest。with は一緒に入れる library。moduleAppend は module の build ファイルの末尾に足す行 (1 行目が既にあれば足さない)、files はプロジェクトに無ければ作るファイル。skill が依存ごと面倒を見るもの (kotest の plugin と依存は dev-kmp-snapshot-testing) はここに書かない",
+  "$comment": "dev-kotlin-android-app が入れるライブラリの手書きの一覧 (SSoT)。scripts/dev-kotlin-android-app/generate.py が catalog.json に kind: library として載せる。versions は gradle/libs.versions.toml の [versions] の名前 (latestOf: その座標の最新の安定版を書く。prerelease: true なら alpha なども含めた最新 / existing: プロジェクトにある版に合わせる。repo は central か google)。artifacts の configuration は sourceSets の外の dependencies に入れる設定 (detektPlugins など)、requires: [compose] はその artifact だけの前提。sourceSet は commonMain (既定) / androidMain / jvmMain / iosMain / wasmJsMain / commonTest。with は一緒に入れる library。moduleAppend は module の build ファイルの末尾に足す行 (1 行目が既にあれば足さない)、files はプロジェクトに無ければ作るファイル。place: verification は、アプリの module ではなく Konsist のテストの module に入れる。providedBy は、それが入っていれば入っているとみなす座標。skill が依存ごと面倒を見るもの (kotest の plugin と依存は dev-kmp-snapshot-testing) はここに書かない",
   "libraries": [
     {
       "id": "kotlinx-datetime",
@@ -316,6 +316,32 @@
             "    constantPattern: '[A-Z][A-Za-z0-9]*'"
           ]
         }
+      ]
+    },
+    {
+      "id": "konsist",
+      "default": "always",
+      "summary": "Kotlin のコードの決まりをテストとして書く道具 (Konsist)。katachi の :architecture-test に入れ、katachi を使わないなら専用の module を作る。",
+      "docs": "https://docs.konsist.lemonappdev.com/",
+      "versions": {
+        "konsist": {
+          "latestOf": "com.lemonappdev:konsist"
+        }
+      },
+      "artifacts": [
+        {
+          "alias": "konsist",
+          "module": "com.lemonappdev:konsist",
+          "version": "konsist",
+          "configuration": "testImplementation"
+        }
+      ],
+      "place": "verification",
+      "providedBy": [
+        "me.tbsten.katachi:katachi-konsist"
+      ],
+      "notes": [
+        "kmp-layered-architecture rule を入れているなら、docs/architecture/templates/ArchitectureConventionTest.kt も同じディレクトリに置く"
       ]
     },
     {

@@ -163,9 +163,9 @@ TBSten の Claude Code skills・rules コレクションリポジトリ。
 
 ## dev-kotlin-android-app の部品一覧
 
-- `skills/dev-kotlin-android-app/assets/catalog.json` (勧める skill / rule の一覧) は生成物。SSoT は各 SKILL.md の `metadata.dev-kotlin-android-app` (`-requires`) と `rules/<name>.md` の同名の frontmatter。`scripts/marketplace/generate.sh` が `scripts/dev-kotlin-android-app/generate.py` も回す
+- `skills/dev-kotlin-android-app/assets/catalog.json` (勧める部品の一覧) は生成物。SSoT は各 SKILL.md の `metadata.dev-kotlin-android-app` (`-requires`) と `rules/<name>.md` の同名の frontmatter、同じ `assets/` の `libraries.json` (ライブラリ)・`code.json` (AppJson などプロジェクトに置く Kotlin)・`base.json` の `externalSkills` (katachi などほかの repo の skill)。`scripts/marketplace/generate.sh` が `scripts/dev-kotlin-android-app/generate.py` も回す
 - group が「Kotlin / Android アプリ開発」の skill / rule は値が必須 (勧めないなら `none`)。改名・削除は `assets/base.json` の `renames` / `removed` に足す。漏れは generate.py と CI (marketplace-check) が弾く
-- `scripts/` を変えたら `scripts/dev-kotlin-android-app/check/run.sh --online` を通す。CI は `.github/workflows/dev-kotlin-android-app-check.yml`
+- `scripts/`・`assets/` を変えたら `scripts/dev-kotlin-android-app/check/run.sh --online --build --katachi` を通す (`--katachi` は katachi コマンドが要る)。Konsist のテストが見つける書き方を変えたら `check/konsist-cases/JsonCases.kt` に例を足す。CI は `.github/workflows/dev-kotlin-android-app-check.yml`
 
 ## kotlin-error-handling の script
 
